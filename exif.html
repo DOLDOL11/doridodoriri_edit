@@ -189,6 +189,7 @@
         <div class="x-bar" id="x-bar" hidden>
           <span id="x-sum"></span><span class="sp"></span>
           <button id="x-clear" type="button">비우기</button>
+          <button id="x-cleanAll" class="primary" type="button">🧽 모두 지우기</button>
           <button id="x-all" class="primary" type="button">⬇ 모두 내려받기</button>
         </div>
         <div class="x-list" id="x-list"></div>
@@ -486,6 +487,7 @@ function chips(it){
 }
 function render(){
   $('bar').hidden=!files.length;
+  const pend=files.filter(f=>!f.out&&!f.err).length; $('cleanAll').hidden=!pend; $('cleanAll').textContent=`🧽 ${pend>1?pend+'장 ':''}모두 지우기`; $('all').hidden=!files.some(f=>f.out);
   const n=files.length, found=files.filter(f=>f.details.length).length, gps=files.filter(f=>f.gps).length;
   $('sum').innerHTML=n?`${n}장 · 정보가 있던 사진 ${found}장${gps?` · <b style="color:#b4432c">위치정보 ${gps}장</b>`:''}`:'';
   $('list').innerHTML=files.map(it=>`<div class="xi" data-id="${it.id}">
@@ -496,17 +498,23 @@ function render(){
       <div class="chips">${chips(it)}</div>
       ${it.ai?`<div class="ai"><h6>✨ ${esc(it.ai.src)} 프롬프트 <span style="font-weight:400;color:#8f7bb8">지우기 전에 챙겨 두세요</span><span class="sp"></span><button data-act="cpPos">긍정 복사</button>${it.ai.neg?'<button data-act="cpNeg">부정 복사</button>':''}<button data-act="vault">🗂 보관함에 저장</button></h6><pre>${esc(it.ai.pos)}</pre>${it.ai.neg?`<pre class="neg">${esc(it.ai.neg)}</pre>`:''}</div>`:''}
       ${it.details.length?`<details><summary>들어 있던 정보 ${it.details.length}개 보기</summary><table>${it.details.map(d=>`<tr><td>${esc(d[0])}</td><td>${esc(Array.isArray(d[1])?d[1].join(', '):d[1])}</td></tr>`).join('')}</table></details>`:''}
-      <div class="st">${it.err?`<span class="xchip warn">${esc(it.err)}</span>`:it.out?(it.left&&it.left.length?`<span class="xchip warn">남은 정보 ${it.left.length}개</span>`:'<span class="xchip ok">✓ 지운 뒤 다시 검사: 깨끗해요</span>')+(it.note?` <span style="color:var(--sub)">${esc(it.note)}</span>`:''):'정리하는 중…'}</div>
-      <div class="acts">${it.out?'<button class="primary" data-act="dl">⬇ 내려받기</button>':''}<button data-act="rm">목록에서 빼기</button></div>
+      <div class="st">${it.err?`<span class="xchip warn">${esc(it.err)}</span>`:it.out?(it.left&&it.left.length?`<span class="xchip warn">남은 정보 ${it.left.length}개</span>`:'<span class="xchip ok">✓ 지운 뒤 다시 검사: 깨끗해요</span>')+(it.note?` <span style="color:var(--sub)">${esc(it.note)}</span>`:''):(it.busy?'지우는 중…':'<span style="color:var(--sub)">아직 안 지웠어요</span>')}</div>
+      <div class="acts">${it.out?'<button class="primary" data-act="dl">⬇ 내려받기</button>':`<button class="primary" data-act="clean" ${it.busy?'disabled':''}>🧽 지우기</button>`}<button data-act="rm">목록에서 빼기</button></div>
     </div></div>`).join('');
 }
 async function add(list){
   const fs=[...list].filter(f=>f&&(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif|avif|bmp|tiff?)$/i.test(f.name||'')));
   if(!fs.length){ toast('이미지 파일을 넣어 주세요'); return; }
-  for(const f of fs){ const it=await analyze(f); files.push(it); render(); await clean(it); render(); }
-  toast(`${fs.length}장을 정리했어요`);
+  for(const f of fs){ const it=await analyze(f); files.push(it); render(); }
+  const n=files.filter(f=>!f.out&&f.details.length).length;
+  toast(n?`정보가 든 사진 ${n}장 · 🧽 지우기를 눌러 주세요`:`${fs.length}장을 올렸어요`);
 }
-async function reprocessAll(){ for(const it of files){ await clean(it); } render(); }
+/* 지우기는 버튼을 눌렀을 때만 해요 */
+async function cleanOne(it){ it.busy=true; render(); try{ await clean(it); }finally{ it.busy=false; } render(); }
+async function cleanAll(){ const L=files.filter(f=>!f.out&&!f.err); if(!L.length){ toast('지울 사진이 없어요'); return; } $('cleanAll').disabled=true;
+  for(const it of L){ it.busy=true; } render(); for(const it of L){ try{ await clean(it); }finally{ it.busy=false; } render(); }
+  $('cleanAll').disabled=false; toast(`${L.length}장을 지웠어요`); }
+async function reprocessAll(){ for(const it of files){ if(it.out) await clean(it); } render(); }
 function download(it){ const url=URL.createObjectURL(it.out); const a=document.createElement('a'); a.href=url; a.download=it.outName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }
 async function copy(t,l){ try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); } toast(l+' 복사했어요'); }
 
@@ -532,12 +540,14 @@ $('list').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const it=files.find(f=>f.id===+b.closest('.xi').dataset.id); if(!it) return;
   const a=b.dataset.act;
   if(a==='dl') download(it);
+  else if(a==='clean') cleanOne(it);
   else if(a==='rm'){ URL.revokeObjectURL(it.url); files=files.filter(f=>f!==it); render(); }
   else if(a==='cpPos') copy(it.ai.pos,'긍정 프롬프트를');
   else if(a==='cpNeg') copy(it.ai.neg,'부정 프롬프트를');
   else if(a==='vault') toVault(it);
 });
-$('all').onclick=async()=>{ const ok=files.filter(f=>f.out); for(const it of ok){ download(it); await new Promise(r=>setTimeout(r,350)); } toast(`${ok.length}장을 내려받았어요`); };
+$('cleanAll').onclick=cleanAll;
+$('all').onclick=async()=>{ const ok=files.filter(f=>f.out); if(!ok.length){ toast('먼저 🧽 지우기를 눌러 주세요'); return; } for(const it of ok){ download(it); await new Promise(r=>setTimeout(r,350)); } toast(`${ok.length}장을 내려받았어요`); };
 $('clear').onclick=()=>{ files.forEach(f=>URL.revokeObjectURL(f.url)); files=[]; render(); };
 const drop=$('drop');
 drop.onclick=()=>$('file').click();

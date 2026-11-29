@@ -378,6 +378,10 @@
   .lk-turns .st-fence{margin:12px 0;border:1px solid #dbe8f4;background:#f6faff;border-radius:12px;padding:12px 14px}
   .lk-turns .st-fence pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.93em;line-height:1.7;color:#3b4b5c}
   .lk-turns .st-fence.mono pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em}
+  /* 상태창 한 가지 모양 */
+  .st-tail{border-top:0;padding-top:0;margin-top:0;font-size:inherit;color:inherit}
+  .st.stx .sb{font-size:13px;line-height:1.75;color:#3b4b5c}
+  .st.stx .sb p{margin:0;padding:1px 0;word-break:keep-all;overflow-wrap:anywhere}
 
 </style>
 <!--studio-unify:start-->
@@ -507,6 +511,12 @@ function splitBulk(text){
   }).map(s=>s.trim()).filter(Boolean);
 }
 const strip=h=>String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|tr|h\d)>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+/* 같은 상태창(T: n | ...)이 코드 상자 · HTML · 본문 끝 어디에 있든 한 가지 모양으로 보여주기 */
+const looksStatus=t=>{ const f=String(t).split('\n').map(l=>l.trim()).find(Boolean); return !!f&&isStatusStart(f); };
+function htmlText(h){ return strip(String(h).replace(/<\/(pre|code)>/gi,'\n')).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\n{3,}/g,'\n\n'); }
+function pushHtml(blocks,src){ if(!/<(img|svg|table|details|canvas|iframe)/i.test(src)){ const tx=htmlText(src); if(looksStatus(tx)){ blocks.push({k:'stext',text:tx}); return; } } blocks.push({k:'html',src}); }
+function stCard(text){ const ls=String(text).split('\n').map(l=>l.trim()).filter(l=>l&&!isMdComment(l)&&l!==CONT&&!/^```/.test(l));
+  return `<details class="st stx" open><summary>상태창</summary><div class="sb">${ls.map(l=>`<p>${esc(l)}</p>`).join('')}</div></details>`; }
 function parseTurn(raw){
   const blocks=[]; let text=String(raw||'').replace(/\r\n/g,'\n');
   const re=/\[\[JSX\]\]([\s\S]*?)\[\[\/JSX\]\]|\[\[HTML\]\]([\s\S]*?)\[\[\/HTML\]\]|```html[ \t]*\n?([\s\S]*?)(?:\n?```|$)|<details[^>]*>([\s\S]*?)<\/details>|```([\w+-]*)[ \t]*\n?([\s\S]*?)\n?```/gi;
@@ -517,9 +527,10 @@ function parseTurn(raw){
     else if(m[4]!=null) blocks.push({k:'status',...parseDetails(m[4])});
     else if(m[6]!=null){ /* ``` 로 감싼 부분: HTML이면 그려서, 아니면 상자 안에 줄바꿈 그대로 */
       const body=m[6].replace(/^\n+|\s+$/g,''); if(body){
-        if(/^\s*</.test(body)&&/<\/?[a-z][^>]*>/i.test(body)) blocks.push({k:'html',src:body});
+        if(/^\s*</.test(body)&&/<\/?[a-z][^>]*>/i.test(body)) pushHtml(blocks,body);
+        else if(looksStatus(body)) blocks.push({k:'stext',text:body});
         else blocks.push({k:'fence',lang:(m[5]||'').toLowerCase(),src:body}); } }
-    else { const h=(m[2]!=null?m[2]:m[3])||''; if(h.trim()) blocks.push({k:'html',src:h.trim()}); }
+    else { const h=(m[2]!=null?m[2]:m[3])||''; if(h.trim()) pushHtml(blocks,h.trim()); }
     li=m.index+m[0].length;
   }
   if(li<text.length) textBlocks(text.slice(li),blocks);
@@ -598,7 +609,7 @@ function renderBlocks(blocks){
   const one=b=>renderBlock(b,false);
   if(si<0) return blocks.map(one).join('');
   const sp=splitStatus(blocks[si].text);
-  return blocks.slice(0,si).map(one).join('')+prose(sp.body)+`<div class="st-tail">${statusProse(sp.tail)}${blocks.slice(si+1).map(b=>renderBlock(b,true)).join('')}</div>`;
+  return blocks.slice(0,si).map(one).join('')+prose(sp.body)+`<div class="st-tail">${stCard(sp.tail)}${blocks.slice(si+1).map(b=>renderBlock(b,true)).join('')}</div>`;
 }
 function renderBlock(b,inTail){
   {
@@ -608,6 +619,7 @@ function renderBlock(b,inTail){
     if(b.k==='status') return `<details class="st" open><summary>${esc(b.title)}</summary><div class="sb">${b.items.map(it=>it.t==='kv'?`<div class="kv"><b>${esc(it.k)}</b><span>${esc(it.v)}</span></div>`:it.t==='li'?`<div class="li">${esc(it.v)}</div>`:it.t==='sec'?`<div class="sec">${esc(it.v)}</div>`:`<div class="pl">${esc(it.v)}</div>`).join('')}</div></details>`;
     if(b.k==='html'&&!/<script|<style|<html|<body/i.test(b.src)) return `<div class="st-inline${/<pre|<details|<table/i.test(b.src)?' code':''}">${sanitize(b.src)}</div>`;
     if(b.k==='html'){ const id='f'+(++frameN); return `<div class="st-html"><iframe sandbox="allow-scripts" scrolling="no" data-fid="${id}" loading="lazy" srcdoc="${esc(frameDoc(b.src,id))}"></iframe></div>`; }
+    if(b.k==='stext') return stCard(b.text);
     if(b.k==='fence') return `<div class="st-fence${/^(js|jsx|javascript|css|json|py|python|ts)$/.test(b.lang)?' mono':''}"><pre>${esc(b.src)}</pre></div>`;
     if(b.k==='code') return `<details class="st st-code"><summary>${esc(b.title)}</summary><pre>${esc(b.src)}</pre></details>`;
     return '';

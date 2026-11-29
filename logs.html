@@ -374,6 +374,7 @@
   .pr-chs span{font-size:11.5px;color:#8ea2b5;margin-right:2px}
   .pr-chs button{border:1px solid #cfe2f3;background:#f3f8fd;color:#2f6ea6;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pr-chs button:hover{background:#e4f0fb}
+  .lk-turns hr.scn{border:0;height:1px;background:linear-gradient(90deg,transparent,#c9dbec 20%,#c9dbec 80%,transparent);margin:18px 10%}
 </style>
 <!--studio-unify:start-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
@@ -488,7 +489,14 @@ function guardDetails(text,fn){ const g=[]; const t=text.replace(/<details[\s\S]
 function splitBulk(text){
   text=String(text).replace(/\r\n/g,'\n');
   return guardDetails(text,t=>{
-    if(/\n[ \t]*([-=—─_])\1{2,}[ \t]*\n/.test('\n'+t+'\n')) return ('\n'+t+'\n').split(/\n[ \t]*(?:[-=—─_]){3,}[ \t]*(?=\n)/);
+    /* [유저]/[캐릭터] 표시가 있는 로그(사이트에서 가져온 로그 등)는, 구분선 바로 다음이 새 턴의 시작일 때만 나눠요.
+       답변 본문 안에 들어 있는 --- 장면 구분선에서는 나누지 않아요. */
+    const SEP='(?:[-=—─_]){3,}', START='(?:\\[(?:유저|캐릭터)\\]|[^\\n]{0,20}\\[\\s*\\d+\\s*턴|(?:#+\\s*)?\\d+\\s*턴\\s*(?:\\n|$))';
+    if(/(^|\n)\s*\[(유저|캐릭터)\]/.test(t)){
+      const re=new RegExp('\\n[ \\t]*'+SEP+'[ \\t]*(?=\\n(?:[ \\t]*\\n)*[ \\t]*'+START+')');
+      if(re.test('\n'+t+'\n')) return ('\n'+t+'\n').split(new RegExp(re.source,'g'));
+    }
+    else if(/\n[ \t]*([-=—─_])\1{2,}[ \t]*\n/.test('\n'+t+'\n')) return ('\n'+t+'\n').split(/\n[ \t]*(?:[-=—─_]){3,}[ \t]*(?=\n)/);
     if(/(^|\n)[^\n]{0,20}\[\s*\d+\s*턴/.test(t)) return t.split(/(?=(?:^|\n)[^\n]{0,20}\[\s*\d+\s*턴)/);
     if(/(^|\n)\s*(?:#+\s*)?\d+\s*턴\s*(\n|$)/.test(t)) return t.split(/(?=(?:^|\n)\s*(?:#+\s*)?\d+\s*턴\s*(?:\n|$))/);
     return [t];
@@ -553,6 +561,7 @@ function prose(text,isUser){
   let html='';
   const lineOut=(segs)=>{ /* segs: [{n:서술여부, t}] */
     const raw=segs.map(x=>x.t).join('').trim(); if(!raw) return '';
+    if(/^([-=—─_])\1{2,}$/.test(raw)) return '<hr class="scn">'; /* 본문 속 장면 구분선 */
     let pre=''; if(segs.length&&!segs[0].n){ const tg=nameTag(segs[0].t.replace(/^\s+/,'')); if(tg){ pre=tg.html; segs=[{n:false,t:tg.rest},...segs.slice(1)]; } }
     return `<p>${pre}${segs.map(x=>x.n?`<span class="nar">${esc(x.t)}</span>`:(x.t.trim()?inline(x.t,isUser):esc(x.t))).join('')}</p>`;
   };

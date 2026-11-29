@@ -494,7 +494,10 @@ function mergeCont(parts){
 }
 function lastNo(c){ const ts=c.turns||[]; if(!ts.length) return -1; const t=ts[ts.length-1]; const n=effNo(c,t,ts.length-1); return isNaN(+n)?ts.length-1:+n; }
 function overlap(c,parts){ const have=new Set((c.turns||[]).map(t=>norm(t.raw))); let n=0; parts.forEach(p=>{ if(have.has(norm(p))) n++; }); return n; }
-function guardDetails(text,fn){ const g=[]; const t=text.replace(/<details[\s\S]*?<\/details>|```[\s\S]*?```|\[\[(HTML|JSX)\]\][\s\S]*?\[\[\/\1\]\]/gi,m=>{ g.push(m); return '\u0000'+(g.length-1)+'\u0000'; }); return fn(t).map(p=>p.replace(/\u0000(\d+)\u0000/g,(m,i)=>g[+i])); }
+/* 끝이 잘려 닫히지 않은 ``` 상자가 다음 턴까지 삼키지 않게: 구분선 뒤에 [유저]/[캐릭터]가 오면 거기서 상자를 끝낸다 */
+const TURN_EDGE='\\n[ \\t]*(?:[-=—─_]){3,}[ \\t]*\\n(?:[ \\t]*\\n)*[ \\t]*\\[(?:유저|캐릭터)\\]';
+const GUARD_RE=new RegExp('<details[\\s\\S]*?<\\/details>|```[\\s\\S]*?(?:```|(?='+TURN_EDGE+')|$)|\\[\\[(HTML|JSX)\\]\\][\\s\\S]*?\\[\\[\\/\\1\\]\\]','gi');
+function guardDetails(text,fn){ const g=[]; const t=text.replace(GUARD_RE,m=>{ g.push(m); return '\u0000'+(g.length-1)+'\u0000'; }); return fn(t).map(p=>p.replace(/\u0000(\d+)\u0000/g,(m,i)=>g[+i])); }
 function splitBulk(text){
   text=String(text).replace(/\r\n/g,'\n');
   return guardDetails(text,t=>{
@@ -516,18 +519,20 @@ const strip=h=>String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|tr|h
 const looksStatus=t=>{ const f=String(t).split('\n').map(l=>l.trim()).find(Boolean); return !!f&&isStatusStart(f); };
 function htmlText(h){ return strip(String(h).replace(/<\/(pre|code)>/gi,'\n')).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\n{3,}/g,'\n\n'); }
 function pushHtml(blocks,src){ if(!/<(img|svg|table|details|canvas|iframe)/i.test(src)){ const tx=htmlText(src); if(looksStatus(tx)){ blocks.push({k:'stext',text:tx}); return; } } blocks.push({k:'html',src}); }
-function stCard(text){ const ls=String(text).split('\n').map(l=>l.trim()).filter(l=>l&&!isMdComment(l)&&l!==CONT&&!/^```/.test(l));
+/* 사이트가 긴 메시지를 여러 조각으로 나눌 때 끼워 넣은 --- 를 상태창 안에서는 지우고 이어 붙인다 (단어 중간에서 끊긴 경우가 많음) */
+const joinSeams=t=>String(t).replace(/[ \t]*\n[ \t]*\n[ \t]*(?:[-=—─_]){3,}[ \t]*\n[ \t]*\n[ \t]*/g,'');
+function stCard(text){ text=joinSeams(text); const ls=String(text).split('\n').map(l=>l.trim()).filter(l=>l&&!isMdComment(l)&&l!==CONT&&!/^```/.test(l));
   return `<div class="stx">${ls.map(l=>`<p>${inline(l)}</p>`).join('')}</div>`; }
 function parseTurn(raw){
   const blocks=[]; let text=String(raw||'').replace(/\r\n/g,'\n');
-  const re=/\[\[JSX\]\]([\s\S]*?)\[\[\/JSX\]\]|\[\[HTML\]\]([\s\S]*?)\[\[\/HTML\]\]|```html[ \t]*\n?([\s\S]*?)(?:\n?```|$)|<details[^>]*>([\s\S]*?)<\/details>|```([\w+-]*)[ \t]*\n?([\s\S]*?)\n?```/gi;
+  const re=/\[\[JSX\]\]([\s\S]*?)\[\[\/JSX\]\]|\[\[HTML\]\]([\s\S]*?)\[\[\/HTML\]\]|```html[ \t]*\n?([\s\S]*?)(?:\n?```|$)|<details[^>]*>([\s\S]*?)<\/details>|```([\w+-]*)[ \t]*\n?([\s\S]*?)(?:\n?```|$)/gi;
   let li=0, m;
   while((m=re.exec(text))){
     if(m.index>li) textBlocks(text.slice(li,m.index),blocks);
     if(m[1]!=null) blocks.push({k:'code',title:'JSX 상태창 (여기서는 미리보기 없이 코드로 보여요)',src:m[1].trim()});
     else if(m[4]!=null) blocks.push({k:'status',...parseDetails(m[4])});
     else if(m[6]!=null){ /* ``` 로 감싼 부분: HTML이면 그려서, 아니면 상자 안에 줄바꿈 그대로 */
-      const body=m[6].replace(/^\n+|\s+$/g,''); if(body){
+      const body=joinSeams(m[6]).replace(/^\n+|\s+$/g,''); if(body){
         if(/^\s*</.test(body)&&/<\/?[a-z][^>]*>/i.test(body)) pushHtml(blocks,body);
         else if(looksStatus(body)) blocks.push({k:'stext',text:body});
         else blocks.push({k:'fence',lang:(m[5]||'').toLowerCase(),src:body}); } }

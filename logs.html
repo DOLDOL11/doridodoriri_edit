@@ -378,11 +378,12 @@
   .lk-turns .st-fence{margin:12px 0;border:1px solid #dbe8f4;background:#f6faff;border-radius:12px;padding:12px 14px}
   .lk-turns .st-fence pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.93em;line-height:1.7;color:#3b4b5c}
   .lk-turns .st-fence.mono pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em}
-  /* 상태창 한 가지 모양 */
-  .st-tail{border-top:0;padding-top:0;margin-top:0;font-size:inherit;color:inherit}
-  .st.stx .sb{font-size:13px;line-height:1.75;color:#3b4b5c}
-  .st.stx .sb p{margin:0;padding:1px 0;word-break:keep-all;overflow-wrap:anywhere}
-
+  /* 상태창 한 가지 모양: 점선 아래 글 */
+  .stx{margin-top:12px;padding-top:10px;border-top:1px dashed #d5dfea;font-size:12.5px;line-height:1.7;color:#5b6673}
+  .stx p{margin:0 0 .15em;word-break:keep-all;overflow-wrap:anywhere}
+  .stx .nar{color:#5b6673}
+  .stx .dlg{color:#3f5f86;font-weight:500}
+  .st-tail>.stx:first-child{margin-top:0;padding-top:0;border-top:0}
 </style>
 <!--studio-unify:start-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
@@ -516,7 +517,7 @@ const looksStatus=t=>{ const f=String(t).split('\n').map(l=>l.trim()).find(Boole
 function htmlText(h){ return strip(String(h).replace(/<\/(pre|code)>/gi,'\n')).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\n{3,}/g,'\n\n'); }
 function pushHtml(blocks,src){ if(!/<(img|svg|table|details|canvas|iframe)/i.test(src)){ const tx=htmlText(src); if(looksStatus(tx)){ blocks.push({k:'stext',text:tx}); return; } } blocks.push({k:'html',src}); }
 function stCard(text){ const ls=String(text).split('\n').map(l=>l.trim()).filter(l=>l&&!isMdComment(l)&&l!==CONT&&!/^```/.test(l));
-  return `<details class="st stx" open><summary>상태창</summary><div class="sb">${ls.map(l=>`<p>${esc(l)}</p>`).join('')}</div></details>`; }
+  return `<div class="stx">${ls.map(l=>`<p>${inline(l)}</p>`).join('')}</div>`; }
 function parseTurn(raw){
   const blocks=[]; let text=String(raw||'').replace(/\r\n/g,'\n');
   const re=/\[\[JSX\]\]([\s\S]*?)\[\[\/JSX\]\]|\[\[HTML\]\]([\s\S]*?)\[\[\/HTML\]\]|```html[ \t]*\n?([\s\S]*?)(?:\n?```|$)|<details[^>]*>([\s\S]*?)<\/details>|```([\w+-]*)[ \t]*\n?([\s\S]*?)\n?```/gi;
@@ -619,7 +620,7 @@ function renderBlock(b,inTail){
     if(b.k==='status') return `<details class="st" open><summary>${esc(b.title)}</summary><div class="sb">${b.items.map(it=>it.t==='kv'?`<div class="kv"><b>${esc(it.k)}</b><span>${esc(it.v)}</span></div>`:it.t==='li'?`<div class="li">${esc(it.v)}</div>`:it.t==='sec'?`<div class="sec">${esc(it.v)}</div>`:`<div class="pl">${esc(it.v)}</div>`).join('')}</div></details>`;
     if(b.k==='html'&&!/<script|<style|<html|<body/i.test(b.src)) return `<div class="st-inline${/<pre|<details|<table/i.test(b.src)?' code':''}">${sanitize(b.src)}</div>`;
     if(b.k==='html'){ const id='f'+(++frameN); return `<div class="st-html"><iframe sandbox="allow-scripts" scrolling="no" data-fid="${id}" loading="lazy" srcdoc="${esc(frameDoc(b.src,id))}"></iframe></div>`; }
-    if(b.k==='stext') return stCard(b.text);
+    if(b.k==='stext') return inTail?stCard(b.text):`<div class="st-tail">${stCard(b.text)}</div>`;
     if(b.k==='fence') return `<div class="st-fence${/^(js|jsx|javascript|css|json|py|python|ts)$/.test(b.lang)?' mono':''}"><pre>${esc(b.src)}</pre></div>`;
     if(b.k==='code') return `<details class="st st-code"><summary>${esc(b.title)}</summary><pre>${esc(b.src)}</pre></details>`;
     return '';

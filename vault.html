@@ -89,7 +89,8 @@
   .t-vault .cat.sub{padding-left:24px;font-size:12.5px}
   .t-vault .cat .n{margin-left:auto;font-size:11px;color:#97a7b6;font-weight:400}
   .t-vault .cat .ed{display:none;font-size:11px;color:#97a7b6;padding:0 2px}
-  .t-vault .cat:hover .ed{display:inline}
+  @media (hover:hover){ .t-vault .cat:hover .ed{display:inline} }
+  @media (hover:none){ .t-vault .cat.on .ed{display:inline;padding:0 6px} }
   .t-vault .cat.add{color:var(--accent-d);justify-content:center;border:1px dashed #c8dcee;margin-top:6px}
   .t-vault .v-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
   .t-vault .v-bar input[type=search]{flex:1 1 220px;min-width:0;padding:8px 12px;border:1px solid #d2e0ed;border-radius:10px;background:#fff;font:inherit}
@@ -219,8 +220,8 @@
   .v-note{font-size:12.5px;line-height:1.6;background:#eef6fd;border:1px solid #d3e5f5;color:#3f6a92;border-radius:10px;padding:8px 11px}
   /* 상세: 왼쪽 프로필 사진 · 오른쪽 정보 스크롤 */
   .v-dialog.wide{max-width:920px}
-  .pview2{display:grid;grid-template-columns:minmax(240px,340px) 1fr;grid-template-rows:minmax(0,1fr);height:min(74vh,720px)}
-  .pview2>*{min-height:0}
+  .pview2{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:min(74vh,720px)}
+  .pview2>*{min-height:0;min-width:0}
   .pview2 .pl{padding:20px 0 20px 20px;display:flex;flex-direction:column}
   .pview2 .hero{aspect-ratio:3/4;width:100%;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#cfe6fb,#eef7ff);display:flex;align-items:center;justify-content:center;flex:none}
   .pview2 .hero img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
@@ -229,7 +230,7 @@
   .pview2 .pview{overflow-y:auto;overscroll-behavior:contain;padding:12px 24px 8px 22px}
   .pview2 .pview::-webkit-scrollbar{width:8px} .pview2 .pview::-webkit-scrollbar-thumb{background:#d3e2ef;border-radius:8px}
   @media (max-width:680px){
-    .pview2{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
+    .pview2{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}
     .pview2 .pl{padding:16px 16px 0;align-items:center}
     .pview2 .hero{max-width:220px}
     .pview2 .pview{overflow:visible;padding:4px 18px 8px}
@@ -686,6 +687,25 @@
   @media (max-width:600px){ .v-selbar{bottom:12px;padding:8px} .v-selbar button{padding:5px 9px;font-size:12px} }
   @media (min-width:900px){ .v-selbar{flex-wrap:nowrap} }
   body.v-selecting .v-drag-hint,body.v-selecting #v-dragHint{visibility:hidden}
+  /* 위젯 상태값 접기 */
+  .we-fold{width:100%;border:0;background:transparent;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+  .we-fold .tw{width:14px;color:#8ea2b5;font-size:12px}
+  .we-fold .fold-t{margin-left:auto;font-size:12px;color:#8ea2b5;border:1px solid var(--line,#e3e9f0);border-radius:999px;padding:2px 10px;background:#fff}
+  .we-fold:hover .fold-t{color:var(--accent-d);border-color:#9cc8ee}
+  .we-fold .we-len{margin-left:6px}
+  .we-keys{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px;cursor:pointer}
+  .we-keys span{font-size:12px;background:#f1f6fb;color:#4f6f8f;border-radius:8px;padding:3px 9px}
+  .we-keys .more{background:transparent;color:#8ea2b5}
+  /* 크게 보기 삭제 */
+  .v-gv .gv-top .gv-del{color:#ffc9c9;border-color:rgba(255,160,160,.35)}
+  .v-gv .gv-top .gv-del:hover{background:rgba(255,120,120,.18)}
+  .v-gv .gv-ask{display:inline-flex;align-items:center;gap:6px;color:#ffd6d6;font-size:12.5px}
+  .v-gv .gv-ask[hidden],.v-gv .gv-del[hidden]{display:none}
+  .v-gv .gv-top .gv-yes{background:#d9534f;border-color:#d9534f;color:#fff;font-weight:700}
+  .v-gv .gv-top .gv-yes:hover{background:#c64541}
+  .v-gv .gv-top.asking .gv-dl,.v-gv .gv-top.asking .gv-op{display:none}
+  @media (max-width:600px){ .v-gv .gv-top{gap:5px;padding:10px 10px} .v-gv .gv-top button{padding:6px 9px;font-size:12px;white-space:nowrap} .v-gv .gv-top .gv-n{font-size:12px} }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -1172,7 +1192,7 @@ function gview(i){
   }
   if(!GV.length) return; gvI=(i+GV.length)%GV.length; const x=GV[gvI];
   const openL=x.src==='up'?'✏️ 편집':x.src==='clip'?'✏️ 태그 편집':`${SRCL[x.src]}에서 보기 ›`;
-  gvEl.innerHTML=`<div class="gv-top"><span class="gv-n">${gvI+1} / ${GV.length}</span><span class="sp"></span><button type="button" class="gv-dl">⬇ 저장</button><button type="button" class="gv-op">${openL}</button><button type="button" class="gv-x" title="닫기">×</button></div>
+  gvEl.innerHTML=`<div class="gv-top"><span class="gv-n">${gvI+1} / ${GV.length}</span><span class="sp"></span><button type="button" class="gv-dl">⬇ 저장</button><button type="button" class="gv-op">${openL}</button>${x.src==='up'||x.src==='clip'?'<button type="button" class="gv-del" title="삭제">🗑 삭제</button><span class="gv-ask" hidden>삭제할까요? <button type="button" class="gv-yes">삭제</button><button type="button" class="gv-no">취소</button></span>':''}<button type="button" class="gv-x" title="닫기">×</button></div>
     <div class="gv-stage">${GV.length>1?'<button type="button" class="gv-nav prev" aria-label="이전">‹</button>':''}<img alt="" class="${x.nsfw&&!U.adult?'blur':''}">${x.nsfw&&!U.adult?'<button type="button" class="gv-reveal">NSFW · 눌러서 보기</button>':''}${GV.length>1?'<button type="button" class="gv-nav next" aria-label="다음">›</button>':''}</div>
     <div class="gv-cap"><b>${esc(x.title||(x.src==='clip'?'캐릭터 태그 없음':'제목 없음'))}</b><span>${x.src==='up'?esc([(x.tags||[]).map(t=>'#'+t).join(' '),x.memo].filter(Boolean).join(' · ')):esc(x.sub||'')+(x.memo?' · '+esc(x.memo):'')}</span></div>`;
   gvEl.classList.add('on'); document.body.style.overflow='hidden';
@@ -1181,6 +1201,16 @@ function gview(i){
   const rv=gvEl.querySelector('.gv-reveal'); if(rv) rv.onclick=()=>{ rv.remove(); gvEl.querySelector('.gv-stage img').classList.remove('blur'); };
   const pv=gvEl.querySelector('.prev'), nx=gvEl.querySelector('.next'); if(pv) pv.onclick=()=>gview(gvI-1); if(nx) nx.onclick=()=>gview(gvI+1);
   gvEl.querySelector('.gv-dl').onclick=async()=>{ const d=(x.orig&&await imgGet(ORIG(x.img)).catch(()=>null))||await img(x.img); if(!d) return; const ext=(/^data:image\/(\w+)/.exec(d)||[])[1]||'png'; downloadData(d,`${(x.title||'image').replace(/[\\/:*?"<>|]/g,'_')}.${ext==='jpeg'?'jpg':ext}`); };
+  const gd=gvEl.querySelector('.gv-del');
+  if(gd){ const ask=gvEl.querySelector('.gv-ask');
+    gd.onclick=()=>{ gd.hidden=true; ask.hidden=false; gvEl.querySelector('.gv-top').classList.add('asking'); };
+    ask.querySelector('.gv-no').onclick=()=>{ ask.hidden=true; gd.hidden=false; gvEl.querySelector('.gv-top').classList.remove('asking'); };
+    ask.querySelector('.gv-yes').onclick=async()=>{ const it=x.item, clip=x.src==='clip';
+      if(clip) D.clips=D.clips.filter(y=>y.id!==it.id); else D.gallery=D.gallery.filter(y=>y.id!==it.id);
+      await imgDel(it.img).catch(()=>{}); await imgDel(ORIG(it.img)).catch(()=>{}); IMG.delete(it.img);
+      await save(); const at=gvI; render(); toast('삭제했어요');
+      if(GV.length) gview(Math.min(at,GV.length-1)); else gvClose(); };
+  }
   gvEl.querySelector('.gv-op').onclick=()=>{ gvClose();
     if(x.src==='up'){ editPic(x.item); return; }
     if(x.src==='clip'){ editClip(x.item); return; }
@@ -1454,12 +1484,15 @@ function openWidget(w0){
     <div class="we-meta"><div class="v-taginput" id="v-we-tags"></div><label class="chk"><input type="checkbox" id="v-we-pin" ${w.pin?'checked':''}> 📌 고정</label></div></div>
     <div class="we-grid">
       <div class="we-col">
-        <div class="we-h"><b>상태값</b><span class="cnt" id="v-we-cnt">0</span><span class="we-len" id="v-we-len"></span></div>
+        <button type="button" class="we-h we-fold" id="v-we-fold" aria-expanded="true"><span class="tw">▾</span><b>상태값</b><span class="cnt" id="v-we-cnt">0</span><span class="we-len" id="v-we-len"></span><span class="fold-t">접기</span></button>
+        <div class="we-keys" id="v-we-keys"></div>
+        <div class="we-miss" id="v-we-miss" style="display:none"></div>
+        <div class="we-fbody" id="v-we-fbody">
         <div class="we-tb"><button type="button" id="v-we-add">＋ 상태값 추가</button><button type="button" id="v-we-bulkT">여러 줄로 추가</button><button type="button" id="v-we-cpAll">전체 복사</button></div>
         <div class="we-bulk" id="v-we-bulk" style="display:none"><label>한 줄에 하나씩 <b>상태값: 지시사항</b>으로 적어 주세요</label><textarea id="v-we-bulkIn" rows="5" placeholder="BGM: 현재 대화에 어울리는 노래를 '아티스트 - 곡명' 순으로 출력.&#10;DATE: 현재 날짜 (MM/DD)."></textarea><div class="we-tb"><span class="sp"></span><button type="button" id="v-we-bulkX">취소</button><button type="button" class="primary" id="v-we-bulkOk">추가</button></div></div>
-        <div class="we-miss" id="v-we-miss" style="display:none"></div>
         <div class="we-fields" id="v-we-fields"></div>
         <button type="button" class="we-add2" id="v-we-add2">＋ 상태값 추가</button>
+        </div>
       </div>
       <div class="we-col we-right">
         <div class="we-h"><b>HTML</b><span class="sp"></span><div class="we-seg" id="v-we-tab"><button type="button" data-t="preview">미리보기</button><button type="button" data-t="code">코드</button></div><div class="we-seg" id="v-we-bg"><button type="button" data-b="light">밝게</button><button type="button" data-b="dark">어둡게</button></div></div>
@@ -1497,6 +1530,16 @@ function openWidget(w0){
     box.querySelectorAll('textarea.d').forEach(grow); meta(); preview();
     if(focus!=null){ const el=box.querySelector(`.we-f[data-i="${focus}"] .k`); if(el) el.focus(); }
   };
+  /* 상태값 접기: 좁은 화면에서 상태값이 있는 위젯은 접힌 채로 열려서 바로 미리보기를 볼 수 있어요 */
+  let weOpen=!(w.fields||[]).length||!matchMedia('(max-width:980px)').matches;
+  const paintFold=()=>{ const g=$('we-fold'); g.setAttribute('aria-expanded',weOpen); g.querySelector('.tw').textContent=weOpen?'▾':'▸'; g.querySelector('.fold-t').textContent=weOpen?'접기':'펼치기';
+    $('we-fbody').style.display=weOpen?'':'none';
+    const ks=(w.fields||[]).map(f=>(f.k||'').trim()).filter(Boolean);
+    $('we-keys').style.display=weOpen||!ks.length?'none':'';
+    $('we-keys').innerHTML=ks.slice(0,24).map(k=>`<span>${esc(k)}</span>`).join('')+(ks.length>24?`<span class="more">+${ks.length-24}</span>`:''); };
+  $('we-fold').onclick=()=>{ weOpen=!weOpen; paintFold(); };
+  $('we-keys').onclick=()=>{ weOpen=true; paintFold(); };
+  paintFold();
   $('we-fields').addEventListener('input',e=>{ const t=e.target, k=t.dataset.k; if(!k) return; const i=+t.closest('.we-f').dataset.i; w.fields[i][k]=t.value; if(k==='d') grow(t); setDirty(); meta(); if(k!=='d') preview(); });
   $('we-fields').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; const i=+b.closest('.we-f').dataset.i, a=b.dataset.a, f=w.fields[i];
     if(a==='ck') return copy(`{{${(f.k||'').trim()}}}`,'상태값 이름을');

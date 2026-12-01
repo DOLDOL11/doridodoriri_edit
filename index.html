@@ -1156,7 +1156,7 @@ function applyOpen(){
     const h=el.getAttribute('href')||'';
     if(!h||h==='#'||h.startsWith('#')) return;
     const ext=/^https?:/i.test(h)&&!/[?&]studio=/.test(h);
-    if(/(^|\/)vault\.html/.test(h)){ el.removeAttribute('target'); el.removeAttribute('rel'); }
+    if(/(^|\/)(vault|collage|exif)\.html/.test(h)){ el.removeAttribute('target'); el.removeAttribute('rel'); }
     else { el.setAttribute('target','_blank'); el.setAttribute('rel','noopener'); }
   });
 }

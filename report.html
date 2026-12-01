@@ -212,6 +212,93 @@
   .view .grid>*,.view .grid .card{min-width:0}
   @media (max-width:860px){ .main > .view.solo:not(.t-vault){overflow-x:clip} }
 </style>
+<style>
+  /* ===== 글 정리 도구 3종 공통 편의 (말풍선·발췌기·보고서) ===== */
+  .tk-nav{display:flex;align-items:center;gap:2px;margin-left:14px;padding:3px;border:1px solid #d6e3ef;border-radius:999px;background:#f4f8fc}
+  .tk-nav a{padding:5px 13px;border-radius:999px;font-size:13px;color:#5f7790;text-decoration:none;white-space:nowrap}
+  .tk-nav a:hover{color:#2f5f8f;background:#fff}
+  .tk-nav a.on{background:#fff;color:#2b3a4a;font-weight:700;box-shadow:0 1px 4px rgba(60,100,140,.14)}
+  .tk-page .topbar .sl-title,.tk-page .topbar .sl-sep{display:none}
+  .tk-page .card > h2.tk-fh{cursor:pointer;user-select:none;position:relative;padding-right:30px}
+  .tk-page .card > h2.tk-fh::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:1.8px solid #9db3c8;border-bottom:1.8px solid #9db3c8;transform:rotate(45deg);transition:transform .2s}
+  .tk-page .card.tk-fold > h2.tk-fh::after{transform:rotate(-45deg);margin-top:-4px}
+  .tk-page .card.tk-fold > *:not(h2){display:none!important}
+  .tk-page .card.tk-fold > h2{margin-bottom:0!important}
+  .tk-page .card.tk-fold{padding-top:14px!important;padding-bottom:14px!important}
+  .tk-page .fmtbar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  .tk-page .fmtbar::-webkit-scrollbar{display:none}
+  .tk-page .fmtbar>*{flex:none}
+  .t-excerpt #x-stage:has(#x-empty:not([style*="none"])){height:200px}
+  .t-report .meta-grid{grid-template-columns:1fr 1fr!important}
+  .t-report .meta-grid>*{grid-column:auto!important;min-width:0}
+  .tk-sw,.tk-bar{display:none}
+  @media (min-width:861px){
+    .tk-page .grid > div:last-child{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+  }
+  @media (max-width:860px){
+    .tk-page .topbar{flex-wrap:wrap;row-gap:6px;padding-top:8px!important;padding-bottom:8px!important}
+    .tk-nav{order:5;width:100%;margin:0;justify-content:space-between}
+    .tk-nav a{flex:1;text-align:center;padding:6px 4px}
+    .tk-page .view > header p{display:none}
+    .tk-page .view > header h1{font-size:20px!important}
+    .tk-page .view > header{margin-bottom:10px!important}
+    .tk-sw{display:flex;position:sticky;top:0;z-index:40;gap:4px;margin:0 -14px 12px;padding:8px 14px;background:rgba(247,251,254,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #dde8f2}
+    .tk-sw button{flex:1;padding:9px 0;border:1px solid #d6e3ef;border-radius:10px;background:#fff;font-size:14px;font-weight:600;color:#5f7790}
+    .tk-sw button.on{background:#eaf3fa;border-color:#a9cbe8;color:#2f5f8f}
+    .tk-page .grid.tk-in > div:last-child{display:none!important}
+    .tk-page .grid.tk-pv > div:first-child{display:none!important}
+    .tk-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #d6e3ef;box-shadow:0 -6px 20px rgba(60,100,140,.08)}
+    .tk-bar button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:44px;border-radius:12px;border:1px solid #d6e3ef;background:#fff;font-size:14px;font-weight:600;color:#3f5568}
+    .tk-bar button.pri{background:#5d92c5;border-color:#5d92c5;color:#fff}
+    body.tk-page{padding-bottom:76px}
+    .tk-page .toast{bottom:84px!important}
+  }
+</style>
+<script>
+(function(){
+  const PAGES={bubble:['말풍선','bubble.html'],excerpt:['발췌기','excerpt.html'],report:['보고서','report.html'],status:['상태창','status.html']};
+  const init=()=>{
+    const cur=Object.keys(PAGES).find(k=>document.querySelector('.view.t-'+k)); if(!cur) return;
+    const view=document.querySelector('.view.t-'+cur), grid=view&&view.querySelector(':scope > .grid'); if(!grid) return;
+    document.body.classList.add('tk-page');
+    /* 도구 바꾸기 */
+    const tb=document.querySelector('.topbar');
+    if(tb&&!tb.querySelector('.tk-nav')){ const nav=document.createElement('nav'); nav.className='tk-nav';
+      nav.innerHTML=Object.entries(PAGES).map(([k,[n,h]])=>`<a href="${h}"${k===cur?' class="on" aria-current="page"':''}>${n}</a>`).join(''); tb.appendChild(nav); }
+    /* 카드 접기 (＋ 표시 카드는 처음엔 접힘) */
+    const KEY='tool-fold:'+cur; let st={}; try{ st=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+    const left=grid.children[0];
+    left.querySelectorAll(':scope > .card').forEach(card=>{
+      const h=card.querySelector(':scope > h2'); if(!h) return;
+      const name=(h.textContent||'').replace(/\s+/g,' ').trim().slice(0,30);
+      const step=(h.querySelector('.step')||{}).textContent||'';
+      const isFirst=card===left.querySelector(':scope > .card');
+      const def=!isFirst&&step.trim()==='＋';
+      if(isFirst) return; /* 붙여넣기 카드는 늘 펼침 */
+      h.classList.add('tk-fh'); h.title='눌러서 접기 / 펼치기';
+      const fold=st[name]!=null?st[name]:def; card.classList.toggle('tk-fold',!!fold);
+      h.addEventListener('click',e=>{ if(e.target.closest('input,button,select,label,a')) return; const f=!card.classList.contains('tk-fold'); card.classList.toggle('tk-fold',f); st[name]=f; try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(_){} });
+    });
+    /* 휴대폰: 입력 | 미리보기 전환 */
+    const sw=document.createElement('div'); sw.className='tk-sw'; sw.innerHTML='<button type="button" data-p="in">✎ 입력</button><button type="button" data-p="pv">미리보기</button>';
+    grid.parentNode.insertBefore(sw,grid);
+    const setP=p=>{ grid.classList.toggle('tk-in',p==='in'); grid.classList.toggle('tk-pv',p==='pv'); sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===p)); try{ sessionStorage.setItem('tk-p:'+cur,p); }catch(_){} if(matchMedia('(max-width:860px)').matches) window.scrollTo({top:0}); window.dispatchEvent(new Event('resize')); };
+    sw.addEventListener('click',e=>{ const b=e.target.closest('button[data-p]'); if(b) setP(b.dataset.p); });
+    let p0='in'; try{ p0=sessionStorage.getItem('tk-p:'+cur)||'in'; }catch(_){}
+    grid.classList.add(p0==='pv'?'tk-pv':'tk-in'); sw.querySelector(`[data-p="${p0}"]`).classList.add('on');
+    /* 휴대폰: 아래 고정 복사 막대 */
+    const COPY={bubble:[['b-copyHtml','HTML 복사',1],['b-copyRich','서식 복사']],excerpt:[['x-copy','코드 복사',1]],report:[['r-copyHtml','HTML 복사',1],['r-copyRich','서식 복사']]}[cur];
+    const bar=document.createElement('div'); bar.className='tk-bar';
+    const pvBtn=document.createElement('button'); pvBtn.type='button';
+    const paintPv=()=>{ pvBtn.textContent=grid.classList.contains('tk-pv')?'✎ 입력':'미리보기'; };
+    pvBtn.onclick=()=>{ setP(grid.classList.contains('tk-pv')?'in':'pv'); paintPv(); };
+    sw.addEventListener('click',paintPv); paintPv(); bar.appendChild(pvBtn);
+    COPY.forEach(([id,label,pri])=>{ const o=document.getElementById(id); if(!o) return; const b=document.createElement('button'); b.type='button'; b.textContent=label; if(pri) b.className='pri'; b.onclick=()=>o.click(); bar.appendChild(b); });
+    document.body.appendChild(bar);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 <!--studio-unify:end-->
 </head>
 <body>

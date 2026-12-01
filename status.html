@@ -1685,6 +1685,19 @@
   .modal{border-radius:22px!important}
 </style>
 <!--status-unify:end-->
+<style>
+  /* 도구 바꾸기 탭 (말풍선·발췌기·보고서·상태창) */
+  .tk-nav{display:flex;align-items:center;gap:2px;margin-left:auto;padding:3px;border:1px solid #d6e3ef;border-radius:999px;background:#f4f8fc;flex:none}
+  .tk-nav a{padding:4px 11px;border-radius:999px;font-size:12.5px;color:#5f7790;text-decoration:none;white-space:nowrap;font-family:'Noto Sans KR',sans-serif}
+  .tk-nav a:hover{color:#2f5f8f;background:#fff}
+  .tk-nav a.on{background:#fff;color:#2b3a4a;font-weight:700;box-shadow:0 1px 4px rgba(60,100,140,.14)}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{ const tb=document.getElementById('text-bar'); if(!tb||tb.querySelector('.tk-nav')) return;
+  const nav=document.createElement('nav'); nav.className='tk-nav';
+  nav.innerHTML=[['말풍선','bubble.html'],['발췌기','excerpt.html'],['보고서','report.html'],['상태창','status.html',1]].map(([n,h,on])=>`<a href="${h}"${on?' class="on" aria-current="page"':''}>${n}</a>`).join('');
+  tb.appendChild(nav); });
+</script>
 </head>
 
 <body class="maker-app">

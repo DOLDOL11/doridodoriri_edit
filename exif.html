@@ -317,6 +317,14 @@
   .ss-side a.it.on{color:#2b3a4a;font-weight:700}
   .ss-side a.it.on::before{color:#6f9ccb}
   .ss-x,.ss-menu,.ss-ov{display:none}
+  /* 로그 보관함: 메뉴는 늘 서랍으로 (폭을 차지하지 않음) */
+  .ss-drawer .ss-menu{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;padding:0;border:1px solid #d6e3ef;border-radius:50%;background:#fff;color:#4a6a88;margin-right:2px}
+  .ss-drawer .ss-menu svg,.ss-drawer .ss-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .ss-drawer .ss-ov{display:block;position:fixed;inset:0;z-index:300;background:rgba(40,60,85,.28);opacity:0;pointer-events:none;transition:opacity .25s}
+  .ss-drawer.ss-open .ss-ov{opacity:1;pointer-events:auto}
+  .ss-drawer .ss-side{position:fixed;left:0;top:0;bottom:0;z-index:301;width:min(84vw,300px);height:100%;margin:0;border-radius:0 18px 18px 0;background:#fff;border:0;box-shadow:8px 0 30px rgba(40,70,100,.18);transform:translateX(-105%);transition:transform .28s cubic-bezier(.3,.8,.3,1)}
+  .ss-drawer.ss-open .ss-side{transform:none}
+  .ss-drawer .ss-x{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #d6e3ef;border-radius:50%;background:#fff;color:#4a6a88;margin:0 0 10px 4px;padding:0;flex:none}
   .ss-page .ss-main > .topbar,.ss-page .ss-main > header{margin:10px 0 0!important}
   .ss-page .ss-main > .main > .view.solo{margin:12px 0 20px!important}
   .ss-page .topbar .sl-home,.ss-page .ss-main > header .sl-home{display:none!important}
@@ -353,21 +361,26 @@
 <script>
 (function(){
   const init=()=>{
-    const pg=document.querySelector('.view.t-exif')?'exif':(document.querySelector('#stage')&&document.querySelector('aside.panel')?'collage':null);
-    if(!pg||document.querySelector('.ss-shell')) return;
+    const pg=document.querySelector('.view.t-exif')?'exif':(document.querySelector('#stage')&&document.querySelector('aside.panel')?'collage':(document.querySelector('.lk')?'logs':null));
+    if(!pg||document.querySelector('.ss-shell,.ss-side')) return;
+    const drawerOnly=pg==='logs';
     const V='vault.html#tab=';
     const L=[['','홈','./'],['CREATE'],['','말풍선 만들기','bubble.html'],['','발췌기 정리','excerpt.html'],['','상태창 메이커','status.html'],['','보고서 정리','report.html'],
-      ['ARCHIVE'],['','캐릭터',V+'persona'],['','페어',V+'pair'],['','프롬프트',V+'prompt'],['','OOC',V+'ooc'],['','위젯',V+'widget'],['','발췌 모음',V+'clip'],['','갤러리',V+'gallery'],['','로그','logs.html','_blank'],
+      ['ARCHIVE'],['','캐릭터',V+'persona'],['','페어',V+'pair'],['','프롬프트',V+'prompt'],['','OOC',V+'ooc'],['','위젯',V+'widget'],['','발췌 모음',V+'clip'],['','갤러리',V+'gallery'],['','로그','logs.html',pg==='logs'?0:'_blank','logs'],
       ['TOOLS'],['','콜라주 · 스티커','collage.html',0,'collage'],['','EXIF 제거기','exif.html',0,'exif']];
     const side=document.createElement('aside'); side.className='ss-side';
     side.innerHTML='<button type="button" class="ss-x" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><a class="brand" href="./"><span class="sl-bub" aria-hidden="true"></span><span><b>Log Studio</b><small>backup &amp; archive</small></span></a>'+
       L.map(x=>x.length===1?`<div class="lbl">${x[0]}</div>`:`<a class="it${x[4]===pg?' on':''}" href="${x[2]}"${x[3]?' target="_blank" rel="noopener"':''}>${x[1]}</a>`).join('');
-    const shell=document.createElement('div'); shell.className='ss-shell';
-    const main=document.createElement('div'); main.className='ss-main';
-    const keep=[...document.body.children].filter(e=>!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)&&!e.classList.contains('toast'));
-    keep.forEach(e=>main.appendChild(e));
-    shell.append(side,main); document.body.prepend(shell);
-    document.body.classList.add('ss-page','ss-'+pg);
+    let main=document.body;
+    if(drawerOnly){ document.body.appendChild(side); document.body.classList.add('ss-drawer'); }
+    else {
+      const shell=document.createElement('div'); shell.className='ss-shell';
+      main=document.createElement('div'); main.className='ss-main';
+      const keep=[...document.body.children].filter(e=>!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)&&!e.classList.contains('toast'));
+      keep.forEach(e=>main.appendChild(e));
+      shell.append(side,main); document.body.prepend(shell);
+      document.body.classList.add('ss-page','ss-'+pg);
+    }
     const ov=document.createElement('div'); ov.className='ss-ov'; document.body.appendChild(ov);
     const tb=main.querySelector(':scope > .topbar, :scope > header');
     const m=document.createElement('button'); m.type='button'; m.className='ss-menu'; m.setAttribute('aria-label','메뉴 열기'); m.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';

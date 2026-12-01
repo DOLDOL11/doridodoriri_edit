@@ -665,36 +665,237 @@
   .dd-om-f{display:flex;justify-content:space-between;margin-top:14px}
   .dd-om-f button{border:1px solid var(--ln);background:#fff;color:#6b7c8d;border-radius:12px;padding:8px 14px;font-size:13px;cursor:pointer}
   .dd-om-f .ok{border:0;background:var(--deep);color:#fff;font-weight:700;padding:8px 20px}
+
+  /* ===== 창틀(윈도우) 레이아웃 · 옅은 하늘 유리 테마 ===== */
+  :root{--ln:#d6e3ef;--fr:#bcd1e4;--soft:#eaf3fa;--deep:#4a7fae;--ink:#2b3a4a;--sub:#7f95aa;--panel:#f2f7fb}
+  html,body{background:#e6f0f8!important}
+  body{background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 2px,transparent 3px) 0 0/140px 140px,
+       radial-gradient(circle at 70% 60%,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px) 0 0/90px 90px,
+       linear-gradient(180deg,#eef5fb 0%,#e2edf7 55%,#eaf2f9 100%)!important;background-attachment:fixed!important}
+  .view.solo{padding:0}
+  .win{position:relative;max-width:1280px;margin:26px auto 30px;padding:12px;border:1.5px solid var(--fr);border-radius:18px;background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(74,127,174,.12),inset 0 1px 0 rgba(255,255,255,.9)}
+  .win::before,.win::after{content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:-1}
+  .win::before{width:180px;height:180px;left:-70px;top:120px;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,.2) 22%,rgba(170,206,236,.35) 55%,rgba(150,190,228,.12) 75%,transparent 76%);box-shadow:inset -8px -10px 24px rgba(255,255,255,.5)}
+  .win::after{width:110px;height:110px;right:-40px;bottom:160px;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.2) 24%,rgba(170,206,236,.35) 58%,transparent 72%)}
+
+  /* 머리말 상자 */
+  .win-top{position:relative;display:flex;align-items:center;gap:14px;padding:10px 14px!important;height:auto!important;border:1px solid var(--ln)!important;border-radius:12px!important;background:linear-gradient(180deg,#fff,#f6fafe)!important;box-shadow:none!important;margin:0!important;min-height:0!important}
+  .win-top::before,.win-top::after{display:none!important}
+  .main{overflow-x:clip}
+  .win-top .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);flex:none}
+  .win-top .brand .bub{width:38px;height:38px}
+  .win-top .brand .bt{display:flex;flex-direction:column;line-height:1.15}
+  .win-top .brand b{font-family:var(--en);font-size:17px;font-weight:700;letter-spacing:-.3px}
+  .win-top .brand small{font-family:var(--en);font-size:11px;letter-spacing:.06em;color:var(--sub)}
+  .win-nav{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin-left:10px;font-size:13.5px}
+  .win-nav a{color:#4d7193;text-decoration:none;padding:4px 0}
+  .win-nav a+a::before{content:"|";color:#c3d3e2;margin:0 10px;font-weight:300}
+  .win-nav a:hover{text-decoration:underline;text-underline-offset:3px;color:var(--deep)}
+  .win-nav a.on{color:var(--ink);font-weight:700}
+  .win-top .sp{flex:1}
+  .win-top .rbtn{width:36px;height:36px;border-color:var(--ln)}
+  .win-top .rbtn svg{width:17px;height:17px}
+  .win-top .deco-btn{height:36px;border-radius:999px}
+
+  /* 띠 */
+  .win-strip{display:flex;align-items:center;gap:10px;padding:9px 14px;margin:10px 0 0;font-size:12.5px;color:var(--sub)}
+  .ws-pill{position:relative;width:170px;height:9px;border-radius:999px;background:#dbe9f5;overflow:hidden;flex:none}
+  .ws-pill i{position:absolute;inset:0;width:62%;border-radius:inherit;background:linear-gradient(90deg,#cfe6f8,#9fc9ec)}
+  .ws-dot{width:9px;height:9px;border-radius:50%;background:#9db6cd;flex:none}
+  .ws-tx{margin-left:6px;color:#5e7389}
+  .ws-date{font-family:var(--en);letter-spacing:.04em;color:#8aa0b5}
+  .win-strip .sp{flex:1}
+
+  /* 본문 상자: 왼쪽 판 + 오른쪽 내용 */
+  .win .shell{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0;margin-top:10px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#fff}
+  .win .side{position:static;height:auto;overflow:visible;display:flex;flex-direction:column;padding:0;background:var(--panel);border-right:1px solid var(--ln)}
+  .sd-prof{padding:14px}
+  .sd-img{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid var(--ln);background:linear-gradient(160deg,#e3f0fb,#c9e0f4 55%,#eef6fc)}
+  .sd-img img.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .sd-img.posing{cursor:grab}
+  .sd-def{position:absolute;inset:0}
+  .sd-def i{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 10%,rgba(255,255,255,.3) 24%,rgba(160,200,236,.55) 60%,rgba(140,186,228,.2) 78%,transparent 80%)}
+  .sd-def i:nth-child(1){width:46%;height:46%;left:12%;top:16%}
+  .sd-def i:nth-child(2){width:26%;height:26%;right:14%;top:44%}
+  .sd-def i:nth-child(3){width:16%;height:16%;left:40%;bottom:12%}
+  .sd-img.has .sd-def{display:none}
+  .sd-img .img-tools{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+  .sd-tx{margin-top:10px;font-size:13px;line-height:1.6;color:#4f6274}
+  .sd-tx b{display:block;font-size:14px;color:var(--ink)}
+  .sd-tx p{margin:2px 0 0;white-space:pre-line}
+  .sd-sec{border-top:1px solid var(--ln);padding:12px 14px}
+  .sd-h{display:flex;align-items:center;gap:7px;font-family:var(--en);font-size:12px;font-weight:700;letter-spacing:.08em;color:#3d5f80;margin-bottom:6px}
+  .sd-h .fd{width:15px;height:11px;border-radius:2px 3px 2px 2px;background:linear-gradient(180deg,#bcd9f1,#93bfe5);position:relative}
+  .sd-h .fd::before{content:"";position:absolute;left:0;top:-3px;width:7px;height:4px;border-radius:2px 2px 0 0;background:#a9cdee}
+  .win .side a.it{position:relative;display:flex;align-items:center;gap:8px;padding:4px 8px 4px 22px;border-radius:6px;font-size:13.5px;color:#4d7193}
+  .win .side a.it::before{content:"↳";position:absolute;left:6px;color:#a6bccf;font-size:12px}
+  .win .side a.it:hover{background:#e6f0f8;color:var(--deep);text-decoration:underline;text-underline-offset:3px}
+  .win .side a.it.home{padding-left:22px;font-weight:700;color:var(--ink)}
+  .win .side a.it.home::before{content:"↳";width:auto;height:auto;background:none;border-radius:0;margin:0}
+  .win .side .lbl{padding:10px 6px 2px;font-size:10.5px;color:#93a8bc}
+  .win .side .bottom{margin-top:auto;border-top:1px solid var(--ln);padding:12px 14px}
+  .win .side .bottom button{border-color:var(--ln);border-radius:8px;padding:8px 12px;font-size:13px}
+
+  .win .home-main{padding:14px}
+  .win .bhero{border-radius:10px;border-color:var(--ln);margin-bottom:14px}
+  .win .bhero-img{height:230px}
+
+  /* 카드: 머리띠가 있는 상자 */
+  .win .blocks{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;--bg:14px}
+  .win .w{border:1px solid var(--ln);border-radius:10px;padding:14px 16px;box-shadow:none}
+  .win .w>.wh{margin:-14px -16px 14px;padding:10px 16px;background:linear-gradient(180deg,#f7fbfe,#eff6fc);border-bottom:1px solid var(--ln);border-radius:10px 10px 0 0}
+  .win .w>.wh h2{font-size:12px;letter-spacing:.14em;color:#3d5f80}
+  .win .w>.wh h2::before{content:"";width:8px;height:8px;border-radius:2px;background:#9fc4e6;flex:none}
+  .win .w .more{font-size:12px;color:#5f86ab}
+  .win-foot{text-align:center;padding:16px 0 6px;font-size:12.5px;color:#93a9be;font-family:var(--en)}
+
+  @media (max-width:1100px){ .win .shell{grid-template-columns:230px minmax(0,1fr)} .win .blocks{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:860px){
+    .win{margin:8px;padding:8px;border-radius:14px}
+    .win-top{flex-wrap:wrap;gap:8px 10px;padding:8px 10px}
+    .win-nav{order:5;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;font-size:13px;padding-top:6px;border-top:1px dashed var(--ln)}
+    .win-nav a{flex:none}
+    .win-strip{padding:8px 6px}.ws-pill{width:60px}.ws-date{display:none}
+    .win-top .brand .bt small{display:none}
+    .win-top .rbtn{width:34px;height:34px}.win-top .deco-btn{height:34px;padding:0 12px}
+    .win .shell{grid-template-columns:minmax(0,1fr)}
+    .win .side{display:flex!important;border-right:0;border-bottom:1px solid var(--ln)}
+    .sd-prof{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center}
+    .sd-tx{margin-top:0}
+    .sd-tree #home-sideList,.sd-tree{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}
+    .sd-tree .sd-h{width:100%}
+    .win .side .lbl{display:none}
+    .win .side .bottom{display:none}
+    .win .home-main{padding:10px}
+    .win .bhero-img{height:160px}
+  }
+
+
+  /* 음악 블럭: 작은 CD 케이스 옆에 조작부 */
+  .w.music{--cs:128px}
+  .w.music .mu-now{display:grid;grid-template-columns:var(--cs) minmax(0,1fr) auto;gap:16px;align-items:center}
+  .w.music .mu-cd{position:relative;width:var(--cs);height:var(--cs);margin:0;border-radius:4px;overflow:hidden;border:1px solid #bfd2e4;background:#eef4fa;box-shadow:0 8px 18px rgba(60,100,140,.16),0 1px 3px rgba(60,100,140,.12)}
+  .w.music .mu-cd:hover .mu-sleeve{transform:none}
+  .w.music .mu-sleeve{position:absolute;inset:0;width:auto;height:auto;border-radius:0;box-shadow:none;z-index:1;background:linear-gradient(160deg,#f3f8fc,#e2eef8)}
+  .w.music .mu-sleeve::before,.w.music .mu-sleeve::after{display:none}
+  .w.music .mu-sleeve img{opacity:.22;filter:blur(2px) saturate(.8)}
+  .w.music .mu-sleeve .ph{display:none}
+  .w.music .mu-disc{--d:calc(var(--cs) - 26px);position:absolute;z-index:2;width:var(--d);height:var(--d);left:calc(16px + (var(--cs) - 16px - var(--d)) / 2);top:calc((var(--cs) - var(--d)) / 2 - 1px);transition:none;box-shadow:0 3px 10px rgba(40,90,140,.22),inset 0 0 0 1px rgba(120,160,200,.3)}
+  .w.music .mu-cd.has .mu-disc,.mu-playing .w.music .mu-cd .mu-disc{left:calc(16px + (var(--cs) - 16px - var(--d)) / 2)}
+  .w.music .mu-spine{position:absolute;left:0;top:0;bottom:0;width:16px;z-index:3;background:linear-gradient(90deg,#fbfdff,#eef4fa);border-right:1px solid #cddcea;overflow:hidden;display:flex;justify-content:center}
+  .w.music .mu-spine span{writing-mode:vertical-rl;white-space:nowrap;font:500 9px/16px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#6f87a0;padding-top:6px}
+  .w.music .mu-gloss{position:absolute;inset:0 0 0 16px;z-index:4;pointer-events:none;background:linear-gradient(128deg,rgba(255,255,255,.6) 0,rgba(255,255,255,.12) 34%,transparent 35%,transparent 70%,rgba(255,255,255,.18) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+  .w.music .mu-info{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .w.music .mu-info b{font-size:17px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .w.music .mu-info small{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#5f7790;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .w.music .mu-now .pp{width:48px;height:48px;border-radius:50%;border:1px solid #d3e1ee;background:#fff;color:#2f5f8f;box-shadow:0 3px 10px rgba(60,100,140,.12);display:flex;align-items:center;justify-content:center;padding:0}
+  .w.music .mu-now .pp svg{width:18px;height:18px}
+  .w.music .mu-now .pp:hover{background:#f3f8fc}
+  .w.music .mu-bar{margin:16px 0 2px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font:11.5px ui-monospace,Menlo,Consolas,monospace;color:#7d93a8}
+  .w.music .mu-ctl{display:flex;align-items:center;gap:2px;margin:4px 0 12px}
+  .w.music .mu-ctl .sp{flex:1}
+  .w.music .mu-ctl button{width:34px;height:34px}
+  .w.music .mu-lh{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 2px 6px;border-top:1px solid var(--ln)}
+  .w.music .mu-lh .tw{border:0;background:none;padding:0 4px;font-size:11px;color:#6f87a0;cursor:pointer}
+  .w.music .mu-nm{font-size:15px;color:var(--ink);cursor:pointer}
+  .w.music .mu-lh .mu-cnt{margin-left:auto;font-family:var(--en);font-size:13px;color:#8aa0b5}
+  .w.music .mu-list li{gap:12px;padding:8px 6px}
+  .w.music .mu-list .no{width:20px;flex:none;text-align:center;font-family:var(--en);font-size:13px;color:#93a8bc}
+  .w.music .mu-list li.on .no{color:var(--deep);font-weight:700}
+  .w.music .mu-cd.vid{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/9}
+  .w.music .mu-cd.vid .mu-screen{inset:0;width:auto;height:auto;left:0;top:0;opacity:1;z-index:6;border-radius:0}
+  .w.music .mu-now:has(.mu-cd.vid){grid-template-columns:minmax(0,1fr) auto}
+  .w.music .mu-now:has(.mu-cd.vid) .mu-info{display:none}
+  @media (max-width:480px){ .w.music{--cs:96px} .w.music .mu-now{gap:12px} .w.music .mu-info b{font-size:15px} .w.music .mu-now .pp{width:42px;height:42px} }
+  .w.music .wh .mu-vbtn{margin-left:auto}
+
+  /* 왼쪽 판 무리 접기 (PC에서도 동작, 모양은 작은 제목) */
+  .sd-grp .gtg{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;cursor:pointer;text-align:left;font:inherit}
+  .win .side .sd-grp .gtg.lbl{padding:10px 6px 2px;font-size:10.5px;letter-spacing:.16em;color:#93a8bc;font-family:var(--en);font-weight:600}
+  .sd-grp .gtg .fdi,.sd-grp .gtg .gc{display:none}
+  .sd-grp .gtg .pl{margin-left:auto;width:10px;height:10px;position:relative;opacity:.55}
+  .sd-grp .gtg .pl::before,.sd-grp .gtg .pl::after{content:"";position:absolute;left:0;right:0;top:4.5px;height:1.4px;background:currentColor;border-radius:1px}
+  .sd-grp.shut .gtg .pl::after{transform:rotate(90deg)}
+  .sd-grp.shut .sd-gi{display:none}
+  .sd-menu,.sd-top,.sd-ov{display:none}
+
+  @media (max-width:860px){
+    .sd-menu{display:flex;flex:none}
+    .win-top .brand .bub{width:30px;height:30px}
+    /* 서랍 */
+    .sd-ov{display:block;position:fixed;inset:0;z-index:300;background:rgba(40,60,85,.28);opacity:0;pointer-events:none;transition:opacity .25s}
+    .sd-open .sd-ov{opacity:1;pointer-events:auto}
+    .win .side{position:fixed!important;left:0;top:0;bottom:0;z-index:301;width:min(84vw,330px);height:100%!important;overflow-y:auto!important;overscroll-behavior:contain;background:#fff;border:0!important;border-radius:0 18px 18px 0;box-shadow:8px 0 30px rgba(40,70,100,.18);transform:translateX(-105%);transition:transform .28s cubic-bezier(.3,.8,.3,1);display:flex!important}
+    .sd-open .win .side{transform:none}
+    .sd-top{display:flex;align-items:center;gap:12px;padding:16px 16px 6px}
+    .sd-top b{font-family:var(--en);font-size:16px;color:var(--ink)}
+    .sd-top .rbtn{width:40px;height:40px;box-shadow:0 2px 8px rgba(60,100,140,.12)}
+    .sd-prof{display:grid!important;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px 16px 14px}
+    .sd-tx{font-size:12.5px}.sd-tx b{font-size:13.5px}
+    .sd-tree{display:block!important;padding:10px 16px 18px}
+    .sd-tree #home-sideList{display:block!important}
+    .sd-tree .sd-h{display:none}
+    .win .side a.it{display:flex!important;align-items:center;padding:10px 14px!important;margin:7px 0;border:1px solid #d9e5f0;border-radius:12px;font-size:14px;color:#3f5568;background:#fff}
+    .win .side a.it::before{display:none}
+    .win .side a.it .n{margin-left:auto;font-size:12px;color:#a3b3c2}
+    .win .side a.it.home{background:#f2f7fc;font-weight:700}
+    .win .side .sd-grp{margin:7px 0}
+    .win .side .sd-grp .gtg.lbl{display:flex!important;padding:10px 12px 10px 14px;border:1px solid #d9e5f0;border-radius:12px;background:#fff;font:600 14px/1.2 'Noto Sans KR',sans-serif;letter-spacing:0;color:#3f5568}
+    .sd-grp .gtg .fdi{display:inline-block;width:16px;height:12px;border-radius:2px 3px 2px 2px;background:linear-gradient(180deg,#bcd9f1,#93bfe5);position:relative;margin-right:4px}
+    .sd-grp .gtg .fdi::before{content:"";position:absolute;left:0;top:-3px;width:7px;height:4px;border-radius:2px 2px 0 0;background:#a9cdee}
+    .sd-grp .gtg .gn{text-transform:none}
+    .sd-grp .gtg .gc{display:inline;font-size:12px;color:#a3b3c2;font-weight:400;margin-left:4px}
+    .sd-grp .gtg .pl{width:26px;height:26px;border-radius:8px;background:#eef4fa;opacity:1;color:#5f7790}
+    .sd-grp .gtg .pl::before,.sd-grp .gtg .pl::after{left:8px;right:8px;top:12.3px}
+    .sd-grp:not(.shut) .gtg .pl::after{transform:none}
+    .sd-grp.shut .gtg .pl::after{transform:rotate(90deg)}
+    .sd-grp .sd-gi{padding-left:14px;border-left:1px dashed #d6e3ef;margin:4px 0 0 18px}
+    .sd-grp .sd-gi a.it{margin:6px 0}
+    .win .side .bottom{display:block!important;margin-top:auto;padding:12px 16px 18px}
+    .win .side .lbl:not(.gtg){display:block!important;padding:14px 4px 4px;font-size:11px;letter-spacing:.14em;color:#93a8bc}
+  }
+  @media (max-width:860px){ .win-top{flex-wrap:wrap} .win-top .deco-btn{font-size:0!important;width:34px;padding:0!important;justify-content:center;display:inline-flex;align-items:center} .win-top .deco-btn::after{content:"✎";font-size:15px} .win-top .brand b{font-size:16px} .win-top{gap:6px 8px!important} }
 </style>
 </head>
 <body>
 <div class="main">
 <section class="view solo" id="view-home">
+<div class="win">
+  <header class="win-top">
+    <button type="button" class="rbtn sd-menu" id="home-sdMenu" title="메뉴 열기" aria-label="메뉴 열기"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="brand" href="#"><span class="bub" aria-hidden="true"></span><span class="bt"><b>Log Studio</b><small class="ed" data-k="brandSub" data-def="backup &amp; archive"></small></span></a>
+    <nav class="win-nav" id="home-heroNav"></nav>
+    <span class="sp"></span>
+    <button type="button" class="deco-btn" id="home-decoBtn" title="배너·사진·글 꾸미기">✎ 꾸미기</button>
+      <button type="button" class="rbtn" id="home-editBtn" title="바로가기 순서 바꾸기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></button>
+      <button type="button" class="rbtn" id="home-cloud" title="GitHub 동기화" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 0 9z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg><i class="cdot" id="home-cdot"></i></button>
+      <button type="button" class="rbtn" id="home-gear" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <div class="win-strip"><span class="ws-pill" aria-hidden="true"><i></i></span><span class="ws-dot" aria-hidden="true"></span><span class="ws-dot" aria-hidden="true"></span><span class="ed ws-tx" data-k="strip" data-def="오늘도 천천히, 조금씩 기록하기"></span><span class="sp"></span><span class="ws-date" id="home-today"></span></div>
 <div class="shell">
-  <aside class="side">
-    <a class="brand" href="#"><span class="bub" aria-hidden="true"></span><span class="bt"><b>Log Studio</b><small>backup &amp; archive</small></span></a>
-    <a class="it home" href="#">홈</a>
-    <div id="home-sideList"></div>
+  <div class="sd-ov" id="home-sdOv"></div>
+  <aside class="side" id="home-side">
+    <div class="sd-top"><button type="button" class="rbtn" id="home-sdClose" title="메뉴 닫기" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>Log Studio</b></div>
+    <div class="sd-prof">
+      <div class="sd-img" id="home-sideBox"><span class="sd-def" aria-hidden="true"><i></i><i></i><i></i></span><div class="img-tools" data-img="side"></div></div>
+      <div class="sd-tx"><b class="ed" data-k="sideT" data-def="Log Studio"></b><p class="ed ml" data-k="sideP" data-def="모든 기록은 이 브라우저 안에만 있어요.&#10;✎ 꾸미기로 이 글과 사진을 바꿀 수 있어요."></p></div>
+    </div>
+    <div class="sd-sec sd-tree">
+      <div class="sd-h"><span class="fd" aria-hidden="true"></span>ARCHIVE</div>
+      <a class="it home" href="#">홈</a>
+      <div id="home-sideList"></div>
+    </div>
     <div class="bottom">
       <button type="button" id="home-sideSet"><span class="q">⚙</span>설정</button>
     </div>
   </aside>
 
   <div class="home-main">
-    <div class="topbar2">
-      <h1>홈</h1><span class="m-brand"><span class="bub" aria-hidden="true"></span>Log Studio</span>
-      <span class="sp"></span>
-      <button type="button" class="deco-btn" id="home-decoBtn" title="배너·사진·글 꾸미기">✎ 꾸미기</button>
-      <button type="button" class="rbtn" id="home-editBtn" title="바로가기 순서 바꾸기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></button>
-      <button type="button" class="rbtn" id="home-cloud" title="GitHub 동기화" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 0 9z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg><i class="cdot" id="home-cdot"></i></button>
-      <button type="button" class="rbtn" id="home-gear" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-    </div>
 
     <div class="sync-banner" id="home-syncBanner" style="display:none"><span id="home-syncBannerTx">다른 기기에서 올린 새 백업이 있어요.</span><button type="button" class="pill blue" id="home-syncBannerGo">☁ 받아오기</button><button type="button" class="x" id="home-syncBannerX" title="닫기">✕</button></div>
     <!-- 배너 -->
     <div class="bhero" id="home-hero">
       <div class="bhero-img" id="home-bannerBox"><span class="bhero-def" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div class="img-tools" data-img="banner"></div></div>
-      <div class="bhero-nav" id="home-heroNav"></div>
     </div>
 
     <div class="blocks" id="home-blocks">
@@ -736,27 +937,22 @@
           <textarea class="memo-tx" id="home-memo" placeholder="생각나는 걸 적어두세요. 자동으로 저장돼요."></textarea>
         </section>
         <section class="w card music" data-blk="music">
-          <div class="wh"><h2>MUSIC</h2><span class="mu-cnt" id="home-muCnt"></span><button type="button" class="mu-vbtn" id="home-muVid" title="영상 보기">영상</button></div>
+          <div class="wh"><h2>MUSIC</h2><button type="button" class="mu-vbtn" id="home-muVid" title="영상 보기">영상</button></div>
           <div class="mu-now">
             <div class="mu-cd" id="home-muCd" title="재생 / 일시정지">
               <div class="mu-screen" id="home-muScreen"></div>
-              <div class="mu-disc"><span class="lb" id="home-muLabel"></span></div>
               <div class="mu-sleeve" id="home-muCover"><span class="ph">♪</span></div>
+              <div class="mu-disc"><span class="lb" id="home-muLabel"></span></div>
+              <span class="mu-spine"><span id="home-muSpine">PLAYLIST</span></span>
+              <span class="mu-gloss" aria-hidden="true"></span>
             </div>
-            <div class="mu-info">
-              <b id="home-muTitle">재생목록이 비어 있어요</b><small id="home-muSub">아래 칸에 유튜브 링크를 붙여넣어 보세요</small>
-              <div class="mu-bar"><span id="home-muCur">0:00</span><input type="range" id="home-muSeek" min="0" max="1000" value="0" aria-label="재생 위치"><span id="home-muDur">0:00</span></div>
-              <div class="mu-ctl">
-                <button type="button" id="home-muShuf" class="sm" title="섞어 듣기"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
-                <button type="button" id="home-muPrev" title="이전 곡"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z" fill="currentColor"/><path d="M5 19V5"/></svg></button>
-                <button type="button" id="home-muPlay" class="pp" title="재생"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
-                <button type="button" id="home-muNext" title="다음 곡"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
-                <button type="button" id="home-muRep" class="sm" title="반복"><svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><i id="home-muRep1">1</i></button>
-                <span class="mu-vol"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="home-muVol" min="0" max="100" value="60" aria-label="소리 크기"></span>
-              </div>
-            </div>
+            <div class="mu-info"><b id="home-muTitle">재생목록이 비어 있어요</b><small id="home-muSub">아래 칸에 유튜브 링크를 붙여넣어 보세요</small></div>
+            <button type="button" id="home-muPlay" class="pp" title="재생"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
           </div>
+          <div class="mu-bar"><span id="home-muCur">0:00</span><input type="range" id="home-muSeek" min="0" max="1000" value="0" aria-label="재생 위치"><span id="home-muDur">0:00</span></div>
+          <div class="mu-ctl"><button type="button" id="home-muShuf" class="sm" title="섞어 듣기"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><button type="button" id="home-muPrev" title="이전 곡"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8z" fill="currentColor"/><path d="M5 19V5"/></svg></button><button type="button" id="home-muNext" title="다음 곡"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z" fill="currentColor"/><path d="M19 5v14"/></svg></button><button type="button" id="home-muRep" class="sm" title="반복"><svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><i id="home-muRep1">1</i></button><span class="sp"></span><span class="mu-vol"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="home-muVol" min="0" max="100" value="60" aria-label="소리 크기"></span></div>
           <div class="mu-add"><input type="text" id="home-muUrl" placeholder="유튜브(뮤직) 링크 붙여넣기" autocomplete="off" spellcheck="false"><button type="button" id="home-muAdd">＋ 추가</button></div>
+          <div class="mu-lh"><button type="button" class="tw" id="home-muLh" aria-expanded="true" title="목록 접기/펼치기">▾</button><span class="ed mu-nm" data-k="muName" data-def="PLAYLIST"></span><span class="mu-cnt" id="home-muCnt"></span></div>
           <ol class="mu-list" id="home-muList"></ol>
           <label class="mu-auto"><input type="checkbox" id="home-muAuto"> 홈을 열고 아무 곳이나 처음 누르면 자동 재생</label>
         </section>
@@ -768,6 +964,8 @@
     <div class="blk-add" id="home-blkAdd"></div>
     </div>
   </div>
+  <div class="win-foot">( <span class="ed" data-k="foot" data-def="Log Studio · made slowly, kept softly"></span> )</div>
+</div>
 </div>
 
 <div class="hm-ov" id="home-settings">
@@ -863,19 +1061,23 @@ let V={personas:[],prompts:[],pairs:[],img:{}};
 /* ---------- 사이드바 ---------- */
 function paintSide(){
   const box=$h('sideList'); if(!box) return;
+  /* 무리(그룹)마다 접었다 펼 수 있게 */
+  const shut=P.sideShut||{};
+  const grp=(g,l,c,inner)=>`<div class="sd-grp${shut[g]?' shut':''}" data-g="${g}"><button type="button" class="lbl gtg"><span class="fdi" aria-hidden="true"></span><span class="gn">${l}</span><span class="gc">${c}</span><span class="pl" aria-hidden="true"></span></button><div class="sd-gi">${inner}</div></div>`;
   box.innerHTML=GRPS.map(([g,l])=>{
     const its=apps().filter(a=>a.dataset.grp===g);
     if(!its.length) return '';
     if(g==='archive'){ const vh=(its[0]||{getAttribute:()=>'vault.html'}).getAttribute('href').split('#')[0];
       const n=x=>x?`<span class="n">${x}</span>`:'';
-      return `<div class="lbl">${l}</div>`+[['persona','캐릭터',V.personas.length],['pair','페어',V.pairs.length],['prompt','프롬프트',V.prompts.length],['ooc','OOC',(json('vault-summary')||{}).o||0],['widget','위젯',(json('vault-summary')||{}).w||0],['clip','발췌 모음',(json('vault-summary')||{}).c||0],['gallery','갤러리',(json('vault-summary')||{}).g||0]]
-        .map(([t,nm,c])=>`<a class="it" data-ed="vault" href="${vh}#tab=${t}">${nm}${n(c)}</a>`).join('')+`<a class="it" data-ed="logs" href="logs.html">로그${n((json('logs-summary')||{}).c||0)}</a>`; }
-    return `<div class="lbl">${l}</div>`+its.map(a=>{
+      return grp(g,l,7,[['persona','캐릭터',V.personas.length],['pair','페어',V.pairs.length],['prompt','프롬프트',V.prompts.length],['ooc','OOC',(json('vault-summary')||{}).o||0],['widget','위젯',(json('vault-summary')||{}).w||0],['clip','발췌 모음',(json('vault-summary')||{}).c||0],['gallery','갤러리',(json('vault-summary')||{}).g||0]]
+        .map(([t,nm,c])=>`<a class="it" data-ed="vault" href="${vh}#tab=${t}">${nm}${n(c)}</a>`).join('')+`<a class="it" data-ed="logs" href="logs.html">로그${n((json('logs-summary')||{}).c||0)}</a>`); }
+    return grp(g,l,its.length,its.map(a=>{
       const n=a.dataset.ed==='vault'&&V.personas.length?`<span class="n">${V.personas.length}</span>`:'';
       return `<a class="it" data-ed="${a.dataset.ed}" href="${a.getAttribute('href')}">${esc(a.dataset.nm)}${n}</a>`;
-    }).join('');
+    }).join(''));
   }).join('')+sideLinks();
   applyOpen();
+  box.querySelectorAll('.sd-grp > .gtg').forEach(b=>b.onclick=()=>{ const g=b.parentNode.dataset.g; P.sideShut=Object.assign({},P.sideShut); P.sideShut[g]=!P.sideShut[g]; savePref(); b.parentNode.classList.toggle('shut',!!P.sideShut[g]); });
   const lt=box.querySelector('.lbl.lk-tg'); if(lt) lt.onclick=()=>{ P.linksClosed=!P.linksClosed; savePref(); paintSide(); };
   const lm=box.querySelector('.lk-more'); if(lm) lm.onclick=()=>{ P.linksAll=!P.linksAll; savePref(); paintSide(); };
 }
@@ -1304,7 +1506,7 @@ home.addEventListener('focusin',e=>{ const el=e.target.closest&&e.target.closest
 home.addEventListener('focusout',e=>{ const el=e.target.closest&&e.target.closest('.ed[data-k]'); if(el) setTimeout(paintTexts,0); });
 
 /* 사진 (배너 · 프로필 · 글 사진) */
-const IMG_SPEC={banner:{max:1800,box:'bannerBox'},main:{max:1300,box:'mainBox'}};
+const IMG_SPEC={banner:{max:1800,box:'bannerBox'},main:{max:1300,box:'mainBox'},side:{max:900,box:'sideBox'}};
 function paintImgs(){
   Object.entries(IMG_SPEC).forEach(([k,sp])=>{
     const box=$h(sp.box); if(!box) return; const src=decoImg(k);
@@ -1355,6 +1557,7 @@ function paintHeroNav(){
   nav.innerHTML=[['홈','#',1],['캐릭터',vh+'#tab=persona'],['페어',vh+'#tab=pair'],['프롬프트',vh+'#tab=prompt'],['OOC',vh+'#tab=ooc'],['위젯',vh+'#tab=widget'],['로그','logs.html']]
     .map(([n,h,on])=>`<a href="${h}"${on?' class="on"':' data-link'}>${n}</a>`).join('');
   applyOpen();
+  const td=$h('today'); if(td){ const n=new Date(); td.textContent=`${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')} ${'일월화수목금토'[n.getDay()]}요일`; }
 }
 
 /* 달력 (페어 기념일 표시) */
@@ -1449,6 +1652,7 @@ function muPaint(){
   $h('muTitle').textContent=c?(c.title||'제목을 불러오는 중…'):'재생목록이 비어 있어요';
   $h('muSub').textContent=c?(c.by||`${MU.idx+1} / ${MU.list.length}`):'아래 칸에 유튜브 링크를 붙여넣어 보세요';
   $h('muCnt').textContent=MU.list.length?`${MU.list.length}곡`:'';
+  const sp=$h('muSpine'); if(sp) sp.textContent=c?((c.title||'')+(c.by?' · '+c.by:'')):'PLAYLIST';
   $h('muPlay').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
   $h('muPlay').title=playing?'일시정지':'재생';
   $h('muShuf').classList.toggle('on',!!MU.shuffle);
@@ -1460,9 +1664,11 @@ function muPaint(){
   $h('muCd').classList.toggle('has',!!c);
   home.classList.toggle('mu-playing',playing); muMini();
 }
+function muFold(){ const f=!!DECO.muFold, b=$h('muLh'); if(!b) return; b.textContent=f?'▸':'▾'; b.setAttribute('aria-expanded',!f); $h('muList').style.display=f?'none':''; }
 function muList(){
   const ol=$h('muList'); if(!ol) return;
-  ol.innerHTML=MU.list.map((t,i)=>`<li class="${i===MU.idx?'on':''}" data-i="${i}"><span class="md"><img src="https://i.ytimg.com/vi/${t.vid}/mqdefault.jpg" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()"></span><span class="t"><b>${esc(t.title||'제목을 불러오는 중…')}</b>${t.by?`<small>${esc(t.by)}</small>`:''}</span><span class="ac"><button type="button" data-a="up" title="위로">▲</button><button type="button" data-a="dn" title="아래로">▼</button><button type="button" data-a="rm" title="빼기">✕</button></span></li>`).join('')||'<li class="none">아직 곡이 없어요</li>';
+  muFold();
+  ol.innerHTML=MU.list.map((t,i)=>`<li class="${i===MU.idx?'on':''}" data-i="${i}"><span class="no">${i+1}</span><span class="t"><b>${esc(t.title||'제목을 불러오는 중…')}</b>${t.by?`<small>${esc(t.by)}</small>`:''}</span><span class="ac"><button type="button" data-a="up" title="위로">▲</button><button type="button" data-a="dn" title="아래로">▼</button><button type="button" data-a="rm" title="빼기">✕</button></span></li>`).join('')||'<li class="none">아직 곡이 없어요</li>';
   ol.querySelectorAll('li[data-i]').forEach(li=>{ const i=+li.dataset.i;
     li.onclick=e=>{ const b=e.target.closest('button'); if(!b){ muPlayIdx(i,true); return; }
       e.stopPropagation(); const a=b.dataset.a, L=MU.list;
@@ -1492,6 +1698,8 @@ function muMini(){
 let muVis=true;
 let muInited=false;
 function muInit(){
+  { const lh=$h('muLh'); if(lh) lh.onclick=()=>{ DECO.muFold=!DECO.muFold; savePref(); muFold(); };
+    const nm=home.querySelector('.mu-nm'); if(nm) nm.addEventListener('click',()=>{ if(!decoOn&&lh) lh.click(); }); }
   if(muInited) return; muInited=true;
   $h('muPlay').onclick=muToggle; $h('muNext').onclick=()=>muStep(1); $h('muPrev').onclick=()=>{ if(ytP&&ytReady&&ytP.getCurrentTime()>4){ ytP.seekTo(0); return; } muStep(-1); };
   $h('muShuf').onclick=()=>{ MU.shuffle=!MU.shuffle; savePref(); muPaint(); };
@@ -1549,7 +1757,7 @@ function fitDD(){ document.querySelectorAll('#home-dday .ddt b').forEach(b=>{
 (function(){ const bx=document.getElementById('home-dday'); if(!bx) return; let r=0; const go=()=>{ cancelAnimationFrame(r); r=requestAnimationFrame(fitDD); };
   new MutationObserver(go).observe(bx,{childList:true}); if(window.ResizeObserver) new ResizeObserver(go).observe(bx); go(); })();
 /* 벽돌 쌓기: 블럭을 순서대로 가장 위쪽 빈자리에 채워 넣고, 옆에 구멍이 남으면 좁은 블럭을 넓혀서 메워요 */
-const WIDE={note:1,short:1,gal:1,music:1};
+const WIDE={note:1,short:1,gal:1};
 var msRaf=0, msT=0, msN=0, msTo=0;
 function masonry(){ const box=$h('blocks'); if(!box) return; const now=Date.now(); if(now-msT>1000){ msT=now; msN=0; } if(++msN>12){ clearTimeout(msTo); msTo=setTimeout(masonry,1100); return; }
   try{
@@ -1590,6 +1798,14 @@ function paintDeco(){
 $h('decoBtn').onclick=()=>{ decoOn=!decoOn; if(!decoOn&&document.activeElement) document.activeElement.blur(); paintDeco(); if(!decoOn) toastH('꾸민 내용을 저장했어요'); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&decoOn&&!$h('settings').classList.contains('on')){ decoOn=false; paintDeco(); } });
 paintDeco();
+
+/* 휴대폰: 왼쪽 판을 서랍 메뉴로 */
+{ const open=o=>{ home.classList.toggle('sd-open',o); document.documentElement.style.overflow=o?'hidden':''; };
+  const m=$h('sdMenu'), c=$h('sdClose'), ov=$h('sdOv'), sd=$h('side');
+  if(m) m.onclick=()=>open(true); if(c) c.onclick=()=>open(false); if(ov) ov.onclick=()=>open(false);
+  if(sd) sd.addEventListener('click',e=>{ if(e.target.closest('a[href]')&&matchMedia('(max-width:860px)').matches) setTimeout(()=>open(false),50); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&home.classList.contains('sd-open')) open(false); });
+  matchMedia('(max-width:860px)').addEventListener('change',e=>{ if(!e.matches) open(false); }); }
 
 function paintLast(){ const el=$h('last'); if(!el) return; const t=+get('studio-home-lastBackup');
   el.innerHTML=t?`<b>${ago(t)}</b> 마지막 전체 백업`:'아직 전체 백업을 받은 적이 없어요'; }

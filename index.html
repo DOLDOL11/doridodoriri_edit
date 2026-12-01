@@ -1067,7 +1067,7 @@ function paintSide(){
   box.innerHTML=GRPS.map(([g,l])=>{
     const its=apps().filter(a=>a.dataset.grp===g);
     if(!its.length) return '';
-    if(g==='archive'){ const vh=(its[0]||{getAttribute:()=>'vault.html'}).getAttribute('href').split('#')[0];
+    if(g==='archive'){ const vh='vault.html';
       const n=x=>x?`<span class="n">${x}</span>`:'';
       return grp(g,l,7,[['persona','캐릭터',V.personas.length],['pair','페어',V.pairs.length],['prompt','프롬프트',V.prompts.length],['ooc','OOC',(json('vault-summary')||{}).o||0],['widget','위젯',(json('vault-summary')||{}).w||0],['clip','발췌 모음',(json('vault-summary')||{}).c||0],['gallery','갤러리',(json('vault-summary')||{}).g||0]]
         .map(([t,nm,c])=>`<a class="it" data-ed="vault" href="${vh}#tab=${t}">${nm}${n(c)}</a>`).join('')+`<a class="it" data-ed="logs" href="logs.html">로그${n((json('logs-summary')||{}).c||0)}</a>`); }
@@ -1151,11 +1151,16 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ openSettings(fals
 
 /* ---------- 열기 방식 ---------- */
 function applyOpen(){
-  home.querySelectorAll('.sc[data-ed], .side a.it[data-ed], [data-link]').forEach(el=>{
-    if(!CFG.newTab || P.open==='same'){ el.removeAttribute('target'); } else { el.setAttribute('target','_blank'); el.setAttribute('rel','noopener'); }
+  /* 보관함은 늘 같은 탭, 도구·콜라주·EXIF·로그 보관함은 늘 새 탭 */
+  home.querySelectorAll('.sc[data-ed], .side a.it[data-ed], [data-link], .win-nav a[href]').forEach(el=>{
+    const h=el.getAttribute('href')||'';
+    if(!h||h==='#'||h.startsWith('#')) return;
+    const ext=/^https?:/i.test(h)&&!/[?&]studio=/.test(h);
+    if(/(^|\/)vault\.html/.test(h)){ el.removeAttribute('target'); el.removeAttribute('rel'); }
+    else { el.setAttribute('target','_blank'); el.setAttribute('rel','noopener'); }
   });
 }
-if(CFG.newTab){ seg('open','open',[['new','새 탭'],['same','같은 탭']],applyOpen); } else if($h('openRow')) $h('openRow').style.display='none';
+if($h('openRow')) $h('openRow').style.display='none';
 sortSeg();
 
 /* ---------- 보관함 위젯 ---------- */

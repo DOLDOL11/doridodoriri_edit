@@ -3671,6 +3671,8 @@ document.addEventListener('DOMContentLoaded',()=>{
                 if (isOff(el.dataset.sec)) el.remove();
                 else el.removeAttribute('data-sec');
             });
+            // 내보낸 상태창은 처음엔 전부 접힌 채로 (맨 위 제목줄만 보임)
+            tmp.querySelectorAll('details[open]').forEach(d => d.removeAttribute('open'));
             body = tmp.innerHTML;
             const allHtml = Object.values(state.f).join(' ');
             const usedFx = Object.keys(FX_NAMES).filter(c => new RegExp('class="[^"]*\\b' + c + '\\b').test(allHtml));

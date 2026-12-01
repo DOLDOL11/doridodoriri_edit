@@ -1686,17 +1686,68 @@
 </style>
 <!--status-unify:end-->
 <style>
-  /* 도구 바꾸기 탭 (말풍선·발췌기·보고서·상태창) */
-  .tk-nav{display:flex;align-items:center;gap:2px;margin-left:auto;padding:3px;border:1px solid #d6e3ef;border-radius:999px;background:#f4f8fc;flex:none}
-  .tk-nav a{padding:4px 11px;border-radius:999px;font-size:12.5px;color:#5f7790;text-decoration:none;white-space:nowrap;font-family:'Noto Sans KR',sans-serif}
+  /* ===== 상태창 메이커: 다른 도구와 같은 창틀 레이아웃 ===== */
+  html,body{background-color:#e6f0f8!important}
+  body.maker-app{background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 2px,transparent 3px) 0 0/140px 140px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px) 0 0/90px 90px,linear-gradient(180deg,#eef5fb 0%,#e2edf7 55%,#eaf2f9 100%)!important;background-attachment:fixed!important;display:flex;flex-direction:column}
+  .st-top{flex:none;display:flex;align-items:center;gap:12px;min-height:54px;margin:10px 12px 0;padding:0 16px;border:1px solid #d6e3ef;border-radius:12px;background:linear-gradient(180deg,#fff,#f6fafe);box-shadow:0 4px 18px rgba(74,127,174,.07)}
+  .st-top a.sl-home{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#1d2430;font-family:'Outfit','Noto Sans KR',sans-serif;font-weight:700;font-size:16px;letter-spacing:-.3px;white-space:nowrap}
+  .tk-nav{display:flex;align-items:center;gap:2px;margin-left:14px;padding:3px;border:1px solid #d6e3ef;border-radius:999px;background:#f4f8fc}
+  .tk-nav a{padding:5px 13px;border-radius:999px;font-size:13px;color:#5f7790;text-decoration:none;white-space:nowrap;font-family:'Noto Sans KR',sans-serif}
   .tk-nav a:hover{color:#2f5f8f;background:#fff}
   .tk-nav a.on{background:#fff;color:#2b3a4a;font-weight:700;box-shadow:0 1px 4px rgba(60,100,140,.14)}
+  body.maker-app .layout-container{flex:1;min-height:0;height:auto!important;margin:12px 12px 12px;border:1.5px solid #bcd1e4;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(74,127,174,.1)}
+  body.maker-app .sidebar{background:transparent!important;border-right:1px solid #d6e3ef!important}
+  body.maker-app .rail{background:#f2f7fb!important;border-right:1px solid #d6e3ef!important;width:74px!important}
+  body.maker-app .rail .rail-home{display:none!important}
+  body.maker-app .rail-btn{color:#6f87a0!important;border:1px solid transparent!important}
+  body.maker-app .rail-btn:hover{background:#e6f0f8!important}
+  body.maker-app .rail-btn.active{background:#fff!important;border-color:#d6e3ef!important;color:#2f5f8f!important;box-shadow:0 2px 8px rgba(60,100,140,.1)}
+  body.maker-app .rail-btn span{color:inherit!important}
+  body.maker-app .controls-area{background:#f7fbfe!important}
+  body.maker-app .panel-title{background:#f7fbfe!important;border-bottom:1px solid #d6e3ef!important;color:#3d5f80!important}
+  body.maker-app .ctrl-box{border:1px solid #d6e3ef!important;border-radius:12px!important}
+  body.maker-app .ctrl-box h3{color:#3d5f80}
+  body.maker-app .preview-scroll{background:transparent!important}
+  body.maker-app .text-bar{margin:12px 0 14px!important;border:1px solid #d6e3ef!important;border-radius:12px!important;background:rgba(255,255,255,.92)!important}
+  .st-sw,.st-bar{display:none}
+  @media (max-width:768px){
+    body.maker-app{display:block}
+    .st-top{margin:6px 6px 0;padding:8px 10px;flex-wrap:wrap;row-gap:6px}
+    .st-top .tk-nav{order:5;width:100%;margin:0}
+    .st-top .tk-nav a{flex:1;text-align:center;padding:6px 2px}
+    body.maker-app .layout-container{margin:8px 6px 90px;border-radius:14px;overflow:visible;padding-top:0!important}
+    .st-sw{display:flex;position:sticky;top:0;z-index:60;gap:4px;margin:8px 6px 0;padding:8px;background:rgba(247,251,254,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #d6e3ef;border-radius:12px}
+    .st-sw button{flex:1;padding:9px 0;border:1px solid #d6e3ef;border-radius:10px;background:#fff;font-size:14px;font-weight:600;color:#5f7790;font-family:'Noto Sans KR',sans-serif}
+    .st-sw button.on{background:#eaf3fa;border-color:#a9cbe8;color:#2f5f8f}
+    body.st-in .preview-scroll{display:none!important}
+    body.st-pv .sidebar{display:none!important}
+    body.maker-app .sidebar{width:100%!important;max-width:none!important;border:0!important;border-radius:0!important;flex-direction:column!important}
+    body.maker-app .rail{width:100%!important;flex-direction:row!important;flex-wrap:nowrap!important;border-right:0!important;border-bottom:1px solid #d6e3ef!important;padding:6px!important;border-radius:14px 14px 0 0}
+    body.maker-app .rail-btn{flex:1!important;padding:8px 0 6px!important}
+    body.maker-app .rail .rail-bottom{margin-top:0!important}
+    .st-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #d6e3ef}
+    .st-bar button{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid #d6e3ef;background:#fff;font-size:14px;font-weight:600;color:#3f5568;font-family:'Noto Sans KR',sans-serif;white-space:nowrap}
+    .st-bar button.pri{background:#5d92c5;border-color:#5d92c5;color:#fff}
+  }
 </style>
 <script>
-document.addEventListener('DOMContentLoaded',()=>{ const tb=document.getElementById('text-bar'); if(!tb||tb.querySelector('.tk-nav')) return;
-  const nav=document.createElement('nav'); nav.className='tk-nav';
-  nav.innerHTML=[['말풍선','bubble.html'],['발췌기','excerpt.html'],['보고서','report.html'],['상태창','status.html',1]].map(([n,h,on])=>`<a href="${h}"${on?' class="on" aria-current="page"':''}>${n}</a>`).join('');
-  tb.appendChild(nav); });
+document.addEventListener('DOMContentLoaded',()=>{
+  const lc=document.querySelector('.layout-container'); if(!lc||document.querySelector('.st-top')) return;
+  const top=document.createElement('div'); top.className='st-top';
+  top.innerHTML='<a class="sl-home" href="./"><span class="sl-bub" aria-hidden="true"></span>Log Studio</a><nav class="tk-nav">'+[['말풍선','bubble.html'],['발췌기','excerpt.html'],['보고서','report.html'],['상태창','status.html',1]].map(([n,h,on])=>`<a href="${h}"${on?' class="on" aria-current="page"':''}>${n}</a>`).join('')+'</nav>';
+  document.body.insertBefore(top,lc);
+  /* 휴대폰: 편집 | 미리보기 전환 + 아래 막대 */
+  const sw=document.createElement('div'); sw.className='st-sw'; sw.innerHTML='<button type="button" data-p="in">✎ 편집</button><button type="button" data-p="pv">미리보기</button>';
+  document.body.insertBefore(sw,lc);
+  const bar=document.createElement('div'); bar.className='st-bar';
+  const tg=document.createElement('button'); tg.type='button';
+  const setP=p=>{ document.body.classList.toggle('st-in',p==='in'); document.body.classList.toggle('st-pv',p==='pv'); sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===p)); tg.textContent=p==='pv'?'✎ 편집':'미리보기'; try{ sessionStorage.setItem('st-p',p); }catch(_){} window.scrollTo({top:0}); window.dispatchEvent(new Event('resize')); };
+  sw.addEventListener('click',e=>{ const b=e.target.closest('button[data-p]'); if(b) setP(b.dataset.p); });
+  tg.onclick=()=>setP(document.body.classList.contains('st-pv')?'in':'pv');
+  const png=document.createElement('button'); png.type='button'; png.className='pri'; png.textContent='📷 PNG 저장'; png.onclick=()=>{ if(typeof saveAsImage==='function') saveAsImage(); };
+  bar.append(tg,png); document.body.appendChild(bar);
+  let p0='pv'; try{ p0=sessionStorage.getItem('st-p')||'pv'; }catch(_){} setP(p0);
+});
 </script>
 </head>
 

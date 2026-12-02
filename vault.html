@@ -763,6 +763,9 @@
   .t-vault .v-bar #v-tagbar:empty{display:none}
   .t-vault .v-bar #v-tagbar>*{flex:none;white-space:nowrap}
   @media (max-width:820px){ .t-vault .v-bar #v-tagbar{grid-column:1/-1;scrollbar-width:none} .t-vault .v-bar #v-tagbar::-webkit-scrollbar{display:none} }
+  /* 태그가 많아도 화면이 옆으로 늘어나지 않게 */
+  .t-vault .v-body>*,.t-vault .v-bar{min-width:0}
+  .t-vault .v-bar #v-tagbar{min-width:0;width:100%;max-width:100%}
 
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">

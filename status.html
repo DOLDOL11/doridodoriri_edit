@@ -287,6 +287,44 @@
             line-height: 1.35;
         }
 
+
+        /* 프리셋 묶음 + 작은 3열 */
+        #preset-grid.preset-grid { display: flex; flex-direction: column; gap: 8px; }
+        .pg-grp { border: 1px solid #e4ebf2; border-radius: 14px; background: #fbfdff; }
+        .pg-grp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: #3f5a74; }
+        .pg-grp > summary::-webkit-details-marker { display: none; }
+        .pg-grp > summary::after { content: '▾'; margin-left: auto; color: #9db0c3; transition: transform .15s; }
+        .pg-grp:not([open]) > summary::after { transform: rotate(-90deg); }
+        .pg-grp > summary em { font-style: normal; font-size: 10.5px; color: #8aa0b4; background: #eef4fa; border-radius: 999px; padding: 0 7px; }
+        .pg-grp > summary i { font-style: normal; font-size: 10px; color: #fff; background: #5a9fd8; border-radius: 999px; padding: 1px 7px; }
+        .pg-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 0 9px 10px; }
+        .pg-cards .preset-card { border-radius: 10px !important; }
+        .pg-cards .pt-box { height: 50px; overflow: hidden; position: relative; }
+        .pg-cards .preset-thumb { position: absolute; left: 0; top: 0; width: 150%; height: 74px; transform: scale(.6667); transform-origin: 0 0; }
+        .pg-cards .preset-meta { padding: 5px 7px 6px; }
+        .pg-cards .preset-meta b { font-size: 10.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pg-cards .preset-card.on::after { content: "✓"; top: 4px; right: 4px; width: 16px; height: 16px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+        .pg-edit { align-self: flex-end; border: 0; background: none; color: #6f8faf; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+        .pg-edit:hover { color: #3b82f6; }
+        .pg-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(30,45,65,.35); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .pg-dlg { width: 100%; max-width: 440px; max-height: 88vh; display: flex; flex-direction: column; background: #fff; border-radius: 18px; box-shadow: 0 20px 50px rgba(30,60,100,.25); overflow: hidden; }
+        .pg-dh { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid #e8eff6; font-size: 14px; color: #2c4257; }
+        .pg-x { margin-left: auto; border: 0; background: none; font-size: 20px; color: #8aa0b4; cursor: pointer; }
+        .pg-db { padding: 12px 16px; overflow: auto; }
+        .pg-tip { margin: 0 0 10px; font-size: 12px; color: #7d8fa1; }
+        .pg-sec { margin-bottom: 14px; }
+        .pg-sec h5 { margin: 0 0 6px; font-size: 12px; color: #4c8fd0; }
+        .pg-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+        .pg-row input { flex: 1; min-width: 0; border: 1px solid #d6e2ee; border-radius: 9px; padding: 6px 9px; font: inherit; font-size: 13px; }
+        .pg-row button { width: 28px; height: 28px; border: 1px solid #e0e8f0; background: #f7fafd; border-radius: 8px; cursor: pointer; color: #5b7690; padding: 0; }
+        .pg-row button:disabled { opacity: .35; cursor: default; }
+        .pg-row.pr .nm { flex: 1; min-width: 0; font-size: 12.5px; color: #2c4257; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pg-row select { flex: 0 0 48%; min-width: 0; border: 1px solid #d6e2ee; border-radius: 9px; padding: 5px 6px; font: inherit; font-size: 12px; background: #fff; }
+        .pg-add { border: 1px dashed #c6d7e7; background: #f7fbfe; color: #5f86ab; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; margin-top: 2px; }
+        .pg-df { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-top: 1px solid #e8eff6; }
+        .pg-df button { border: 1px solid #d6e2ee; background: #fff; border-radius: 10px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; color: #4f6c88; }
+        .pg-df .pg-ok { background: #5a9fd8; border-color: #5a9fd8; color: #fff; font-weight: 700; }
+        .pg-df .pg-reset { border: 0; background: none; color: #9db0c3; padding: 7px 4px; }
         .preset-card:disabled {
             cursor: default;
             opacity: .75;
@@ -2706,12 +2744,76 @@ document.addEventListener('DOMContentLoaded',()=>{
         // ==========================================
         // 🗂️ 왼쪽 패널
         // ==========================================
+        // 프리셋 묶음: 묶음마다 접고 펼 수 있어요. 지금 쓰는 프리셋이 든 묶음은 늘 펼쳐져요.
+        const PRESET_GROUPS_DEFAULT = [
+            ['space', '🌌 우주 관측', ['orbit', 'drift']],
+            ['god', '⛩️ 神 시리즈', ['dusk', 'dwell', 'fare']],
+            ['sentinel', '🛡️ 센티넬버스', ['atlas', 'atlas_g']],
+            ['solo', '📁 단독', null]
+        ];
+        /* 내가 고친 묶음: [{id,name,ids:[]}] — 어느 묶음에도 없는 프리셋은 맨 아래 「기타」로 */
+        function loadPG() {
+            try { const v = JSON.parse(localStorage.getItem('status-pgroups-def') || 'null'); if (Array.isArray(v) && v.length) return v; } catch (e) {}
+            const used = new Set(PRESET_GROUPS_DEFAULT.flatMap(g => g[2] || []));
+            return PRESET_GROUPS_DEFAULT.map(([id, name, ids]) => ({ id, name, ids: ids || PRESETS.filter(p => !used.has(p.id)).map(p => p.id) }));
+        }
+        function savePG(v) { try { v ? localStorage.setItem('status-pgroups-def', JSON.stringify(v)) : localStorage.removeItem('status-pgroups-def'); } catch (e) {} }
+        let PRESET_GROUPS = [];
+        function pgBuild() {
+            const def = loadPG(), have = new Set(PRESETS.map(p => p.id)), seen = new Set();
+            PRESET_GROUPS = def.map(g => [g.id, g.name, (g.ids || []).filter(id => have.has(id) && !seen.has(id) && seen.add(id))]);
+            const rest = PRESETS.filter(p => !seen.has(p.id)).map(p => p.id);
+            if (rest.length) PRESET_GROUPS.push(['_etc', '📦 기타', rest]);
+        }
         function renderPresetCards() {
-            document.getElementById('preset-grid').innerHTML = PRESETS.map(p => `
-                <button class="preset-card${p.id === state.preset ? ' on' : ''}" ${p.soon ? 'disabled' : `onclick="setPreset('${p.id}')"`}>
-                    <div class="preset-thumb thumb-${p.id}">${p.thumb}</div>
-                    <div class="preset-meta"><b>${p.name}</b><span>${p.desc}</span></div>
-                </button>`).join('');
+            pgBuild();
+            let open = {};
+            try { open = JSON.parse(localStorage.getItem('status-pgroups') || '{}'); } catch (e) {}
+            const card = p => `
+                <button class="preset-card${p.id === state.preset ? ' on' : ''}" title="${p.name} · ${p.desc}" ${p.soon ? 'disabled' : `onclick="setPreset('${p.id}')"`}>
+                    <div class="pt-box"><div class="preset-thumb thumb-${p.id}">${p.thumb}</div></div>
+                    <div class="preset-meta"><b>${p.name}</b></div>
+                </button>`;
+            document.getElementById('preset-grid').innerHTML = PRESET_GROUPS.map(([gid, title, ids]) => {
+                const list = ids.map(id => PRESETS.find(p => p.id === id)).filter(Boolean);
+                if (!list.length) return '';
+                const has = list.some(p => p.id === state.preset);
+                const isOpen = has || open[gid] !== false;
+                return `<details class="pg-grp${has ? ' has' : ''}" data-g="${gid}"${isOpen ? ' open' : ''}>
+                    <summary><span>${title}</span><em>${list.length}</em>${has ? '<i>사용 중</i>' : ''}</summary>
+                    <div class="pg-cards">${list.map(card).join('')}</div></details>`;
+            }).join('') + `<button type="button" class="pg-edit" onclick="pgEditor()">✎ 묶음 편집</button>`;
+            document.querySelectorAll('#preset-grid .pg-grp').forEach(d => d.addEventListener('toggle', () => {
+                open[d.dataset.g] = d.open; try { localStorage.setItem('status-pgroups', JSON.stringify(open)); } catch (e) {}
+            }));
+        }
+
+        function pgEditor() {
+            let G = loadPG().map(g => ({ id: g.id, name: g.name, ids: [...(g.ids || [])] }));
+            const ov = document.createElement('div'); ov.className = 'pg-ov';
+            ov.innerHTML = '<div class="pg-dlg" role="dialog" aria-label="묶음 편집"><div class="pg-dh"><b>✎ 프리셋 묶음 편집</b><button type="button" class="pg-x" aria-label="닫기">×</button></div><div class="pg-db"></div><div class="pg-df"><button type="button" class="pg-reset">처음 묶음으로</button><span style="flex:1"></span><button type="button" class="pg-cancel">취소</button><button type="button" class="pg-ok">저장</button></div></div>';
+            document.body.appendChild(ov);
+            const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const where = id => G.findIndex(g => g.ids.includes(id));
+            const paint = () => {
+                const body = ov.querySelector('.pg-db');
+                body.innerHTML = `<p class="pg-tip">묶음 이름은 바로 고칠 수 있어요. 프리셋 옆 목록에서 들어갈 묶음을 골라 주세요.</p>
+                    <div class="pg-sec"><h5>묶음</h5>${G.map((g, i) => `<div class="pg-row"><input type="text" value="${esc(g.name)}" data-gn="${i}" placeholder="묶음 이름"><button type="button" data-up="${i}" ${i ? '' : 'disabled'} title="위로">↑</button><button type="button" data-dn="${i}" ${i < G.length - 1 ? '' : 'disabled'} title="아래로">↓</button><button type="button" data-rm="${i}" title="묶음 지우기 (안의 프리셋은 「기타」로)">✕</button></div>`).join('')}
+                    <button type="button" class="pg-add">＋ 새 묶음</button></div>
+                    <div class="pg-sec"><h5>프리셋 → 묶음</h5>${PRESETS.map(p => { const w = where(p.id); return `<div class="pg-row pr"><span class="nm">${esc(p.name)}</span><select data-pp="${p.id}">${G.map((g, i) => `<option value="${i}"${i === w ? ' selected' : ''}>${esc(g.name || '(이름 없음)')}</option>`).join('')}<option value="-1"${w < 0 ? ' selected' : ''}>📦 기타 (묶음 없음)</option></select></div>`; }).join('')}</div>`;
+                body.querySelectorAll('[data-gn]').forEach(el => el.oninput = () => { G[+el.dataset.gn].name = el.value; body.querySelectorAll('select').forEach(sel => { const o = sel.options[+el.dataset.gn]; if (o) o.textContent = el.value || '(이름 없음)'; }); });
+                body.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [G[i - 1], G[i]] = [G[i], G[i - 1]]; paint(); });
+                body.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [G[i + 1], G[i]] = [G[i], G[i + 1]]; paint(); });
+                body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { G.splice(+b.dataset.rm, 1); paint(); });
+                body.querySelector('.pg-add').onclick = () => { G.push({ id: 'g' + Date.now().toString(36), name: '새 묶음', ids: [] }); paint(); const ins = body.querySelectorAll('[data-gn]'); ins[ins.length - 1].select(); };
+                body.querySelectorAll('[data-pp]').forEach(sel => sel.onchange = () => { const id = sel.dataset.pp; G.forEach(g => g.ids = g.ids.filter(x => x !== id)); const t = +sel.value; if (t >= 0) G[t].ids.push(id); });
+            };
+            const close = () => ov.remove();
+            ov.querySelector('.pg-x').onclick = close; ov.querySelector('.pg-cancel').onclick = close;
+            ov.addEventListener('click', e => { if (e.target === ov) close(); });
+            ov.querySelector('.pg-reset').onclick = () => { savePG(null); G = loadPG().map(g => ({ id: g.id, name: g.name, ids: [...g.ids] })); paint(); };
+            ov.querySelector('.pg-ok').onclick = () => { savePG(G.map(g => ({ id: g.id, name: g.name.trim() || '이름 없는 묶음', ids: g.ids }))); close(); renderPresetCards(); };
+            paint();
         }
 
         function renderFontBtns() {

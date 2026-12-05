@@ -932,6 +932,15 @@
   .oc-vtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .oc-vtags span{font-size:12px;color:#7f9ab3}
   .v-selable .oc-b{display:none!important}
+
+  /* 카테고리 순서 바꾸기 */
+  .v-cord{display:flex;align-items:center;gap:8px}
+  .v-cord button{border:1px solid #d6e2ee;background:#fff;color:#4f6c88;border-radius:10px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+  .v-cord button:disabled{opacity:.35;cursor:default}
+  .v-cord span{min-width:48px;text-align:center;font-size:12.5px;color:#7d8fa1}
+  .t-vault .v-side .cat.dragging{opacity:.4}
+  .t-vault .v-side .cat.drop-b{box-shadow:inset 0 2px 0 #5a9fd8}
+  .t-vault .v-side .cat.drop-a{box-shadow:inset 0 -2px 0 #5a9fd8}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -1484,6 +1493,14 @@ function renderSide(){
   if(U.tab==='prompt') h+=`<button class="cat add renum" data-renum="1" title="제목 앞 번호를 지금 차례대로 1부터 다시 매겨요">🔢 번호 다시 매기기</button>`;
   if(U.tab==='persona'||U.tab==='pair'){ const gs=auGroups(); if(gs.length){ h+=`<div class="side-h au-h">AU</div>`; gs.forEach(g=>{ h+=`<button class="cat aucat ${cur==='au:'+g.k?'on':''}" data-c="au:${esc(g.k)}"><span class="dot"></span>${esc(g.label)}<span class="n">${g.n}</span></button>`; }); } else if(String(cur).startsWith('au:')) U.cat[U.tab]='all'; }
   $('side').innerHTML=h;
+  if(matchMedia('(hover:hover)').matches) $('side').querySelectorAll('.cat[data-c]').forEach(b=>{ const c=cs.find(x=>x.id===b.dataset.c); if(!c) return;
+    b.draggable=true; b.title='끌어서 같은 단계 안에서 순서를 바꿀 수 있어요';
+    b.ondragstart=e=>{ CAT_DRAG=c; b.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',c.id); }catch(_){} };
+    b.ondragend=()=>{ CAT_DRAG=null; $('side').querySelectorAll('.cat').forEach(x=>x.classList.remove('dragging','drop-b','drop-a')); };
+    b.ondragover=e=>{ if(!CAT_DRAG||CAT_DRAG===c||(CAT_DRAG.parent||null)!==(c.parent||null)) return; e.preventDefault(); const r=b.getBoundingClientRect(), af=e.clientY>r.top+r.height/2; b.classList.toggle('drop-a',af); b.classList.toggle('drop-b',!af); };
+    b.ondragleave=()=>b.classList.remove('drop-a','drop-b');
+    b.ondrop=async e=>{ e.preventDefault(); const af=b.classList.contains('drop-a'); b.classList.remove('drop-a','drop-b'); if(CAT_DRAG&&catPlace(CAT_DRAG,c,af)){ CAT_DRAG=null; await save(); renderSide(); toast('순서를 바꿨어요'); } };
+  });
   $('side').querySelectorAll('.cat').forEach(b=>b.onclick=e=>{
     const tw=e.target.closest('[data-tw]'); if(tw){ e.stopPropagation(); const s2=new Set(U.catClosed||[]); s2.has(tw.dataset.tw)?s2.delete(tw.dataset.tw):s2.add(tw.dataset.tw); U.catClosed=[...s2]; saveUI(); renderSide(); return; }
     const as=e.target.closest('[data-addsub]'); if(as){ e.stopPropagation(); catModal(null,as.dataset.addsub); return; }
@@ -2784,6 +2801,11 @@ async function editPair(r0,auMode){
 }
 
 /* ---------- 카테고리 ---------- */
+/* 같은 상위(형제) 사이에서 한 칸 옮기기 · 배열 순서가 곧 화면 순서 */
+let CAT_DRAG=null;
+function catMove(c,d){ const cs=cats(), sib=cs.filter(x=>(x.parent||null)===(c.parent||null)), i=sib.indexOf(c), t=sib[i+d]; if(!t) return false;
+  const a=cs.indexOf(c); cs.splice(a,1); const b=cs.indexOf(t); cs.splice(d<0?b:b+1,0,c); return true; }
+function catPlace(c,t,after){ const cs=cats(); if(c===t||(c.parent||null)!==(t.parent||null)) return false; cs.splice(cs.indexOf(c),1); const b=cs.indexOf(t); cs.splice(after?b+1:b,0,c); return true; }
 function catModal(c,preParent){
   const isNew=!c, cs=cats();
   const hasKids=false; const ban=c?new Set([c.id,...kids(c.id)]):new Set();
@@ -2793,8 +2815,12 @@ function catModal(c,preParent){
     <div class="v-db v-fields">
       <div><label>이름</label><input type="text" id="v-c-name" value="${esc(c&&c.name)}" placeholder="예: 오리지널, 현대 AU, 화풍"></div>
       <div><label>상위 카테고리 (선택)</label><select id="v-c-parent"><option value="">없음 (맨 위)</option>${roots.map(({c:r,d})=>`<option value="${r.id}" ${curP===r.id?'selected':''}>${'\u3000'.repeat(d)}${d?'└ ':''}${esc(r.name)}</option>`).join('')}</select><div style="font-size:11.5px;color:var(--sub);margin-top:4px">카테고리 안에 카테고리를 몇 단계든 넣을 수 있어요.</div></div>
+      ${isNew?'':`<div><label>순서 <small style="color:var(--sub);font-weight:400">같은 상위 안에서 위아래로 옮겨요 · 바로 적용돼요</small></label><div class="v-cord"><button type="button" id="v-cup">↑ 위로</button><span id="v-cpos"></span><button type="button" id="v-cdn">↓ 아래로</button></div></div>`}
     </div>
     <div class="v-df">${isNew?'':'<button type="button" class="danger" id="v-cdel">삭제</button>'}<span class="sp"></span><button type="button" data-close>취소</button><button type="button" class="primary" id="v-csave">저장</button></div>`,{sm:true});
+  if(!isNew){ const paintPos=()=>{ const sib=cs.filter(x=>(x.parent||null)===(c.parent||null)), i=sib.indexOf(c); $('cpos').textContent=`${i+1} / ${sib.length}`; $('cup').disabled=i<=0; $('cdn').disabled=i>=sib.length-1; };
+    const mv=async d=>{ if(catMove(c,d)){ await save(); renderSide(); paintPos(); } };
+    $('cup').onclick=()=>mv(-1); $('cdn').onclick=()=>mv(1); paintPos(); }
   setTimeout(()=>{ if(!modalEl.contains(document.activeElement)) $('c-name').focus(); },50);
   $('c-name').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) $('csave').click(); };
   $('csave').onclick=async()=>{

@@ -941,6 +941,9 @@
   .t-vault .v-side .cat.dragging{opacity:.4}
   .t-vault .v-side .cat.drop-b{box-shadow:inset 0 2px 0 #5a9fd8}
   .t-vault .v-side .cat.drop-a{box-shadow:inset 0 -2px 0 #5a9fd8}
+  .oc-line{position:relative}
+  .oc-line.v-selable .oc-rh{padding-right:40px}
+  .oc-card.v-sel,.oc-line.v-sel{background:#eaf3fc}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -2113,7 +2116,7 @@ function openWidget(w0){
 
 /* ---------- 여러 개 골라서 한 번에 (일괄 지정) ---------- */
 const SEL=new Set(); let selBar=null;
-const CARD_Q='.pc,.gc,.oc-li,.wc';
+const CARD_Q='.pc,.gc,.oc-li,.oc-card,.oc-line,.wc';
 const tagField=()=>U.tab==='clip'?'chars':'tags';
 const hasCats=()=>['persona','prompt','pair','gallery'].includes(U.tab);
 const cardId=el=>el.dataset.id||((GV[+el.dataset.i]||{}).id);

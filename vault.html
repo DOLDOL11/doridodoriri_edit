@@ -944,6 +944,16 @@
   .oc-line{position:relative}
   .oc-line.v-selable .oc-rh{padding-right:40px}
   .oc-card.v-sel,.oc-line.v-sel{background:#eaf3fc}
+
+  /* 갤러리 올리기 전 빼기 */
+  .gp-im .gp-th{position:relative;display:block}
+  .gp-im .gp-th img{display:block;width:100%;border-radius:12px}
+  .gp-im .gp-th button{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(30,45,65,.62);color:#fff;font-size:12px;line-height:24px;cursor:pointer}
+  .gp-im .gp-th button:hover{background:#d0605e}
+  .gp-im.gp-many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;max-height:min(56vh,420px);overflow-y:auto;padding-right:2px}
+  .gp-im.gp-many .gp-th img{aspect-ratio:1;object-fit:cover;border-radius:9px}
+  .gp-im.gp-many .gp-th button{top:4px;right:4px;width:20px;height:20px;line-height:20px;font-size:10px}
+  .gp-im .gp-n{grid-column:1/-1;font-size:11.5px;color:#8aa0b4;margin-top:2px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -1187,6 +1197,20 @@
     .ss-collage .ss-main > header .sl-home{display:none!important}
     .ss-collage .ss-main > header .sl-title{white-space:nowrap;font-size:14px;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .ss-collage .ss-main > header .sl-brand{flex:1;min-width:0;gap:8px!important;overflow:hidden}
+  }
+
+  /* ===== 글 정리 도구: PC에서 앱처럼 · 왼쪽 설정판을 가장자리에 딱 붙이기 ===== */
+  @media (min-width:1101px){
+    body.tk-page{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+    body.tk-page > .topbar{flex:none;margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important;border-top:0!important;padding-left:18px!important;padding-right:18px!important}
+    body.tk-page > .main{flex:1;min-height:0;padding:0!important;margin:0!important;max-width:none!important;display:flex;flex-direction:column}
+    body.tk-page > .main > .view.solo{flex:1;min-height:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:flex;flex-direction:column;max-width:none!important}
+    body.tk-page > .main > .view.solo > header{display:none}
+    body.tk-page .view.solo > .grid{flex:1;min-height:0;display:grid!important;grid-template-columns:clamp(380px,32vw,480px) minmax(0,1fr)!important;gap:0!important;align-items:stretch!important}
+    body.tk-page .view.solo > .grid > div{position:static!important;top:auto!important;max-height:none!important;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+    body.tk-page .view.solo > .grid > div:first-child{padding:16px 16px 28px!important;background:#f5f8fb;border-right:1px solid #dde7f0}
+    body.tk-page .view.solo > .grid > div:last-child{padding:18px 26px 40px!important;background-color:#eef3f8;background-image:radial-gradient(rgba(90,130,170,.13) 1px,transparent 1.3px);background-size:16px 16px}
+    body.tk-page .view.solo > .grid > div:first-child > .card{margin-bottom:12px}
   }
 </style>
 <script>
@@ -1675,7 +1699,7 @@ function gview(i){
   const openL=x.src==='up'?'✏️ 편집':x.src==='clip'?'✏️ 태그 편집':`${SRCL[x.src]}에서 보기 ›`;
   gvEl.innerHTML=`<div class="gv-top"><span class="gv-n">${gvI+1} / ${GV.length}</span><span class="sp"></span><button type="button" class="gv-dl">⬇ 저장</button><button type="button" class="gv-op">${openL}</button>${x.src==='up'||x.src==='clip'?'<button type="button" class="gv-del" title="삭제">🗑 삭제</button><span class="gv-ask" hidden>삭제할까요? <button type="button" class="gv-yes">삭제</button><button type="button" class="gv-no">취소</button></span>':''}<button type="button" class="gv-x" title="닫기">×</button></div>
     <div class="gv-stage">${GV.length>1?'<button type="button" class="gv-nav prev" aria-label="이전">‹</button>':''}<img alt="" class="${x.nsfw&&!U.adult?'blur':''}">${x.nsfw&&!U.adult?'<button type="button" class="gv-reveal">NSFW · 눌러서 보기</button>':''}${GV.length>1?'<button type="button" class="gv-nav next" aria-label="다음">›</button>':''}</div>
-    <div class="gv-cap"><b>${esc(x.title||(x.src==='clip'?'캐릭터 태그 없음':'제목 없음'))}</b><span>${x.src==='up'?esc([(x.tags||[]).map(t=>'#'+t).join(' '),x.memo].filter(Boolean).join(' · ')):esc(x.sub||'')+(x.memo?' · '+esc(x.memo):'')}</span></div>`;
+    <div class="gv-cap">${x.title||x.src==='clip'?`<b>${esc(x.title||'캐릭터 태그 없음')}</b>`:''}<span>${x.src==='up'?esc([(x.tags||[]).map(t=>'#'+t).join(' '),x.memo].filter(Boolean).join(' · ')):esc(x.sub||'')+(x.memo?' · '+esc(x.memo):'')}</span></div>`;
   gvEl.classList.add('on'); document.body.style.overflow='hidden';
   img(x.img).then(v=>{ const im=gvEl.querySelector('img'); if(im&&GV[gvI]===x&&v) im.src=v; });
   gvEl.querySelector('.gv-x').onclick=gvClose;
@@ -1703,8 +1727,8 @@ function gvClose(){ if(gvEl){ gvEl.classList.remove('on'); gvEl.innerHTML=''; } 
 /* 갤러리에 올리기 전 정보 입력 */
 function newPicModal(list){
   const one=list.length===1;
-  modal(`<div class="v-dh"><b>🖼 ${one?'사진 올리기':`사진 ${list.length}장 올리기`}</b><button class="x" type="button">×</button></div>
-    <div class="v-db"><div class="gp-wrap"><div class="gp-im">${one?`<img src="${list[0].data}" alt="">`:`<div class="ct-thumbs">${list.slice(0,9).map(x=>`<img src="${x.data}" alt="">`).join('')}${list.length>9?`<span class="more">+${list.length-9}</span>`:''}</div>`}</div><div class="v-fields">
+  modal(`<div class="v-dh"><b id="v-g-head">🖼 ${one?'사진 올리기':`사진 ${list.length}장 올리기`}</b><button class="x" type="button">×</button></div>
+    <div class="v-db"><div class="gp-wrap"><div class="gp-im" id="v-g-ims"></div><div class="v-fields">
       <div><label>제목</label><input type="text" id="v-g-title" placeholder="${one?'제목 (선택)':'제목 (선택) · 여러 장이면 뒤에 1, 2, 3… 번호가 붙어요'}"></div>
       <div><label>메모</label><textarea id="v-g-memo" style="min-height:80px" placeholder="메모 (선택)"></textarea></div>
       <div class="v-row2"><div><label>카테고리</label><select id="v-g-cat">${catOptions(curCat()||null)}</select></div><div><label>태그</label><div class="v-taginput" id="v-g-tags"></div></div></div>
@@ -1712,10 +1736,17 @@ function newPicModal(list){
     </div></div></div>
     <div class="v-df"><span class="sp"></span><button type="button" data-close>취소</button><button type="button" class="primary" id="v-gsave">올리기</button></div>`,{cls:'wide'});
   const getTags=tagInput($('g-tags'),[]);
+  /* 올리기 전에 빼기: 사진마다 ✕ */
+  const paintIms=()=>{ const n=list.length, box=$('g-ims');
+    $('g-head').textContent=n===1?'🖼 사진 올리기':`🖼 사진 ${n}장 올리기`; $('gsave').textContent=n>1?`${n}장 올리기`:'올리기';
+    box.className='gp-im'+(n>1?' gp-many':'');
+    box.innerHTML=list.map((x,i)=>`<span class="gp-th"><img src="${x.data}" alt=""><button type="button" data-rm="${i}" title="이 사진 빼기" aria-label="이 사진 빼기">✕</button></span>`).join('')+(n>1?`<small class="gp-n">${n}장 · ✕를 누르면 빠져요</small>`:'');
+    box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ list.splice(+b.dataset.rm,1); if(!list.length){ close(); toast('올릴 사진이 없어서 닫았어요'); return; } paintIms(); }); };
+  paintIms();
   setTimeout(()=>{ const t=$('g-title'); if(t) t.focus(); },50);
   $('g-title').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); $('gsave').click(); } });
   $('gsave').onclick=async()=>{
-    const title=$('g-title').value.trim(), memo=$('g-memo').value.trim(), cat=$('g-cat').value||null, tags=getTags(), pin=$('g-pin').checked;
+    const title=$('g-title').value.trim(), memo=$('g-memo').value.trim(), cat=$('g-cat').value||null, tags=getTags(), pin=$('g-pin').checked, one=list.length===1;
     $('gsave').disabled=true; const now=Date.now(); let ok=0;
     for(let i=0;i<list.length;i++){ try{ const id=uid(); await imgSet(id,list[i].data); IMG.set(id,list[i].data);
       D.gallery.push({id:uid(),img:id,title:title&&!one?`${title} ${i+1}`:title,memo,tags:[...tags],cat,pin,created:now+i,updated:now+i}); ok++; }catch(e){} }

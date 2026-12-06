@@ -1761,6 +1761,13 @@
   body.maker-app .ctrl-box h3{color:#3d5f80}
   body.maker-app .preview-scroll{background:transparent!important}
   body.maker-app .text-bar{margin:12px 0 14px!important;border:1px solid #d6e3ef!important;border-radius:12px!important;background:rgba(255,255,255,.92)!important}
+  /* PC: 창틀 없이 화면에 딱 붙은 앱 배치 (다른 도구와 같게) */
+  @media (min-width:769px){
+    .st-top{margin:0!important;border-radius:0!important;border-width:0 0 1px 0!important;background:#fff!important;box-shadow:none!important;padding:0 18px!important;min-height:56px}
+    body.maker-app .layout-container{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#f5f8fb!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+    body.maker-app .sidebar{background:#f5f8fb!important;border-right:1px solid #dde7f0!important}
+    body.maker-app .preview-scroll{background-color:#eef3f8!important;background-image:radial-gradient(rgba(90,130,170,.13) 1px,transparent 1.3px)!important;background-size:16px 16px!important}
+  }
   .st-sw,.st-bar{display:none}
   @media (max-width:768px){
     body.maker-app{display:block}

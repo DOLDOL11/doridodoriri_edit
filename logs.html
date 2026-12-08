@@ -785,7 +785,9 @@ function newPart(c,parts){
 /* 길어서 다음 메시지로 넘어간 답변(유저 입력 없이 이어진 캐릭터 턴)은 앞 턴에 합친다 */
 const isMdComment=l=>/^\s*\[\/\/\]\s*:\s*#/.test(l);
 const stripComments=t=>String(t||'').split('\n').filter(l=>!isMdComment(l)).join('\n');
-const isCmd=t=>{ t=String(t||'').trim(); return /^\/\S+$/.test(t)||/^\(shortcut:[^)]*\)$/i.test(t); };
+/* 단축어: 채팅 사이트가 「(shortcut:해시:이름)」으로 내보내는 걸 「/이름」으로 되돌리기 */
+const scFix=t=>String(t||'').replace(/[(（]\s*shortcut\s*[:：]\s*[0-9a-z_-]+\s*[:：]\s*([^)）\n]+?)\s*[)）]/gi,(_,n)=>'/'+n.trim());
+const isCmd=t=>{ t=scFix(t).trim(); return !!t && t.split('\n').every(l=>{ l=l.trim(); return !l || /^\/\S+$/.test(l); }); };
 const hasUser=t=>/^\s*\[유저\]/.test(String(t));
 const CONT='<!--lk-cont-->';
 /* 새 답변처럼 시작하면(*서술*, "대사") 끊긴 조각이 아니라 자동진행 같은 새 턴으로 본다 */
@@ -888,6 +890,7 @@ function inline(line,isUser){
 }
 /* *별표* 서술이 여러 줄에 걸쳐 있어도 한 덩어리로 보고, 그 안의 줄바꿈은 이어 붙인다 */
 function prose(text,isUser){
+  text=scFix(text).split('\n').filter(l=>!/^\s*\/\S+\s*$/.test(l)).join('\n'); /* 단축어만 있는 줄은 숨기기 */
   const hasStar=/\*[^*]+\*/.test(text);
   const isMsg=l=>/^\[[\s\S]*\]$/.test(l);
   let html='';

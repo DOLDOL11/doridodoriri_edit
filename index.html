@@ -821,6 +821,8 @@
 
   @media (max-width:860px){
     .sd-menu{display:flex;flex:none}
+    /* 창틀의 흐림 효과가 있으면 서랍(fixed)이 창틀 안에 갇혀 화면보다 길어져서 스크롤이 안 돼요 */
+    .win{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
     .win-top .brand .bub{width:30px;height:30px}
     /* 서랍 */
     .sd-ov{display:block;position:fixed;inset:0;z-index:300;background:rgba(40,60,85,.28);opacity:0;pointer-events:none;transition:opacity .25s}

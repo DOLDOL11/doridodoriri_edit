@@ -649,6 +649,11 @@
                 <label class="chk" style="min-width:0"><input type="checkbox" id="b-quotes"> 말풍선 안에 따옴표 표시</label>
                 <label class="chk" style="min-width:0"><input type="checkbox" id="b-inheritFont" checked> 블로그 글꼴 따르기</label>
               </div>
+              <div class="field" title="블로그마다 기본 글자 색이 달라요. 직접 정하면 제목·부제·서술 글자가 어디서나 같은 색으로 나와요">
+                <label>글자 색</label>
+                <label class="chk" style="min-width:0"><input type="checkbox" id="b-inkInherit" checked> 블로그 기본 색 따르기</label>
+                <input type="color" id="b-ink" value="#141414" style="width:38px;height:28px;padding:0 2px">
+              </div>
             </div>
           </div>
           <div class="card" id="b-docCard">
@@ -1142,7 +1147,8 @@ function opts(){ return {gap:S.gap, fs:S.fs, lh:S.lh}; }
 function boxStyle(){
   const p=PRESETS[S.preset];
   const font = S.inheritFont ? '' : (p.serif?"font-family:'Nanum Myeongjo','Noto Serif KR',serif;":"font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo',sans-serif;");
-  return `font-size:${S.fs}px;line-height:${S.lh};word-break:keep-all;overflow-wrap:break-word;${font}${p.box(opts())}`;
+  const ink = (S.inkOn && /^#[0-9a-f]{6}$/i.test(S.ink||'')) ? `color:${S.ink};` : '';
+  return `font-size:${S.fs}px;line-height:${S.lh};word-break:keep-all;overflow-wrap:break-word;${font}${p.box(opts())}${ink}`;
 }
 
 /* 발췌기(excerpt.syzzy) 코드: 글꼴이 달라도 꺾이지 않게 글자 칸 고정 폭을 풀어줌 */
@@ -1291,6 +1297,10 @@ $('resetOvr').onclick=()=>{ S.ovr={}; render(); toast('수동 수정을 모두 �
 function bindRange(id,fmt){ const el=$(id), v=$(id+'v'); el.value=S[id]; v.textContent=fmt(S[id]); el.oninput=()=>{ S[id]=parseFloat(el.value); v.textContent=fmt(S[id]); render(); }; }
 bindRange('fs',x=>x+'px'); bindRange('lh',x=>x.toFixed(2)); bindRange('gap',x=>x.toFixed(1)+'em');
 ['quotes','inheritFont','auto'].forEach(id=>{ $(id).checked=S[id]; $(id).onchange=()=>{ S[id]=$(id).checked; render(); }; });
+function paintInk(){ $('inkInherit').checked=!S.inkOn; $('ink').value=S.ink||'#141414'; $('ink').disabled=!S.inkOn; $('ink').style.opacity=S.inkOn?1:.4; }
+$('inkInherit').onchange=()=>{ S.inkOn=!$('inkInherit').checked; if(S.inkOn&&!S.ink) S.ink='#141414'; paintInk(); render(); };
+$('ink').oninput=()=>{ S.ink=$('ink').value; S.inkOn=true; paintInk(); render(); };
+paintInk();
 $('splitMixed').checked=!!S.splitMixed; $('splitMixed').onchange=()=>{ S.splitMixed=$('splitMixed').checked; render(); };
 $('thought').checked=S.thought!==false; $('thought').onchange=()=>{ S.thought=$('thought').checked; render(); };
 $('msgAuto').checked=S.msgAuto!==false; $('msgAuto').onchange=()=>{ S.msgAuto=$('msgAuto').checked; render(); };
@@ -1643,7 +1653,7 @@ function normalize(){
 function syncUI(){
   clearTimeout(tm); src.value=S.src||'';
   bindRange('fs',x=>x+'px'); bindRange('lh',x=>x.toFixed(2)); bindRange('gap',x=>x.toFixed(1)+'em');
-  ['quotes','inheritFont','auto'].forEach(id=>{ $(id).checked=!!S[id]; });
+  ['quotes','inheritFont','auto'].forEach(id=>{ $(id).checked=!!S[id]; }); paintInk();
   $('splitMixed').checked=!!S.splitMixed; $('thought').checked=S.thought!==false; $('msgAuto').checked=S.msgAuto!==false; $('mode').value=S.mode; $('keepFmt').checked=S.keepFmt!==false;
   syncHl(); bindTitle(); stInfo(); renderChars(); renderPresets(); renderInfo(); renderPal(); renderSets(); paintDoc(); render();
 }

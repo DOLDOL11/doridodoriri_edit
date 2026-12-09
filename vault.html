@@ -954,6 +954,21 @@
   .gp-im.gp-many .gp-th img{aspect-ratio:1;object-fit:cover;border-radius:9px}
   .gp-im.gp-many .gp-th button{top:4px;right:4px;width:20px;height:20px;line-height:20px;font-size:10px}
   .gp-im .gp-n{grid-column:1/-1;font-size:11.5px;color:#8aa0b4;margin-top:2px}
+  /* 작가태그 카드 */
+  .t-vault .qc.art .acov{position:relative;aspect-ratio:4/3;overflow:hidden}
+  .t-vault .qc.art .half{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#fff}
+  .t-vault .qc.art .half .hf{display:flex;align-items:center;justify-content:center;font-size:26px;color:#9cc3e6;background:linear-gradient(150deg,#d8ebfb,#f3e9fb);overflow:hidden}
+  .t-vault .qc.art .half .hf img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+  .t-vault .qc.art .qb{display:flex;align-items:center;gap:8px}
+  .t-vault .qc.art .qb .nm{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45}
+  .t-vault .qc.art .acp{flex:none;padding:3px 9px;font-size:11px;border-radius:999px}
+  .t-vault #v-grid.sz-s .qc.art .acp{padding:2px 6px;font-size:10px}
+  .av-ims{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .av-im{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:linear-gradient(150deg,#d8ebfb,#f3e9fb);display:flex;align-items:center;justify-content:center;font-size:30px;color:#9cc3e6}
+  .av-im img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+  .av-wrap{max-width:460px;margin:0 auto}
+  .av-drops{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:8px}
+  .av-drops .v-drop{aspect-ratio:2/3;min-height:0;height:auto;max-width:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -1419,6 +1434,7 @@ const THM=new Map(); let TDB=null;
 function tdb(){ if(TDB) return TDB; TDB=new Promise(res=>{ try{ const r=indexedDB.open('studio-vault-thumbs',1); r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('t')) r.result.createObjectStore('t'); }; r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }catch(e){ res(null); } }); return TDB; }
 async function tget(id){ const d=await tdb(); if(!d) return null; return new Promise(res=>{ try{ const q=d.transaction('t').objectStore('t').get(id); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }catch(e){ res(null); } }); }
 async function tput(id,v){ const d=await tdb(); if(!d) return; try{ d.transaction('t','readwrite').objectStore('t').put(v,id); }catch(e){} }
+async function tdrop(id){ THM.delete(id); const d=await tdb(); if(!d) return; try{ d.transaction('t','readwrite').objectStore('t').delete(id); }catch(e){} }
 const WEBP_OK=(()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=1; return c.toDataURL('image/webp').startsWith('data:image/webp'); }catch(e){ return false; } })();
 function makeThumb(src,max=560){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,max/Math.max(w,h));
     if(k>=1 && src.length<250000){ res(src); return; }
@@ -1446,8 +1462,13 @@ const saveUI=()=>{ try{ localStorage.setItem('vault-ui',JSON.stringify({tab:U.ta
 try{ U.adult=sessionStorage.getItem('vault-adult')==='1'; }catch(e){ U.adult=false; }
 if(!['all','only','hide'].includes(U.nsfw)) U.nsfw='all';
 const isN=q=>!!(q&&(q.nsfw||(q.tags||[]).some(t=>/^nsfw$/i.test(t))));
+/* 작가태그 카테고리: 이름에 '작가'가 들어가거나 카테고리 편집에서 켠 곳(하위 카테고리도 같이) */
+function isArtCat(id){ const cs=D[TABS.prompt.cats]||[]; let c=cs.find(x=>x.id===id), n=0;
+  while(c&&n++<50){ if(c.artist!==undefined) return !!c.artist; if(/작가/.test(c.name||'')) return true; c=c.parent?cs.find(x=>x.id===c.parent):null; } return false; }
+const isArt=q=>!!(q&&q.cat&&isArtCat(q.cat));
+const artView=()=>U.tab==='prompt'&&!!curCat()&&isArtCat(curCat());
 function paintNsfwBar(){
-  const b=$('nsfwBar'); if(!b) return; const showF=U.tab==='prompt', show19=showF;
+  const b=$('nsfwBar'); if(!b) return; const showF=U.tab==='prompt'&&!artView(), show19=showF;
   b.style.display=show19?'':'none';
   b.innerHTML=`<button type="button" class="np np19 ${U.adult?'on':''}" id="v-np19" title="${U.adult?'다시 블러 처리':'NSFW 블러 한 번에 풀기'}"><span class="bx">${U.adult?'✓':''}</span>19</button>${showF?`<button type="button" class="np npN ${U.nsfw}" id="v-npN" title="누를 때마다 전체 → NSFW만 → NSFW 제외">${U.nsfw==='only'?'NSFW만':U.nsfw==='hide'?'NSFW 제외':'NSFW'}</button>`:''}`;
   $('np19').onclick=()=>{ U.adult=!U.adult; try{ sessionStorage.setItem('vault-adult',U.adult?'1':'0'); }catch(e){} render(); };
@@ -1574,7 +1595,7 @@ function hay(it){
 function filtered(){
   const c=U.cat[U.tab]||'all';
   let arr=pool().filter(it=>inCat(it,c));
-  if(U.tab==='prompt'&&U.nsfw!=='all') arr=arr.filter(it=>U.nsfw==='only'?isN(it):!isN(it));
+  if(U.tab==='prompt'&&U.nsfw!=='all'&&!artView()) arr=arr.filter(it=>U.nsfw==='only'?isN(it):!isN(it));
   const base=arr;
   const ws=U.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if(ws.length) arr=arr.filter(it=>{ const h=hay(it); return ws.every(w=>h.includes(w)); });
@@ -1652,7 +1673,7 @@ function renderCore(){
   document.querySelectorAll('#v-vside [data-vtab]').forEach(a=>{ const t=a.dataset.vtab, n=t==='gallery'?allPics().length:(D[TABS[t].list]||[]).length; a.classList.toggle('on',t===U.tab); a.querySelector('.n').textContent=n||''; });
   const H={persona:['캐릭터','AI 채팅 페르소나를 사진, AU, 의상과 함께 모아두는 곳이에요.'],pair:['페어','두 캐릭터의 관계, 호칭, 서사를 정리해두는 곳이에요.'],clip:['발췌 모음','발췌 이미지 메이커에서 만든 이미지를 캐릭터별로 모아봐요.'],widget:['위젯','상태값·지시사항과 HTML을 한 묶음으로 저장하고, 미리보기로 바로 확인해요.'],ooc:['OOC','AI 채팅 진행 명령어(OOC)를 모아두는 곳이에요. 카드를 누르면 편마다 복사하거나 PC·NPC를 바꿔 볼 수 있어요.'],gallery:['갤러리','직접 올린 이미지를 모아보는 곳이에요.'],prompt:['프롬프트','노벨AI 프롬프트를 결과 이미지(원본)와 함께 모아두는 곳이에요.']}[U.tab];
   const hh=document.querySelector('.t-vault > header'); if(hh){ hh.querySelector('h1').textContent=H[0]; hh.querySelector('p').textContent=H[1]; }
-  $('new').textContent={persona:'＋ 새 페르소나',prompt:'＋ 새 프롬프트',pair:'＋ 새 페어',gallery:'＋ 사진 올리기',clip:'＋ 발췌 올리기',ooc:'＋ 새 OOC',widget:'＋ 새 위젯'}[U.tab];
+  $('new').textContent={persona:'＋ 새 페르소나',prompt:artView()?'＋ 새 작가태그':'＋ 새 프롬프트',pair:'＋ 새 페어',gallery:'＋ 사진 올리기',clip:'＋ 발췌 올리기',ooc:'＋ 새 OOC',widget:'＋ 새 위젯'}[U.tab];
   $('q').placeholder={persona:'이름, 태그, 설정, 의상으로 찾기',prompt:'제목, 태그, 프롬프트 내용으로 찾기',pair:'페어 이름, 캐릭터, 관계, 서사로 찾기',gallery:'제목, 메모, 태그로 찾기',clip:'캐릭터, 메모로 찾기',ooc:'OOC 내용, 태그로 찾기',widget:'위젯 이름, 상태값, 태그로 찾기'}[U.tab];
   const co=$('sort').querySelector('option[value=custom]'); if(co) co.hidden=U.tab==='gallery'||U.tab==='clip'||U.tab==='ooc'||U.tab==='widget'; const cn=$('sort').querySelector('option[value=name]'); if(cn){ cn.hidden=U.tab==='clip'; cn.textContent=U.tab==='ooc'?'내용순':'이름순'; }
   $('sort').value=((U.tab==='gallery'||U.tab==='clip'||U.tab==='ooc'||U.tab==='widget')&&U.sort==='custom')||(U.tab==='clip'&&U.sort==='name')?'old':U.sort;
@@ -1682,10 +1703,13 @@ function renderCore(){
         :r.img?`<div class="cover" data-img="${r.img}" data-pos="${esc(r.imgPos||'')}"></div>`:`<div class="duo"><span class="av" data-img="${A.img||''}">${initial(A.name)}</span><span class="x">×</span><span class="av" data-img="${B.img||''}">${initial(B.name)}</span></div>`;
       return `<div class="pc rc" data-id="${r.id}"${au?` data-au="${au.id}"`:''}>${r.pin?'<span class="pin">📌</span>':''}<div class="rcov">${cov}${dd?`<span class="ddb">${dd}</span>`:''}</div><div class="bd"><div class="nm">${esc(r.name||(A.name+' × '+B.name))}</div><div class="who">${esc(A.name||'?')} <i>×</i> ${esc(B.name||'?')}</div>${(r.tags||[]).length?`<div class="tg">${r.tags.slice(0,4).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}</div></div>`; }).join('');
   } else {
-    g.innerHTML=arr.map(q=>{ const ims=qImgs(q); return `<div class="pc qc${isN(q)?' nsfw'+(U.adult?'':' blur'):''}" data-id="${q.id}">${q.pin?'<span class="pin">📌</span>':''}${isN(q)?'<span class="nb">NSFW</span>':''}${ims.length?`<div class="cover${ims.length>1?' multi':''}" data-img="${ims[0]}" data-more="${ims.slice(1).join(',')}" data-pos="${esc(q.imgPos||'')}">${ims.length>1?`<span class="qdots">${ims.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</span>`:''}</div>`:''}<div class="qb"><div class="nm">${esc(q.title)}</div>${(q.tags||[]).length?`<div class="tg">${q.tags.slice(0,4).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}</div>${!ims.length&&q.pos?`<div class="pv">${esc(q.pos)}</div>`:''}</div>`; }).join('');
+    g.innerHTML=arr.map(q=>{ const ims=qImgs(q);
+      if(isArt(q)) return `<div class="pc qc art" data-id="${q.id}">${q.pin?'<span class="pin">📌</span>':''}<div class="acov"><div class="half"><span data-img="${ims[0]||''}" class="hf">${ims[0]?'':'🎨'}</span><span data-img="${ims[1]||''}" class="hf">${ims[1]?'':'🎨'}</span></div></div><div class="qb"><div class="nm">${esc(q.title)}</div><button type="button" class="acp" data-acp title="작가태그 복사">⧉ 복사</button></div></div>`;
+      return `<div class="pc qc${isN(q)?' nsfw'+(U.adult?'':' blur'):''}" data-id="${q.id}">${q.pin?'<span class="pin">📌</span>':''}${isN(q)?'<span class="nb">NSFW</span>':''}${ims.length?`<div class="cover${ims.length>1?' multi':''}" data-img="${ims[0]}" data-more="${ims.slice(1).join(',')}" data-pos="${esc(q.imgPos||'')}">${ims.length>1?`<span class="qdots">${ims.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</span>`:''}</div>`:''}<div class="qb"><div class="nm">${esc(q.title)}</div>${(q.tags||[]).length?`<div class="tg">${q.tags.slice(0,4).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}</div>${!ims.length&&q.pos?`<div class="pv">${esc(q.pos)}</div>`:''}</div>`; }).join('');
   }
   g.querySelectorAll('.pc').forEach(el=>el.onclick=e=>{
     const it=items().find(x=>x.id===el.dataset.id); if(!it) return;
+    if(e.target.closest('[data-acp]')){ e.stopPropagation(); copy(it.title,'작가태그를'); return; }
     U.tab==='persona'?viewPersona(it,el.dataset.au||null):U.tab==='pair'?editPair(it,el.dataset.au||null):viewPrompt(it);
   });
   enableDrag(g);
@@ -2481,7 +2505,7 @@ function posEditor(src,aspect,cur,done){
 }
 async function commitImg(it,st){
   if(!st.changed) return;
-  if(st.data){ const id=it.img||uid(); await imgSet(id,st.data); IMG.set(id,st.data); it.img=id;
+  if(st.data){ const id=it.img||uid(); await imgSet(id,st.data); IMG.set(id,st.data); tdrop(id); it.img=id;
     if(st.orig){ await imgSet(ORIG(id),st.orig); it.orig={name:st.origName||'', size:Math.round(st.orig.length*0.75)}; }
     else if(it.orig){ await imgDel(ORIG(id)).catch(()=>{}); it.orig=null; } }
   else if(it.img){ await imgDel(it.img).catch(()=>{}); await imgDel(ORIG(it.img)).catch(()=>{}); IMG.delete(it.img); it.img=null; it.orig=null; }
@@ -2640,6 +2664,7 @@ const qVers=q=>Array.isArray(q.vers)?q.vers.filter(v=>v&&String(v.text||'').trim
 const qImgs=q=>[q.img,...(q.imgs||[])].filter(Boolean);
 const joinP=(...a)=>a.map(x=>String(x||'').trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(Boolean).join(', ');
 async function viewPrompt(q){
+  if(isArt(q)) return viewArtist(q);
   PN_ID=q.id; PN_FN=viewPrompt;
   const vers=qVers(q), ims=qImgs(q), pl=q.posLabel||'프롬프트';
   const sec=(k,label,text,cls='')=>`<div class="qv-sec ${cls}"><div class="qv-h"><b>[ ${esc(label)} ]</b><button type="button" class="qv-cp" data-qs="${k}">⧉ 복사</button></div><div class="qv-box">${esc(text)}</div></div>`;
@@ -2669,11 +2694,65 @@ async function viewPrompt(q){
   let sx=null; car.addEventListener('pointerdown',e=>{ sx=e.clientX; }); car.addEventListener('pointerup',e=>{ if(sx===null) return; const dx=e.clientX-sx; sx=null; if(Math.abs(dx)>40&&els.length>1){ show(cur+(dx<0?1:-1)); car._sw=Date.now(); } });
   car.addEventListener('click',e=>{ if(e.target.tagName!=='IMG'||Date.now()-(car._sw||0)<300) return; const v=els[cur].src; if(v) lightbox(v); });
 }
+/* ---------- 작가태그: 제목(=태그)·사진 두 장·메모(선택)만 ---------- */
+async function viewArtist(q){
+  PN_ID=q.id; PN_FN=viewPrompt;
+  const ims=qImgs(q).slice(0,2);
+  modal(`<div class="v-dh"><b>🎨 작가태그</b><button class="x" type="button">×</button></div>
+    <div class="v-db"><div class="av-wrap">
+      <div class="av-ims">${[0,1].map(k=>`<div class="av-im${ims[k]?'':' empty'}" data-k="${k}">${ims[k]?'<img alt="">':'🎨'}</div>`).join('')}</div>
+      <div class="qv-sec"><div class="qv-h"><b>[ 작가태그 ]</b><button type="button" class="qv-cp" id="v-acp">⧉ 복사</button></div><div class="qv-box">${esc(q.title||'')}</div></div>
+      ${q.memo?`<div class="qv-memo">📝 ${esc(q.memo)}</div>`:''}
+    </div></div>
+    <div class="v-df"><span class="sp"></span><button type="button" data-close>닫기</button><button type="button" class="primary" id="v-qedit">✎ 수정</button></div>`,{cls:'qview'});
+  $('acp').onclick=()=>copy(q.title,'작가태그를');
+  $('qedit').onclick=()=>editArtist(q);
+  modalEl.querySelectorAll('.av-im').forEach(async el=>{ const id=ims[+el.dataset.k]; if(!id) return; const v=await img(id); if(!v) return; const im=el.querySelector('img'); im.src=v; im.onclick=()=>lightbox(v); });
+}
+async function editArtist(q0){
+  PN_ID=q0?q0.id:null; PN_FN=editPrompt;
+  const isNew=!q0; const q=JSON.parse(JSON.stringify(q0||{id:uid(),title:'',tags:[],cat:curCat()}));
+  const id1=q.img||null, id2=(q.imgs||[])[0]||null;
+  const [s1,s2]=await Promise.all([img(id1),img(id2)]); let dirtyFn=null;
+  modal(`<div class="v-dh"><b>${isNew?'＋ 새 작가태그':'🎨 작가태그'}</b><button class="x" type="button">×</button></div>
+    <div class="v-db"><div class="v-fields">
+      <div><label>사진 두 장 <small style="color:var(--sub);font-weight:400">카드 앞에 나란히 보여요</small></label><div class="av-drops"><div class="v-drop" id="v-adrop1"></div><div class="v-drop" id="v-adrop2"></div></div></div>
+      <div><label style="display:flex;align-items:center">작가태그 *<span style="flex:1"></span><button type="button" id="v-cpT" style="padding:2px 10px;font-size:11.5px">복사</button></label><textarea class="mono" id="v-f-title" style="min-height:70px" placeholder="artist:xxx, [artist:yyy], ...">${esc(q.title)}</textarea></div>
+      <div><label>카테고리</label><select id="v-f-cat">${catOptions(q.cat)}</select></div>
+      <div class="v-opt" data-opt="memo"${q.memo?'':' hidden'}><label style="display:flex;align-items:center">메모<span style="flex:1"></span><button type="button" class="v-optx" data-x="memo" title="이 칸 지우기">✕</button></label><textarea id="v-f-memo" style="min-height:60px" placeholder="예: 수채화 느낌, 남캐에 잘 어울림">${esc(q.memo)}</textarea></div>
+      <div class="v-optadd" id="v-optadd"${q.memo?' hidden':''}><button type="button" id="v-addMemo">＋ 메모</button></div>
+      <label class="chk"><input type="checkbox" id="v-f-pin" ${q.pin?'checked':''}> 📌 맨 앞에 고정</label>
+    </div></div>
+    <div class="v-df">${isNew?'':'<button type="button" class="danger" id="v-del">삭제</button>'}<span class="sp"></span><button type="button" data-close>${isNew?'취소':'닫기'}</button><button type="button" class="primary" id="v-save">저장</button></div>`,{dirty:()=>!!(dirtyFn&&dirtyFn())});
+  const st2=imgPicker($('adrop2'),s2,false,{});
+  const st1=imgPicker($('adrop1'),s1,false,{}); /* 붙여넣기(Ctrl+V)는 첫 칸으로 */
+  const memoBox=modalEl.querySelector('[data-opt=memo]');
+  $('addMemo').onclick=()=>{ memoBox.hidden=false; $('optadd').hidden=true; $('f-memo').focus(); };
+  memoBox.querySelector('.v-optx').onclick=()=>{ $('f-memo').value=''; memoBox.hidden=true; $('optadd').hidden=false; };
+  $('cpT').onclick=()=>copy($('f-title').value.trim(),'작가태그를');
+  const formState=()=>JSON.stringify([$('f-title').value,$('f-cat').value,$('f-memo').value,$('f-pin').checked]);
+  const snap0=formState(); dirtyFn=()=>st1.changed||st2.changed||formState()!==snap0;
+  /* 바뀐 사진은 새 번호로 저장(카드 썸네일이 옛 사진으로 남지 않게) */
+  const put=async(old,st)=>{ if(!st.changed) return old; if(old){ await imgDel(old).catch(()=>{}); IMG.delete(old); tdrop(old); } if(!st.data) return null; const id=uid(); await imgSet(id,st.data); IMG.set(id,st.data); return id; };
+  $('save').onclick=async()=>{
+    const title=$('f-title').value.trim(); if(!title){ toast('작가태그를 적어 주세요'); $('f-title').focus(); return; }
+    Object.assign(q,{title, cat:$('f-cat').value||null, memo:$('f-memo').value.trim(), pin:$('f-pin').checked, updated:Date.now()});
+    if(isNew) q.created=Date.now();
+    try{ const a=await put(id1,st1), b=await put(id2,st2);
+      if(st1.changed&&q.orig){ await imgDel(ORIG(id1)).catch(()=>{}); q.orig=null; }
+      const ims=[a,b].filter(Boolean); q.img=ims[0]||null; const rest=(q.imgs||[]).slice(1); const L=[...ims.slice(1),...rest]; if(L.length) q.imgs=L; else delete q.imgs;
+    }catch(e){ toast('이미지를 저장하지 못했어요'); return; }
+    const i=D.prompts.findIndex(x=>x.id===q.id); if(i<0) D.prompts.push(q); else D.prompts[i]=q;
+    await save(); render(); toast(isNew?'작가태그를 저장했어요':'수정했어요'); viewArtist(q);
+  };
+  if(!isNew) $('del').onclick=()=>confirmBox(`'${q.title}' 작가태그를 삭제할까요?`,'삭제',async()=>{ D.prompts=D.prompts.filter(x=>x.id!==q.id); for(const id of qImgs(q0)){ await imgDel(id).catch(()=>{}); await imgDel(ORIG(id)).catch(()=>{}); IMG.delete(id); } await save(); close(); render(); toast('삭제했어요'); },()=>editArtist(q0));
+  if(isNew) setTimeout(()=>{ if(!modalEl.contains(document.activeElement)) $('f-title').focus(); },50);
+}
 /* 제목 앞 번호 다시 매기기: 카테고리마다 따로, 지금 번호 순서는 그대로 두고 1부터 빈틈없이 */
 const NUM_RE=/^(\s*)(\d+)/;
 function renumPlan(){
   const c=U.cat.prompt||'all'; const groups=new Map();
-  (D.prompts||[]).forEach(q=>{ const k=q.cat&&cats().some(x=>x.id===q.cat)?q.cat:''; if(c!=='all'&&(c==='none'?k!=='':k!==c)) return; if(!NUM_RE.test(q.title||'')) return; (groups.get(k)||groups.set(k,[]).get(k)).push(q); });
+  (D.prompts||[]).forEach(q=>{ const k=q.cat&&cats().some(x=>x.id===q.cat)?q.cat:''; if(c!=='all'&&(c==='none'?k!=='':k!==c)) return; if(!NUM_RE.test(q.title||'')||isArtCat(k)) return; (groups.get(k)||groups.set(k,[]).get(k)).push(q); });
   const ch=[];
   groups.forEach(L=>{ L.sort((a,b)=>(+NUM_RE.exec(a.title)[2])-(+NUM_RE.exec(b.title)[2])||(a.created||0)-(b.created||0));
     L.forEach((q,i)=>{ const m=NUM_RE.exec(q.title); const pad=m[2].length>1&&m[2][0]==='0'?m[2].length:0; const n=String(i+1).padStart(pad,'0'); if(n!==m[2]) ch.push({q,from:q.title,to:m[1]+n+q.title.slice(m[0].length)}); }); });
@@ -2688,6 +2767,7 @@ function renumPrompts(){
     const t=Date.now(); ch.forEach(x=>{ x.q.title=x.to; x.q.updated=t; }); await save(); close(); render(); toast(`번호 ${ch.length}개를 다시 매겼어요`); });
 }
 async function editPrompt(q0){
+  if(q0?isArt(q0):isArtCat(curCat())) return editArtist(q0);
   PN_ID=q0?q0.id:null; PN_FN=editPrompt;
   const isNew=!q0; const q=JSON.parse(JSON.stringify(q0||{id:uid(),title:'',tags:[],cat:curCat()}));
   let autoNo=isNew?nextPromptNo(q.cat):null; if(isNew&&autoNo) q.title=autoNo;
@@ -2937,6 +3017,7 @@ function catModal(c,preParent){
     <div class="v-db v-fields">
       <div><label>이름</label><input type="text" id="v-c-name" value="${esc(c&&c.name)}" placeholder="예: 오리지널, 현대 AU, 화풍"></div>
       <div><label>상위 카테고리 (선택)</label><select id="v-c-parent"><option value="">없음 (맨 위)</option>${roots.map(({c:r,d})=>`<option value="${r.id}" ${curP===r.id?'selected':''}>${'\u3000'.repeat(d)}${d?'└ ':''}${esc(r.name)}</option>`).join('')}</select><div style="font-size:11.5px;color:var(--sub);margin-top:4px">카테고리 안에 카테고리를 몇 단계든 넣을 수 있어요.</div></div>
+      ${U.tab==='prompt'?`<div><label class="chk"><input type="checkbox" id="v-c-art" ${(c&&c.artist!==undefined?c.artist:/작가/.test((c&&c.name)||''))?'checked':''}> 🎨 작가태그 카테고리 <small style="color:var(--sub);font-weight:400">제목(태그)·사진 두 장·메모만 · 하위 카테고리도 같이</small></label></div>`:''}
       ${isNew?'':`<div><label>순서 <small style="color:var(--sub);font-weight:400">같은 상위 안에서 위아래로 옮겨요 · 바로 적용돼요</small></label><div class="v-cord"><button type="button" id="v-cup">↑ 위로</button><span id="v-cpos"></span><button type="button" id="v-cdn">↓ 아래로</button></div></div>`}
     </div>
     <div class="v-df">${isNew?'':'<button type="button" class="danger" id="v-cdel">삭제</button>'}<span class="sp"></span><button type="button" data-close>취소</button><button type="button" class="primary" id="v-csave">저장</button></div>`,{sm:true});
@@ -2944,12 +3025,15 @@ function catModal(c,preParent){
     const mv=async d=>{ if(catMove(c,d)){ await save(); renderSide(); paintPos(); } };
     $('cup').onclick=()=>mv(-1); $('cdn').onclick=()=>mv(1); paintPos(); }
   setTimeout(()=>{ if(!modalEl.contains(document.activeElement)) $('c-name').focus(); },50);
+  { const ab=$('c-art'); if(ab&&!(c&&c.artist!==undefined)){ let touched=false; ab.addEventListener('change',()=>touched=true); $('c-name').addEventListener('input',()=>{ if(!touched) ab.checked=/작가/.test($('c-name').value); }); } }
   $('c-name').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) $('csave').click(); };
   $('csave').onclick=async()=>{
     const name=$('c-name').value.trim(); if(!name){ toast('이름을 적어 주세요'); return; }
-    const parent=$('c-parent').value||null;
-    if(isNew){ const n={id:uid(),name,parent}; cs.push(n); U.cat[U.tab]=n.id; }
-    else { c.name=name; if(!parent||!ban.has(parent)) c.parent=parent; }
+    const parent=$('c-parent').value||null; const ab=$('c-art');
+    let tgt;
+    if(isNew){ tgt={id:uid(),name,parent}; cs.push(tgt); U.cat[U.tab]=tgt.id; }
+    else { tgt=c; c.name=name; if(!parent||!ban.has(parent)) c.parent=parent; }
+    if(ab){ delete tgt.artist; const inh=isArtCat(tgt.id); if(ab.checked!==inh) tgt.artist=ab.checked; }
     await save(); close(); saveUI(); render();
   };
   if(!isNew) $('cdel').onclick=()=>confirmBox(`'${c.name}' 카테고리를 삭제할까요?\n안에 있던 항목은 ${c.parent?'상위 카테고리':'미분류'}로 옮겨져요.`,'삭제',async()=>{
@@ -3021,7 +3105,7 @@ window.addEventListener('focus',async()=>{ if(!db||(modalEl&&modalEl.classList.c
   const sz=document.getElementById('v-size'), grid=document.getElementById('v-grid');
   /* 카드 크기는 탭마다, 그리고 PC·휴대폰마다 따로 기억 */
   const mq=matchMedia('(max-width:820px)');
-  const key=()=>U.tab+'|'+(mq.matches?'m':'pc');
+  const key=()=>U.tab+(typeof artView==='function'&&artView()?'-artist':'')+'|'+(mq.matches?'m':'pc');
   const cur=()=>(U.sizes||{})[key()]||U.size||'m';
   const paint=()=>{ const v=cur(); grid.classList.remove('sz-s','sz-m','sz-l'); grid.classList.add('sz-'+v); sz.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===v)); };
   sz.addEventListener('click',e=>{ const b=e.target.closest('button[data-s]'); if(!b) return; U.sizes=Object.assign({},U.sizes); U.sizes[key()]=b.dataset.s; saveUI(); paint(); if(typeof render==='function'&&U.tab==='gallery') render(); });

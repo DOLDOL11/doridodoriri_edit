@@ -402,7 +402,7 @@
     const drawerOnly=pg==='logs';
     const V='vault.html#tab=';
     const L=[['','홈','./'],['CREATE'],['','말풍선 만들기','bubble.html'],['','발췌기 정리','excerpt.html'],['','상태창 메이커','status.html'],['','보고서 정리','report.html'],
-      ['ARCHIVE'],['','캐릭터',V+'persona'],['','페어',V+'pair'],['','프롬프트',V+'prompt'],['','OOC',V+'ooc'],['','위젯',V+'widget'],['','발췌 모음',V+'clip'],['','갤러리',V+'gallery'],['','로그','logs.html',pg==='logs'?0:'_blank','logs'],
+      ['ARCHIVE'],['','캐릭터',V+'persona'],['','페어',V+'pair'],['','프롬프트',V+'prompt'],['','OOC',V+'ooc'],['','위젯',V+'widget'],['','컬러',V+'color'],['','발췌 모음',V+'clip'],['','갤러리',V+'gallery'],['','로그','logs.html',pg==='logs'?0:'_blank','logs'],
       ['TOOLS'],['','콜라주 · 스티커','collage.html',0,'collage'],['','EXIF 제거기','exif.html',0,'exif']];
     const side=document.createElement('aside'); side.className='ss-side';
     side.innerHTML='<button type="button" class="ss-x" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><a class="brand" href="./"><span class="sl-bub" aria-hidden="true"></span><span><b>Log Studio</b><small>backup &amp; archive</small></span></a>'+
@@ -447,6 +447,14 @@
   .cpk-rec{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
   .cpk-rec:empty{display:none}
   .cpk-rec button{width:20px;height:20px;padding:0;border:1px solid rgba(0,0,0,.12);border-radius:5px;cursor:pointer}
+  .cpk-ch{margin-top:10px;padding-top:9px;border-top:1px dashed #dbe6f0}
+  .cpk-chh{display:flex;align-items:center;gap:6px;margin-bottom:6px;font:700 10.5px/1 'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;letter-spacing:.06em;color:#6f8ea9}
+  .cpk-chh select{flex:1;min-width:0;height:24px;padding:0 6px;border:1px solid #d6e2ee;border-radius:6px;background:#f7fafd;color:#2c4257;font:600 12px/1 system-ui,sans-serif}
+  .cpk-chs{display:flex;flex-wrap:wrap;gap:4px;max-height:96px;overflow:auto}
+  .cpk-chs button{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 3px;border:1px solid #dbe6f0;border-radius:999px;background:#fff;cursor:pointer;font:600 11px/1 system-ui,sans-serif;color:#3f5a70;max-width:100%}
+  .cpk-chs button i{flex:none;width:17px;height:17px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+  .cpk-chs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cpk-chs button:hover{border-color:#9cc3e6;background:#f3f8fd}
   .cpk-ov{position:fixed;inset:0;z-index:99999;background:transparent}
   @media (max-width:520px){ .cpk{left:50%!important;top:auto!important;bottom:16px;transform:translateX(-50%);width:min(92vw,320px)} .cpk-sv{height:170px} }
 </style>
@@ -465,7 +473,7 @@
     close(true);
     const ov=document.createElement('div'); ov.className='cpk-ov';
     const el=document.createElement('div'); el.className='cpk'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','색 고르기');
-    el.innerHTML='<div class="cpk-sv"><i></i></div><div class="cpk-hue"><i></i></div><div class="cpk-row"><span class="cpk-sw"></span><input class="cpk-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="헥스 코드"><button type="button" class="cpk-ok">OK</button></div><div class="cpk-rec"></div>';
+    el.innerHTML='<div class="cpk-sv"><i></i></div><div class="cpk-hue"><i></i></div><div class="cpk-row"><span class="cpk-sw"></span><input class="cpk-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="헥스 코드"><button type="button" class="cpk-ok">OK</button></div><div class="cpk-rec"></div><div class="cpk-ch"></div>';
     document.body.appendChild(ov); document.body.appendChild(el);
     const sv=el.querySelector('.cpk-sv'), svi=sv.querySelector('i'), hue=el.querySelector('.cpk-hue'), hui=hue.querySelector('i'), sw=el.querySelector('.cpk-sw'), hexI=el.querySelector('.cpk-hex');
     const fire=t=>inp.dispatchEvent(new Event(t,{bubbles:true}));
@@ -481,6 +489,19 @@
     ov.addEventListener('pointerdown',e=>{ e.preventDefault(); close(true); });
     const rb=el.querySelector('.cpk-rec'); rb.innerHTML=rec().map(h=>`<button type="button" data-h="${h}" title="${h.toUpperCase()}" style="background:${h}"></button>`).join('');
     rb.querySelectorAll('button').forEach(b=>b.onclick=()=>{ [H,S,V]=r2v(...h2r(b.dataset.h)); paint(); });
+    /* 보관함 '컬러' 탭에 저장한 캐릭터 색 */
+    const CH=(()=>{ try{ return JSON.parse(localStorage.getItem('studio-char-colors')||'[]').filter(x=>x&&x.c&&x.c.length); }catch(e){ return []; } })();
+    const chb=el.querySelector('.cpk-ch');
+    if(!CH.length) chb.remove(); else {
+      const es=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+      let ci=0; try{ const last=localStorage.getItem('studio-cpick-char'); const k=CH.findIndex(x=>x.n===last); if(k>=0) ci=k; }catch(e){}
+      chb.innerHTML='<div class="cpk-chh"><span>캐릭터</span><select aria-label="캐릭터 컬러">'+CH.map((x,k)=>'<option value="'+k+'">'+es(x.n)+'</option>').join('')+'</select></div><div class="cpk-chs"></div>';
+      const sel=chb.querySelector('select'), box=chb.querySelector('.cpk-chs'); sel.value=String(ci);
+      const pc=()=>{ const x=CH[+sel.value]; box.innerHTML=x.c.map(([l,h])=>'<button type="button" data-h="'+es(h)+'" title="'+es((l?l+' ':'')+String(h).toUpperCase())+'"><i style="background:'+es(h)+'"></i><span>'+es(l||String(h).toUpperCase())+'</span></button>').join('');
+        box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const h=hx(b.dataset.h); if(!h) return; [H,S,V]=r2v(...h2r(h)); paint(); }); };
+      sel.onchange=()=>{ try{ localStorage.setItem('studio-cpick-char',CH[+sel.value].n); }catch(e){} pc(); }; pc();
+      ['pointerdown','mousedown','touchstart'].forEach(t=>sel.addEventListener(t,e=>e.stopPropagation()));
+    }
     const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(false); } };
     document.addEventListener('keydown',key,true);
     cur={inp,el,ov,fire,key,orig:inp.value};

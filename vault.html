@@ -248,7 +248,7 @@
   /* 끌어서 순서 바꾸기 */
   .t-vault .pc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .t-vault .pc.dragging{opacity:.25;transform:none!important}
-  .pc.ghost{transform:rotate(2deg) scale(1.03)!important;box-shadow:0 18px 40px rgba(30,70,110,.28)!important;opacity:.95;cursor:grabbing}
+  .pc.ghost{transition:none!important;transform:rotate(2deg) scale(1.03)!important;box-shadow:0 18px 40px rgba(30,70,110,.28)!important;opacity:.95;cursor:grabbing}
   body.v-dragging, body.v-dragging *{cursor:grabbing!important}
   .t-vault .drag-hint{font-size:12px;color:var(--sub);margin:-4px 0 10px}
 
@@ -2485,14 +2485,23 @@ function enableDrag(g){
 function start(st,x,y){
   st.on=true; const r=st.el.getBoundingClientRect();
   const gh=st.el.cloneNode(true); gh.className=st.el.className+' ghost';
-  Object.assign(gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',pointerEvents:'none',zIndex:90,margin:0});
+  Object.assign(gh.style,{position:'fixed',boxSizing:'border-box',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',pointerEvents:'none',zIndex:90,margin:0});
   (document.querySelector('.t-vault')||document.body).appendChild(gh); st.el.classList.add('dragging');
-  drag={...st, gh, ox:x-r.left, oy:y-r.top, g:st.el.parentElement};
+  drag={...st, gh, ox:st.x-r.left, oy:st.y-r.top, g:st.el.parentElement, cx:0, cy:0, w:r.width, h:r.height};
+  place(x,y);
   document.body.classList.add('v-dragging');
+}
+/* 끌고 있는 카드를 손가락 밑에 두기. 부모에 transform·backdrop-filter가 있으면 fixed 기준이 화면이 아니라서 실제 위치를 재서 보정 */
+function place(x,y){
+  const d=drag, gh=d.gh, w=d.w, h=d.h;
+  const tx=x-d.ox+w/2, ty=y-d.oy+h/2;
+  gh.style.left=(x-d.ox-d.cx)+'px'; gh.style.top=(y-d.oy-d.cy)+'px';
+  const r=gh.getBoundingClientRect(), ex=r.left+r.width/2-tx, ey=r.top+r.height/2-ty;
+  if(Math.abs(ex)>.5||Math.abs(ey)>.5){ d.cx+=ex; d.cy+=ey; gh.style.left=(x-d.ox-d.cx)+'px'; gh.style.top=(y-d.oy-d.cy)+'px'; }
 }
 function move(x,y){
   if(!drag) return;
-  drag.gh.style.left=(x-drag.ox)+'px'; drag.gh.style.top=(y-drag.oy)+'px';
+  place(x,y);
   if(y<70) window.scrollBy(0,-12); else if(y>innerHeight-70) window.scrollBy(0,12);
   const t=document.elementFromPoint(x,y); const over=t&&t.closest&&t.closest('.v-grid .pc:not(.ghost)');
   if(!over||over===drag.el) return;

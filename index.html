@@ -1076,7 +1076,7 @@ function paintSide(){
     if(!its.length) return '';
     if(g==='archive'){ const vh='vault.html';
       const n=x=>x?`<span class="n">${x}</span>`:'';
-      return grp(g,l,7,[['persona','캐릭터',V.personas.length],['pair','페어',V.pairs.length],['prompt','프롬프트',V.prompts.length],['ooc','OOC',(json('vault-summary')||{}).o||0],['widget','위젯',(json('vault-summary')||{}).w||0],['clip','발췌 모음',(json('vault-summary')||{}).c||0],['gallery','갤러리',(json('vault-summary')||{}).g||0]]
+      return grp(g,l,8,[['persona','캐릭터',V.personas.length],['pair','페어',V.pairs.length],['prompt','프롬프트',V.prompts.length],['ooc','OOC',(json('vault-summary')||{}).o||0],['widget','위젯',(json('vault-summary')||{}).w||0],['color','컬러',(json('vault-summary')||{}).l||0],['clip','발췌 모음',(json('vault-summary')||{}).c||0],['gallery','갤러리',(json('vault-summary')||{}).g||0]]
         .map(([t,nm,c])=>`<a class="it" data-ed="vault" href="${vh}#tab=${t}">${nm}${n(c)}</a>`).join('')+`<a class="it" data-ed="logs" href="logs.html">로그${n((json('logs-summary')||{}).c||0)}</a>`); }
     return grp(g,l,its.length,its.map(a=>{
       const n=a.dataset.ed==='vault'&&V.personas.length?`<span class="n">${V.personas.length}</span>`:'';

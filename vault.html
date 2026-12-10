@@ -1005,6 +1005,28 @@
   .cl-add button{padding:4px 10px;font-size:12px;border-radius:999px}
   .cl-add .q{background:#f3f8fd;border-color:#dbe8f4;color:#4f7ea8}
   @media (max-width:600px){ .cl-er input.hx{width:84px!important} .cl-er button[data-mv]{padding:4px 6px} }
+  /* 페어 보기 (읽기 전용) */
+  .rview{padding:18px 22px 20px;max-height:min(80vh,820px);overflow:auto}
+  .rv-hero{position:relative;display:grid;grid-template-columns:1fr;gap:6px;border-radius:16px;overflow:hidden;margin-bottom:14px}
+  .rv-hero.two{grid-template-columns:1fr 1fr}
+  .rv-im{aspect-ratio:16/10;background:linear-gradient(160deg,#cfe6fb,#eef7ff);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .rv-hero.two .rv-im{aspect-ratio:auto;height:min(52vh,400px)}
+  .rv-hero:not(.two) .rv-im{max-height:min(52vh,420px)}
+  @media (max-width:700px){ .rv-hero.two .rv-im{height:auto;aspect-ratio:4/5} }
+  .rv-im img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;cursor:zoom-in}
+  .rv-im span{font-size:42px;font-weight:700;color:#8db8de}
+  .rv-hero .ddb{position:absolute;right:10px;bottom:10px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.88);color:#3b6a96;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(30,70,110,.15)}
+  .rv-who{color:#4f6f8c;font-weight:700;font-size:14px;margin:2px 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .rv-who i{font-style:normal;color:#9ab3c8}
+  .rv-dd{font-weight:500;color:#7b93a8;font-size:12.5px}
+  .rv-dd b{color:#3b6a96}
+  .rv-cs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rv-c{border:1px solid #e1ebf4;border-radius:14px;padding:12px 14px;background:#fbfdff;min-width:0}
+  .rv-ch b{color:#3b5f82;font-size:14.5px}
+  .rv-l{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .rv-c .outfit .oh{display:flex;align-items:center;gap:6px}
+  .rv-c .outfit .oh b{flex:1;min-width:0}
+  @media (max-width:700px){ .rv-cs{grid-template-columns:1fr} .rview{padding:14px 14px 18px} }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -1771,7 +1793,7 @@ function renderCore(){
   g.querySelectorAll('.pc').forEach(el=>el.onclick=e=>{
     const it=items().find(x=>x.id===el.dataset.id); if(!it) return;
     if(e.target.closest('[data-acp]')){ e.stopPropagation(); copy(it.title,'작가태그를'); return; }
-    U.tab==='persona'?viewPersona(it,el.dataset.au||null):U.tab==='pair'?editPair(it,el.dataset.au||null):viewPrompt(it);
+    U.tab==='persona'?viewPersona(it,el.dataset.au||null):U.tab==='pair'?viewPair(it,el.dataset.au||null):viewPrompt(it);
   });
   enableDrag(g);
   $('dragHint').style.display=arr.length>1?'':'none';
@@ -2561,7 +2583,7 @@ function pnAttach(id,fn){
   const go=j=>{ if(j<0||j>=ids.length) return;
     if(guard&&guard()&&Date.now()-armed>2200){ armed=Date.now(); toast('저장하지 않은 내용이 있어요. 한 번 더 누르면 넘어가요'); return; }
     armed=0; const it=list.find(x=>x.id===ids[j]); if(!it) return;
-    fn?fn(it):U.tab==='persona'?viewPersona(it):U.tab==='pair'?editPair(it):viewPrompt(it); };
+    fn?fn(it):U.tab==='persona'?viewPersona(it):U.tab==='pair'?viewPair(it):viewPrompt(it); };
   const dlg=modalEl.querySelector('.v-dialog'); if(!dlg) return;
   const nav=document.createElement('div'); nav.className='v-pn';
   nav.innerHTML=`<button type="button" class="pv" ${i?'':'disabled'}>← 이전</button><span class="no">${i+1} / ${ids.length}</span><button type="button" class="nx" ${i<ids.length-1?'':'disabled'}>다음 →</button>`;
@@ -3035,6 +3057,41 @@ function ddayText(d){
   const now=new Date(); now.setHours(0,0,0,0); const n=Math.round((now-t)/86400000);
   return n===0?'D-Day':n>0?'D+'+n:'D'+n;
 }
+/* 페어 보기: 읽기 전용. 고치는 칸은 ✎ 수정에서만 */
+async function viewPair(r0,auId){
+  PN_ID=r0.id; PN_FN=viewPair;
+  const aus=r0.aus||[]; const au=auId?aus.find(x=>x.id===auId)||null:null;
+  const r=au?pairAU(r0,au):r0; const L=au&&au.label;
+  const A=pairSide(r0.a,L), B=pairSide(r0.b,L), dd=ddayText(r.dday);
+  const cat=(D.rcats||[]).find(c=>c.id===r0.cat);
+  const C=[]; const cb=(t,l,txt)=>{ C.push([t,l]); return `<button type="button" class="cp" data-ci="${C.length-1}">⧉ ${txt||'복사'}</button>`; };
+  const join=(...a)=>a.map(x=>String(x||'').trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(Boolean).join(', ');
+  const cpOf=k=>{ const o=(au&&au['c'+k])||{}, base=r0['c'+k]||{}; const pos=o.pos||base.pos||''; const outs=((o.outfits||[]).length?o.outfits:(base.outfits||[])).filter(x=>x.name||x.pos); return {pos,outs}; };
+  const side=(k,S)=>{ const c=cpOf(k), nm=S.name||'캐릭터'; if(!c.pos&&!c.outs.length) return '';
+    return `<div class="rv-c"><div class="rv-ch"><b>${esc(nm)}</b>${c.pos&&c.outs.some(o=>o.pos)?'':''}</div>
+      ${c.pos?`<div class="plab rv-l">외관 ${cb(c.pos,`${nm} 외관 프롬프트를`)}</div><div class="box mono">${esc(c.pos)}</div>`:''}
+      ${c.outs.length?`<div class="plab rv-l">의상</div>${c.outs.map(o=>`<div class="outfit"><div class="oh"><b>${esc(o.name||'의상')}</b>${o.pos?cb(o.pos,`${nm} '${o.name||'의상'}' 프롬프트를`):''}${o.pos&&c.pos?cb(join(c.pos,o.pos),`${nm} 외관 + '${o.name||'의상'}' 프롬프트를`,'일괄'):''}</div>${o.pos?`<div class="box mono sm">${esc(o.pos)}</div>`:''}</div>`).join('')}`:''}
+    </div>`; };
+  const sides=side('a',A)+side('b',B);
+  const two=r.mode==='two';
+  const ims=two?[r.imgA||A.img,r.imgB||B.img]:[r.img||''];
+  const pills=[cat&&`<span class="pill">${esc(cat.name)}</span>`, au&&`<span class="pill au">${esc(au.label)}</span>`].filter(Boolean);
+  const m=modal(`<div class="pv-tabs"><button type="button" class="pt ${au?'':'on'}" data-au="">★ 오리지널</button>${aus.map(a=>`<button type="button" class="pt ${au&&au.id===a.id?'on':''}" data-au="${a.id}">${esc(a.label)}</button>`).join('')}<span class="sp"></span><span class="pv-acts"><button type="button" id="v-rEdit">✎ 수정</button></span><button class="x" type="button">×</button></div>
+    <div class="v-db pview rview">
+      <div class="rv-hero ${two?'two':''}">${ims.map((id,i)=>`<div class="rv-im" data-k="${i}">${id?'<img alt="">':`<span>${initial(two?(i?B.name:A.name):(A.name||B.name))}</span>`}</div>`).join('')}${dd?`<span class="ddb">${dd}</span>`:''}</div>
+      ${pills.length?`<div class="pills">${pills.join('')}</div>`:''}
+      <div class="nmrow"><h3>${r0.pin?'📌 ':''}${esc(r.name||(A.name+' × '+B.name))}</h3></div>
+      <div class="rv-who">${esc(A.name||'?')} <i>×</i> ${esc(B.name||'?')}${r.dday?`<span class="rv-dd">${esc(r.dday.replace(/-/g,'.'))} ~</span>`:''}</div>
+      ${(r0.tags||[]).length?`<div class="tags">${r0.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}
+      ${sides?`<div class="sec"><div class="sh"><b>캐릭터별 프롬프트</b></div><div class="rv-cs">${sides}</div></div>`:''}
+      <div style="height:6px"></div>
+    </div>`,{cls:'wide pview rviewm'});
+  m.querySelectorAll('[data-ci]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); copy(C[+b.dataset.ci][0],C[+b.dataset.ci][1]); });
+  m.querySelectorAll('.rv-im').forEach(async el=>{ const id=ims[+el.dataset.k]; if(!id) return; const v=await img(id); if(!v) return; const im=el.querySelector('img'); im.src=v;
+    const pos=two?(+el.dataset.k?r.imgPosB:r.imgPosA):r.imgPos; if(pos) im.style.objectPosition=pos; im.onclick=()=>lightbox(v); });
+  m.querySelectorAll('.pt[data-au]').forEach(b=>b.onclick=()=>viewPair(r0,b.dataset.au||null));
+  $('rEdit').onclick=()=>editPair(r0,au?au.id:null);
+}
 /* auMode: null = 오리지널, 'new' = 새 AU, id = AU 편집 */
 async function editPair(r0,auMode){
   PN_ID=r0?r0.id:null;
@@ -3141,7 +3198,7 @@ async function editPair(r0,auMode){
     const i=D.pairs.findIndex(x=>x.id===r.id); if(i<0) D.pairs.push(r); else D.pairs[i]=r;
     await save(); render(); toast(isNew?'페어를 저장했어요':'수정했어요'); return r;
   };
-  $('save').onclick=async()=>{ if(await doSave()) close(); };
+  $('save').onclick=async()=>{ const res=await doSave(); if(res) viewPair(res,isAU?au.id:null); };
   modalEl.querySelectorAll('.pm-tabs .pt[data-au]').forEach(b=>b.onclick=async()=>{
     const to=b.dataset.au||null; let R1=r0?D.pairs.find(x=>x.id===r0.id)||r0:null;
     if(isNew||dirtyFn()){ const res=await doSave(); if(!res) return; R1=res; }

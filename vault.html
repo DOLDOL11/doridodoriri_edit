@@ -2221,7 +2221,7 @@ function editColor(c0){
   modal(`<div class="v-dh"><b>${isNew?'＋ 새 컬러':'🎨 컬러'}</b><button class="x" type="button">×</button></div>
     <div class="v-db"><div class="v-fields">
       <div class="v-row2"><div><label>캐릭터 연결 <small style="color:var(--sub);font-weight:400">선택</small></label><select id="v-l-pid"><option value="">연결 안 함</option>${ps.map(p=>`<option value="${p.id}" ${c.pid===p.id?'selected':''}>${esc(p.name||'이름 없음')}</option>`).join('')}</select></div>
-      <div><label>이름</label><input type="text" id="v-l-name" value="${esc(c.name||'')}" placeholder="${esc((colPer(c)||{}).name||'예: 이경')}"></div></div>
+      <div><label>이름 <small id="v-l-hint" style="color:var(--sub);font-weight:400">캐릭터 이름을 적으면 바로 연결돼요</small></label><input type="text" id="v-l-name" list="v-l-names" autocomplete="off" value="${esc(c.name||'')}" placeholder="${esc((colPer(c)||{}).name||'예: 이경')}"><datalist id="v-l-names">${ps.map(p=>`<option value="${esc(p.name||'')}">`).join('')}</datalist></div></div>
       <div><label>카테고리</label><select id="v-l-cat">${catOptions(c.cat)}</select></div>
       <div><label>색</label><div class="cl-ed" id="v-l-sw"></div>
         <div class="cl-add"><button type="button" id="v-l-add">＋ 색 추가</button>${COL_QUICK.map(q=>`<button type="button" class="q" data-q="${q}">＋ ${q}</button>`).join('')}</div></div>
@@ -2240,7 +2240,16 @@ function editColor(c0){
   const add=l=>{ sw.push({l,h:'#888888'}); paint(); const ins=$('l-sw').querySelectorAll('.cl-er'); const r=ins[ins.length-1]; (l?r.querySelector('.hx'):r.querySelector('.lb')).focus(); r.querySelector('.hx').select&&l&&r.querySelector('.hx').select(); };
   $('l-add').onclick=()=>add('');
   modalEl.querySelectorAll('.cl-add .q').forEach(b=>b.onclick=()=>add(b.dataset.q));
-  $('l-pid').onchange=()=>{ const p=(D.personas||[]).find(x=>x.id===$('l-pid').value); $('l-name').placeholder=p?p.name||'':'예: 이경'; };
+  /* 이름이 캐릭터 이름과 같으면 자동 연결 (직접 고른 연결은 건드리지 않음) */
+  const nk=v=>String(v||'').replace(/\s+/g,'').toLowerCase();
+  const byName=v=>{ const k=nk(v); return k?ps.find(p=>nk(p.name)===k)||null:null; };
+  let autoL=!c.pid;
+  const hint=(t,ok)=>{ const h=$('l-hint'); h.textContent=t; h.style.color=ok?'#3f8f6b':''; };
+  const autoLink=()=>{ if(!autoL) return; const p=byName($('l-name').value); $('l-pid').value=p?p.id:'';
+    hint(p?`✓ '${p.name}' 캐릭터에 연결했어요`:'캐릭터 이름을 적으면 바로 연결돼요',!!p); };
+  $('l-name').addEventListener('input',autoLink);
+  $('l-pid').onchange=()=>{ autoL=!$('l-pid').value; const p=(D.personas||[]).find(x=>x.id===$('l-pid').value); $('l-name').placeholder=p?p.name||'':'예: 이경'; if(autoL) autoLink(); else hint('캐릭터 이름을 적으면 바로 연결돼요'); };
+  if(autoL&&$('l-name').value) autoLink();
   paint();
   const fs=()=>JSON.stringify([$('l-pid').value,$('l-name').value,$('l-cat').value,$('l-pin').checked,sw]); const s0=fs(); dirtyFn=()=>fs()!==s0;
   $('save').onclick=async()=>{

@@ -2014,8 +2014,15 @@ function wrapOOC(t){ let s=String(t||'').trim(); if(!s) return ''; const hm=s.ma
 function insAt(ta,txt){ const a=ta.selectionStart??ta.value.length, b=ta.selectionEnd??a; ta.value=ta.value.slice(0,a)+txt+ta.value.slice(b); const p=a+txt.length; ta.focus(); ta.setSelectionRange(p,p); ta.dispatchEvent(new Event('input')); }
 function oocTools(ta){ return { pc:()=>insAt(ta,'PC'), npc:()=>insAt(ta,'NPC'), ch:()=>insAt(ta,'{{char}}'), us:()=>insAt(ta,'{{user}}'),
   swap:()=>{ ta.value=swapPN(ta.value); ta.dispatchEvent(new Event('input')); toast('PC ⇄ NPC, {{char}} ⇄ {{user}}를 바꿨어요'); },
-  wrap:()=>{ ta.value=wrapOOC(ta.value); ta.dispatchEvent(new Event('input')); } }; }
-const toolHTML=pre=>`<button type="button" data-${pre}="pc" title="커서 자리에 PC 넣기">PC</button><button type="button" data-${pre}="npc" title="커서 자리에 NPC 넣기">NPC</button><button type="button" data-${pre}="ch" title="커서 자리에 {{char}} 넣기">{{char}}</button><button type="button" data-${pre}="us" title="커서 자리에 {{user}} 넣기">{{user}}</button><button type="button" data-${pre}="swap" class="sw" title="PC ⇄ NPC, {{char}} ⇄ {{user}} 서로 바꾸기">⇄ 바꾸기</button><button type="button" data-${pre}="wrap" title="*[OOC: … ]* 로 감싸기">*[OOC: ]*</button>`;
+  wrap:()=>{ ta.value=wrapOOC(ta.value); ta.dispatchEvent(new Event('input')); },
+  ref:()=>{ const v=ta.value; if(v.includes(OOC_REF)){ toast('이미 들어가 있어요'); return; }
+    /* 끝에 붙이기. *[OOC: … ]* 로 감싸져 있으면 괄호 안쪽 끝에 */
+    const m=v.match(/\s*\]\*\s*$/); let out, p;
+    if(m&&/\*\[OOC:/i.test(v)){ const head=v.slice(0,m.index).replace(/\s+$/,''); out=head+'\n'+OOC_REF+v.slice(m.index); p=head.length+1+OOC_REF.length; }
+    else { const head=v.replace(/\s+$/,''); out=(head?head+'\n':'')+OOC_REF; p=out.length; }
+    ta.value=out; ta.focus(); ta.setSelectionRange(p,p); ta.dispatchEvent(new Event('input')); } }; }
+const OOC_REF='둘의 관계성과 이전 서사, 유저노트, 페르소나, 장기기억을 종합 참고하여 캐릭터 붕괴, 설정 붕괴 없이 자세히 서술한다.';
+const toolHTML=pre=>`<button type="button" data-${pre}="pc" title="커서 자리에 PC 넣기">PC</button><button type="button" data-${pre}="npc" title="커서 자리에 NPC 넣기">NPC</button><button type="button" data-${pre}="ch" title="커서 자리에 {{char}} 넣기">{{char}}</button><button type="button" data-${pre}="us" title="커서 자리에 {{user}} 넣기">{{user}}</button><button type="button" data-${pre}="swap" class="sw" title="PC ⇄ NPC, {{char}} ⇄ {{user}} 서로 바꾸기">⇄ 바꾸기</button><button type="button" data-${pre}="wrap" title="*[OOC: … ]* 로 감싸기">*[OOC: ]*</button><button type="button" data-${pre}="ref" class="ref" title="${OOC_REF}">＋ 종합 참고 문장</button>`;
 const IC={
   pin:'<svg viewBox="0 0 24 24"><path d="M16 3l5 5-2 2-1-1-4 4v4l-2 2-3-3-4 4-1-1 4-4-3-3 2-2h4l4-4-1-1z"/></svg>',
   copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',

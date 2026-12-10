@@ -1027,6 +1027,19 @@
   .rv-c .outfit .oh{display:flex;align-items:center;gap:6px}
   .rv-c .outfit .oh b{flex:1;min-width:0}
   @media (max-width:700px){ .rv-cs{grid-template-columns:1fr} .rview{padding:14px 14px 18px} }
+  /* OOC 보기: 휴대폰에서는 아래에 붙는 시트 */
+  @keyframes ocSheet{from{transform:translateY(100%)}to{transform:none}}
+  @media (max-width:640px){
+    .v-modal:has(> .v-dialog.ocview){align-items:flex-end;padding:0;overflow:hidden}
+    .v-dialog.ocview{display:flex;flex-direction:column;max-width:none;max-height:92dvh;border-radius:22px 22px 0 0;animation:ocSheet .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+    .v-dialog.ocview .v-dh{position:relative;flex:none;padding-top:20px}
+    .v-dialog.ocview .v-dh::before{content:'';position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:#cfdbe6}
+    .v-dialog.ocview .v-db{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    .v-dialog.ocview .v-df{flex:none;flex-wrap:wrap;gap:6px;border-top:1px solid #e6eef5;background:#fff}
+    .v-dialog.ocview .v-df .sp{display:none}
+    .v-dialog.ocview .v-df button{flex:1 1 auto;padding:9px 10px;font-size:13px}
+    .v-dialog.ocview .v-df .primary{flex-basis:100%;order:9;padding:13px;font-size:15px;border-radius:14px}
+  }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -2150,7 +2163,7 @@ function viewOOC(r){
   PN_ID=r.id; PN_FN=viewOOC;
   const S=ocSeries(r), n=S.length; const done=new Set();
   const paint=()=>{ const box=$('oc-eps'); if(!box) return;
-    box.innerHTML=S.map((o,i)=>{ const t=OC_SWAP?swapPN(o.text):o.text; return `<div class="oc-ep${done.has(o.id)?' done':''}" data-id="${o.id}"><div class="oc-eh"><span class="no">${n>1?`${i+1}편`:'본문'}</span>${o.uses?`<span class="uses">복사 ${o.uses}회</span>`:''}<span class="sp"></span><button type="button" class="ic" data-e="ed" title="이 편 고치기">${IC.edit}</button>${n>1?`<button type="button" class="ic" data-e="del" title="이 편 지우기">${IC.del}</button>`:''}<button type="button" class="oc-cp" data-e="cp">${done.has(o.id)?'✓ 복사함':'복사'}</button></div><div class="oc-eb"><span class="w">[OOC: </span>${ocHL(t)}<span class="w">]</span></div></div>`; }).join('');
+    box.innerHTML=S.map((o,i)=>{ const t=OC_SWAP?swapPN(o.text):o.text; return `<div class="oc-ep${done.has(o.id)?' done':''}" data-id="${o.id}"><div class="oc-eh"><span class="no">${n>1?`${i+1}편`:'본문'}</span>${o.uses?`<span class="uses">복사 ${o.uses}회</span>`:''}<span class="sp"></span><button type="button" class="ic" data-e="ed" title="이 편 고치기">${IC.edit}</button>${n>1?`<button type="button" class="ic" data-e="del" title="이 편 지우기">${IC.del}</button>`:''}<button type="button" class="oc-cp" data-e="cp">${done.has(o.id)?'✓ 복사함':'복사'}</button></div><div class="oc-eb">${/^\s*\*?\s*\[?\s*OOC\s*:/i.test(t)?ocHL(t):`<span class="w">[OOC: </span>${ocHL(t)}<span class="w">]</span>`}</div></div>`; }).join('');
     $('oc-swap').classList.toggle('on',OC_SWAP); $('oc-swap').querySelector('span').textContent=OC_SWAP?'바꿔서 보는 중':'PC·NPC 바꿔 보기';
     box.querySelectorAll('.oc-ep').forEach(el=>{ const o=byId.get(el.dataset.id);
       el.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.e;
@@ -2162,7 +2175,8 @@ function viewOOC(r){
       <div class="oc-vbar">${n>1?`<span class="oc-ser">☰ 연작 ${n}편</span>`:''}<span class="sp"></span><button type="button" class="oc-swap" id="v-oc-swap" title="PC ⇄ NPC, {{char}} ⇄ {{user}}를 바꿔서 보고 복사해요">⇄ <span>PC·NPC 바꿔 보기</span></button></div>
       <div class="oc-eps" id="v-oc-eps"></div>
       ${(r.tags||[]).length?`<div class="oc-vtags">${r.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}</div>
-    <div class="v-df"><button type="button" class="danger" id="v-ocdel">${n>1?'연작 전체 삭제':'삭제'}</button><button type="button" id="v-ocpin">${r.pin?'📌 고정 해제':'📌 고정'}</button><span class="sp"></span><button type="button" id="v-ocnext">＋ ${n+1}편 이어 쓰기</button><button type="button" class="primary" id="v-ocedit">✎ 제목·코멘트·태그</button></div>`,{cls:'ocview'});
+    <div class="v-df"><button type="button" class="danger" id="v-ocdel">${n>1?'연작 전체 삭제':'삭제'}</button><button type="button" id="v-ocpin">${r.pin?'📌 고정 해제':'📌 고정'}</button><span class="sp"></span><button type="button" id="v-ocnext">＋ ${n+1}편 이어 쓰기</button><button type="button" class="${n>1?'primary':''}" id="v-ocedit">✎ 제목·코멘트·태그</button>${n>1?'':'<button type="button" class="primary oc-fcp" id="v-occp">복사</button>'}</div>`,{cls:'ocview'});
+  if($('occp')) $('occp').onclick=()=>{ const b=$('oc-eps').querySelector('[data-e=cp]'); if(b) b.click(); setTimeout(()=>{ const x=$('occp'); if(x) x.textContent='✓ 복사함'; },30); };
   $('oc-swap').onclick=()=>{ OC_SWAP=!OC_SWAP; paint(); };
   $('ocnext').onclick=()=>{ close(); setOcReply(S[S.length-1].id); };
   $('ocpin').onclick=async()=>{ r.pin=!r.pin; r.updated=Date.now(); await save(); render(); viewOOC(r); };

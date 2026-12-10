@@ -2756,7 +2756,7 @@ async function editPersona(p0,auMode){
     $('f-outs').querySelectorAll('[data-o]').forEach(el=>el.oninput=()=>{ outs[+el.dataset.o][el.dataset.k]=el.value; });
     $('f-outs').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ outs.splice(+b.dataset.rm,1); paintOuts(); }); };
   paintOuts();
-  $('f-addOut').onclick=()=>{ outs.push({name:'',desc:'',pos:''}); paintOuts(); const ins=$('f-outs').querySelectorAll('input[data-k=name]'); ins[ins.length-1].focus(); };
+  $('f-addOut').onclick=()=>{ const first=!outs.some(x=>(x.name||'').trim()==='기본'); outs.push({name:first?'기본':'',desc:'',pos:''}); paintOuts(); const ins=$('f-outs').querySelectorAll('input[data-k=name]'); const el=ins[ins.length-1]; el.focus(); if(first) el.select(); };
   $('cancel').onclick=()=>{ if(isNew) close(); else viewPersona(p0,isAU&&!auNew?a.id:null); };
   $('save').onclick=async()=>{
     const vals={name:$('f-name').value.trim(), intro:$('f-intro').value.trim(), age:$('f-age').value.trim(), height:$('f-height').value.trim(), gender:$('f-gender').value.trim(), with:$('f-with').value.trim(), setting:$('f-setting').value, pos:$('f-pos').value.trim(), outfits:outs.filter(x=>x.name||x.desc||x.pos), memo:$('f-memo').value};

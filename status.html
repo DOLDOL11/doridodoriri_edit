@@ -4079,6 +4079,276 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 <!--studio-cpick:end-->
+<!--studio-cloud:start-->
+<style>
+  /* ☁ 계정 연동 (구글 로그인 + Firebase) */
+  .scl-chip{position:fixed;right:14px;bottom:14px;z-index:9000;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:1px solid #d9e6f2;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(40,80,120,.14);font:700 12px/1 'Noto Sans KR',system-ui,sans-serif;color:#3a6a98;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .scl-chip:hover{border-color:#a9c9e6}
+  .scl-chip i{width:8px;height:8px;border-radius:50%;background:#9cb6cc;flex:none}
+  .scl-chip[data-s=ok] i{background:#3fae7a} .scl-chip[data-s=busy] i{background:#e0a429;animation:sclp 1s infinite alternate} .scl-chip[data-s=err] i{background:#e05a5a} .scl-chip[data-s=warn] i{background:#e0a429}
+  @keyframes sclp{to{opacity:.3}}
+  .topbar .scl-chip,.scl-chip.in-bar{position:static;margin-left:auto;box-shadow:none;height:30px}
+  .scl-pop{position:fixed;right:14px;bottom:56px;z-index:9001;width:min(320px,calc(100vw - 28px));padding:16px;border:1px solid #d9e6f2;border-radius:16px;background:#fff;box-shadow:0 18px 50px rgba(30,60,90,.22);font:13px/1.6 'Noto Sans KR',system-ui,sans-serif;color:#2c3e50;display:none}
+  .scl-pop.on{display:block}
+  .scl-pop.top{bottom:auto;top:64px}
+  .scl-pop h4{margin:0 0 6px;font-size:14px;color:#24476a}
+  .scl-pop p{margin:0 0 10px;color:#5d7186;font-size:12.5px}
+  .scl-pop .scl-me{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .scl-pop .scl-me img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#e6eff8}
+  .scl-pop .scl-me b{display:block;font-size:13px} .scl-pop .scl-me small{color:#7d93a8;font-size:11.5px}
+  .scl-pop .scl-st{padding:8px 10px;border-radius:10px;background:#f4f8fc;color:#4a6378;font-size:12px;margin-bottom:10px}
+  .scl-pop .scl-st.err{background:#fff1f0;color:#b4443a}
+  .scl-pop .scl-bt{display:flex;flex-wrap:wrap;gap:6px}
+  .scl-pop button{flex:1 1 auto;padding:8px 12px;border:1px solid #d6e3ef;border-radius:10px;background:#fff;color:#2f5b84;font:700 12.5px/1.2 inherit;cursor:pointer}
+  .scl-pop button.pri{background:#4f8fd0;border-color:#4f8fd0;color:#fff}
+  .scl-pop button.g{display:flex;align-items:center;justify-content:center;gap:8px}
+  .scl-pop button:disabled{opacity:.5;cursor:default}
+  .scl-ask{position:fixed;left:50%;top:18px;z-index:9002;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));padding:16px 18px;border:1px solid #f0d9a8;border-radius:16px;background:#fffaf0;box-shadow:0 18px 50px rgba(60,40,10,.2);font:13px/1.6 'Noto Sans KR',system-ui,sans-serif;color:#5a4214}
+  .scl-ask b{display:block;font-size:14px;margin-bottom:4px;color:#7a4f0c}
+  .scl-ask p{margin:0 0 10px;font-size:12.5px}
+  .scl-ask .scl-bt{display:flex;flex-wrap:wrap;gap:6px}
+  .scl-ask button{flex:1 1 auto;padding:9px 12px;border:1px solid #e9cf9a;border-radius:10px;background:#fff;color:#7a4f0c;font:700 12.5px/1.2 inherit;cursor:pointer}
+  .scl-ask button.pri{background:#d9902a;border-color:#d9902a;color:#fff}
+  .scl-toast{position:fixed;left:50%;bottom:24px;z-index:9003;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(30,45,60,.92);color:#fff;font:600 12.5px/1.4 'Noto Sans KR',system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}
+  .scl-toast.on{opacity:1}
+  @media (max-width:640px){ .scl-chip:not(.in-bar){right:10px;bottom:10px;height:32px} .scl-pop{right:10px;bottom:50px} }
+  /* 창이 열려 있을 땐 떠 있는 칩을 숨겨서 아래 버튼을 가리지 않게 */
+  body:has(.v-modal.on) .scl-chip:not(.in-bar),body:has(.guide-ov.on) .scl-chip:not(.in-bar),body:has(.modal.on) .scl-chip:not(.in-bar){display:none}
+  @media print{ .scl-chip,.scl-pop,.scl-ask{display:none!important} }
+</style>
+<script>
+/* ============================================================
+   ☁ 계정 연동: 구글 로그인 → Firestore(users/{uid})에 스튜디오 전체를 자동 동기화
+   - 기기마다 한 번 로그인하면 끝. 고치면 몇 분 안에 올라가고, 열 때 새 내용이 있으면 받아와요.
+   - 두 기기에서 따로 고친 게 겹치면 덮어쓰지 않고 어느 쪽을 남길지 물어봐요.
+   - 저장 위치
+       users/{uid}              : {rev, saved, dev, n, imgs:{id:{h,n}}}
+       users/{uid}/s/{rev}_{i}  : 스튜디오 데이터(gzip) 조각
+       users/{uid}/i/{id}_{k}   : 보관함 사진 조각 (바뀐 사진만 올려요)
+   ============================================================ */
+(function(){
+  if(window.__studioCloud) return; window.__studioCloud=true;
+  /* Firebase 설정값 (공개돼도 괜찮은 '프로젝트 주소'. 데이터는 Firestore 규칙이 지켜요) */
+  const FB_CONFIG={apiKey:"AIzaSyA3ZrArrTTccCXyHbIe5ek_0puGBym70zw",authDomain:"doriri-edit.firebaseapp.com",projectId:"doriri-edit",storageBucket:"doriri-edit.firebasestorage.app",messagingSenderId:"145950669651",appId:"1:145950669651:web:652a260e760711e1097fa6"};
+  const SDK='https://www.gstatic.com/firebasejs/12.11.0/';
+  const STUDIO_RE=/^(logbubble-|log-editor-|report-editor-|maker|studioStatusExport$|studio-home$|studioTouch:|vault-|collage-settings)/;
+  const NOFP_RE=/^(vault-(ui|ocview|summary)$|studioTouch:)/;      /* 화면 상태라서 '고쳤다'로 치지 않는 키 */
+  const ST_KEY='studio-cloud', IH_KEY='studio-cloud-ih', LOCK='studio-cloud-lock';
+  const PART=900000, MIN_GAP=60000, TICK=45000;
+  const MOCK=window.__cloudMock||null;
+  if(!FB_CONFIG&&!MOCK) return;
+
+  /* ---------- 작은 도구 ---------- */
+  const $=s=>document.querySelector(s);
+  const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+  let ST={}; try{ ST=JSON.parse(lsGet(ST_KEY)||'{}')||{}; }catch(e){ ST={}; }
+  const saveST=()=>lsSet(ST_KEY,JSON.stringify(ST));
+  let IH={}; try{ IH=JSON.parse(lsGet(IH_KEY)||'{}')||{}; }catch(e){ IH={}; }
+  const saveIH=()=>lsSet(IH_KEY,JSON.stringify(IH));
+  const dev=()=>/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'폰':'PC';
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+  const ago=t=>{ if(!t) return '아직 없음'; const s=Math.round((Date.now()-t)/1000); return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전'; };
+  function fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(36); }
+  function toast(m){ let t=$('.scl-toast'); if(!t){ t=document.createElement('div'); t.className='scl-toast'; document.body.appendChild(t); } t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2600); }
+  const enc=new TextEncoder(), dec=new TextDecoder();
+  async function gz(u8){ if(!window.CompressionStream) return {u:u8,z:false}; const s=new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip')); return {u:new Uint8Array(await new Response(s).arrayBuffer()),z:true}; }
+  async function ungz(u8,z){ if(!z) return u8; const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip')); return new Uint8Array(await new Response(s).arrayBuffer()); }
+  const split=u8=>{ const L=[]; for(let i=0;i<u8.length;i+=PART) L.push(u8.subarray(i,i+PART)); if(!L.length) L.push(new Uint8Array(0)); return L; };
+  const join=L=>{ let n=0; L.forEach(u=>n+=u.length); const o=new Uint8Array(n); let p=0; L.forEach(u=>{ o.set(u,p); p+=u.length; }); return o; };
+
+  /* ---------- 이 기기의 스튜디오 데이터 (전체 백업과 같은 범위) ---------- */
+  function idb(name,stores){ return new Promise(res=>{ if(!window.indexedDB){ res(null); return; } const r=indexedDB.open(name,1);
+    r.onupgradeneeded=()=>{ const d=r.result; stores.forEach(s=>{ if(!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
+    r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }); }
+  async function readVault(){ const d=await idb('studio-vault',['kv','img']); if(!d) return {data:null,images:{}};
+    return new Promise(res=>{ const out={data:null,images:{}}; const t=d.transaction(['kv','img'],'readonly');
+      const g=t.objectStore('kv').get('data'); g.onsuccess=()=>{ out.data=g.result||null; };
+      const c=t.objectStore('img').openCursor(); c.onsuccess=()=>{ const cur=c.result; if(cur){ out.images[cur.key]=cur.value; cur.continue(); } };
+      t.oncomplete=()=>{ d.close(); res(out); }; t.onerror=()=>{ d.close(); res(out); }; }); }
+  async function readLogs(){ const d=await idb('studio-logs',['kv']); if(!d) return null;
+    return new Promise(res=>{ const t=d.transaction('kv','readonly'); const g=t.objectStore('kv').get('state'); let v=null; g.onsuccess=()=>{ v=g.result||null; };
+      t.oncomplete=()=>{ d.close(); res(v); }; t.onerror=()=>{ d.close(); res(null); }; }); }
+  function lsDump(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(STUDIO_RE.test(k)) o[k]=localStorage.getItem(k); } }catch(e){} return o; }
+  function imgHash(id,v){ const s=typeof v==='string'?v:JSON.stringify(v); const c=IH[id]; if(c&&c[0]===s.length) return c[1]; const h=fnv(s)+'.'+s.length; IH[id]=[s.length,h]; return h; }
+  async function imgKeys(){ const d=await idb('studio-vault',['kv','img']); if(!d) return [];
+    return new Promise(res=>{ const t=d.transaction('img','readonly'); const r=t.objectStore('img').getAllKeys(); let v=[]; r.onsuccess=()=>{ v=r.result||[]; }; t.oncomplete=()=>{ d.close(); res(v.map(String).sort()); }; t.onerror=()=>{ d.close(); res([]); }; }); }
+  async function readVData(){ const d=await idb('studio-vault',['kv','img']); if(!d) return null;
+    return new Promise(res=>{ const t=d.transaction('kv','readonly'); const g=t.objectStore('kv').get('data'); let v=null; g.onsuccess=()=>{ v=g.result||null; }; t.oncomplete=()=>{ d.close(); res(v); }; t.onerror=()=>{ d.close(); res(null); }; }); }
+  /* 가벼운 '고쳤나?' 지문: 사진은 내용 대신 목록만 봐요 (사진을 바꾸면 보관함 데이터의 수정 시각도 같이 바뀌어서 충분해요) */
+  function fpOf(ls,vdata,logs,keys){ const o={}; Object.keys(ls).sort().forEach(k=>{ if(!NOFP_RE.test(k)) o[k]=ls[k]; }); return fnv(JSON.stringify([o,vdata,logs,keys])); }
+  async function lightFp(){ const [vdata,logs,keys]=await Promise.all([readVData(),readLogs(),imgKeys()]); const ls=lsDump();
+    const has=Object.keys(ls).some(k=>!NOFP_RE.test(k))||!!logs||(keys.length>0)||(vdata&&Object.values(vdata).some(v=>Array.isArray(v)&&v.length));
+    return {fp:fpOf(ls,vdata,logs,keys),has}; }
+  async function snapshot(){
+    const ls=lsDump(), vault=await readVault(), logs=await readLogs();   /* 올릴 때만 사진 내용까지 읽어요 */
+    const ims={}; Object.keys(vault.images).forEach(id=>{ ims[id]=imgHash(id,vault.images[id]); });
+    Object.keys(IH).forEach(id=>{ if(!(id in ims)) delete IH[id]; }); saveIH();
+    const fp=fpOf(ls,vault.data,logs,Object.keys(vault.images).map(String).sort());
+    return {ls,vdata:vault.data,images:vault.images,ims,logs,fp};
+  }
+  async function applyLocal(state,imgPut,imgDel){
+    const keep=state.ls||{};
+    try{ const del=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(STUDIO_RE.test(k)&&!(k in keep)) del.push(k); } del.forEach(k=>localStorage.removeItem(k));
+      Object.keys(keep).forEach(k=>localStorage.setItem(k,keep[k])); }catch(e){ throw new Error('이 기기 저장 공간이 부족해요'); }
+    const d=await idb('studio-vault',['kv','img']);
+    if(d) await new Promise((res,rej)=>{ const t=d.transaction(['kv','img'],'readwrite'); const kv=t.objectStore('kv'), im=t.objectStore('img');
+      if(state.vault) kv.put(state.vault,'data'); else kv.delete('data');
+      imgDel.forEach(id=>im.delete(id)); Object.entries(imgPut).forEach(([id,v])=>im.put(v,id));
+      t.oncomplete=()=>{ d.close(); res(); }; t.onerror=()=>{ d.close(); rej(t.error); }; });
+    /* 사진이 바뀌면 보관함 썸네일도 새로 만들게 지워 둠 */
+    try{ const th=await idb('studio-vault-thumbs',['t']); if(th){ const t=th.transaction('t','readwrite'); const s=t.objectStore('t'); [...imgDel,...Object.keys(imgPut)].forEach(id=>s.delete(id)); t.oncomplete=()=>th.close(); } }catch(e){}
+    const l=await idb('studio-logs',['kv']);
+    if(l) await new Promise((res,rej)=>{ const t=l.transaction('kv','readwrite'); const kv=t.objectStore('kv'); if(state.logs) kv.put(state.logs,'state'); else kv.delete('state');
+      t.oncomplete=()=>{ l.close(); res(); }; t.onerror=()=>{ l.close(); rej(t.error); }; });
+  }
+
+  /* ---------- 원격 저장소 (Firebase 또는 테스트용 가짜) ---------- */
+  let R=null, USER=null;
+  async function firebaseAdapter(){
+    const [{initializeApp},A,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore-lite.js')]);
+    const app=initializeApp(FB_CONFIG), auth=A.getAuth(app), db=F.getFirestore(app);
+    const uref=()=>F.doc(db,'users',USER.uid), cref=(c,id)=>F.doc(db,'users',USER.uid,c,id);
+    return {
+      onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email,name:u.displayName,photo:u.photoURL}:null)),
+      signIn:async()=>{ const p=new A.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+        try{ await A.signInWithPopup(auth,p); }catch(e){ if(e&&/popup-blocked|operation-not-supported/.test(e.code||'')) await A.signInWithRedirect(auth,p); else throw e; } },
+      signOut:()=>A.signOut(auth),
+      getMeta:async()=>{ const s=await F.getDoc(uref()); return s.exists()?s.data():null; },
+      get:async(c,id)=>{ const s=await F.getDoc(cref(c,id)); if(!s.exists()) throw new Error('조각을 찾지 못했어요'); return s.data().b.toUint8Array(); },
+      put:async items=>{ for(let i=0;i<items.length;){ const b=F.writeBatch(db); let sz=0, n=0;
+          while(i<items.length&&n<450&&(sz+items[i].u.length<8e6||n===0)){ b.set(cref(items[i].c,items[i].id),{b:F.Bytes.fromUint8Array(items[i].u)}); sz+=items[i].u.length; n++; i++; }
+          await b.commit(); } },
+      del:async items=>{ for(let i=0;i<items.length;i+=450){ const b=F.writeBatch(db); items.slice(i,i+450).forEach(x=>b.delete(cref(x.c,x.id))); await b.commit(); } },
+      commit:async(expect,meta)=>F.runTransaction(db,async tx=>{ const s=await tx.get(uref()); const cur=s.exists()?s.data().rev:null; if((cur||null)!==(expect||null)) return false; tx.set(uref(),meta); return true; })
+    };
+  }
+
+  /* ---------- 동기화 ---------- */
+  let busy=false, lastPush=0, asking=false, status='idle', errMsg='';
+  const lock=()=>{ const v=+(lsGet(LOCK)||0); if(Date.now()-v<90000) return false; lsSet(LOCK,String(Date.now())); return true; };
+  const unlock=()=>{ try{ localStorage.removeItem(LOCK); }catch(e){} };
+  function setStatus(s,m){ status=s; errMsg=m||''; paintChip(); paintPop(); }
+
+  async function push(force){
+    const snap=await snapshot();
+    if(!force&&snap.fp===ST.fp&&ST.rev) return 'same';
+    const meta=await R.getMeta();
+    const expect=force||!meta?(meta&&meta.rev)||null:(ST.rev||null);
+    if(!force&&((meta&&meta.rev)||null)!==expect) return 'conflict';
+    const rev=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const old=(meta&&meta.imgs)||{}, imgs={}, puts=[], dels=[];
+    for(const id of Object.keys(snap.images)){
+      const h=snap.ims[id]; const o=old[id];
+      if(o&&o.h===h){ imgs[id]=o; continue; }
+      const s=snap.images[id]; const u=enc.encode(typeof s==='string'?s:JSON.stringify(s)); const L=split(u);
+      L.forEach((p,k)=>puts.push({c:'i',id:id+'_'+k,u:p})); imgs[id]={h,n:L.length,j:typeof s==='string'?0:1};
+      if(o) for(let k=L.length;k<o.n;k++) dels.push({c:'i',id:id+'_'+k});
+    }
+    Object.keys(old).forEach(id=>{ if(!(id in imgs)) for(let k=0;k<old[id].n;k++) dels.push({c:'i',id:id+'_'+k}); });
+    const body=enc.encode(JSON.stringify({ls:snap.ls,vault:snap.vdata,logs:snap.logs}));
+    const {u,z}=await gz(body); const S=split(u); S.forEach((p,i)=>puts.push({c:'s',id:rev+'_'+i,u:p}));
+    await R.put(puts);
+    const ok=await R.commit(expect,{rev,saved:Date.now(),dev:dev(),n:S.length,z,imgs});
+    if(!ok){ await R.del(S.map((_,i)=>({c:'s',id:rev+'_'+i}))).catch(()=>{}); return 'conflict'; }
+    if(meta&&meta.rev) for(let i=0;i<(meta.n||0);i++) dels.push({c:'s',id:meta.rev+'_'+i});
+    R.del(dels).catch(()=>{});
+    ST.rev=rev; ST.fp=snap.fp; ST.at=Date.now(); saveST(); lastPush=Date.now();
+    return 'pushed';
+  }
+  async function pull(meta){
+    const parts=[]; for(let i=0;i<meta.n;i++) parts.push(await R.get('s',meta.rev+'_'+i));
+    const state=JSON.parse(dec.decode(await ungz(join(parts),meta.z)));
+    const local=await readVault(); const put={}, del=[];
+    for(const id of Object.keys(meta.imgs||{})){
+      const m=meta.imgs[id]; if(id in local.images&&imgHash(id,local.images[id])===m.h) continue;
+      const L=[]; for(let k=0;k<m.n;k++) L.push(await R.get('i',id+'_'+k));
+      const s=dec.decode(join(L)); put[id]=m.j?JSON.parse(s):s; IH[id]=[s.length,m.h];
+    }
+    Object.keys(local.images).forEach(id=>{ if(!(id in (meta.imgs||{}))) del.push(id); });
+    await applyLocal(state,put,del); saveIH();
+    const lf=await lightFp(); ST.rev=meta.rev; ST.fp=lf.fp; ST.at=Date.now(); saveST();
+  }
+  async function sync(why){
+    if(!R||!USER||busy||asking) return;
+    const lf=await lightFp();
+    if(why==='tick'&&ST.rev&&lf.fp===ST.fp) return;                 /* 안 고쳤으면 아무것도 안 해요 */
+    if(!lock()) return; busy=true; setStatus('busy');
+    try{
+      const meta=await R.getMeta();
+      const localChanged=!ST.rev||lf.fp!==ST.fp;
+      if(meta&&meta.rev&&meta.rev!==ST.rev){
+        if(!localChanged||(!ST.rev&&!lf.has)||why==='take'){ await pull(meta); setStatus('ok'); toast(`${meta.dev||'다른 기기'}에서 고친 내용을 받아왔어요`); setTimeout(()=>location.reload(),700); return; }
+        if(why!=='give'){ ask(meta,!ST.rev); setStatus('warn'); return; }
+      }
+      if(!meta||!meta.rev||meta.rev===ST.rev||why==='give'){
+        if(why==='tick'&&Date.now()-lastPush<MIN_GAP&&ST.rev){ setStatus('ok'); return; }
+        const r=await push(why==='give');
+        if(r==='conflict'){ const m2=await R.getMeta(); ask(m2,false); setStatus('warn'); return; }
+        if(r==='pushed'&&why==='manual') toast('클라우드에 올렸어요');
+        if(r==='same'&&why==='manual') toast('이미 최신이에요');
+      }
+      setStatus('ok');
+    }catch(e){ console.warn('[cloud]',e); setStatus('err',(e&&(e.code||e.message))||'연결을 확인해 주세요'); }
+    finally{ busy=false; unlock(); }
+  }
+
+  /* ---------- 겹쳤을 때 묻기 ---------- */
+  function ask(meta,first){
+    asking=true; const el=document.createElement('div'); el.className='scl-ask';
+    const when=meta&&meta.saved?new Date(meta.saved).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    el.innerHTML=first
+      ?`<b>☁ 클라우드에 저장된 스튜디오가 있어요</b><p>${esc(meta.dev||'다른 기기')}에서 ${esc(when)}에 올린 내용이에요. 이 기기에도 데이터가 있어서, 어느 쪽을 남길지 골라 주세요.</p>`
+      :`<b>☁ 두 기기에서 따로 고친 내용이 있어요</b><p>${esc(meta.dev||'다른 기기')}에서 ${esc(when)}에 올린 내용과, 이 기기에서 고친 내용이 겹쳐요. 어느 쪽을 남길까요?</p>`;
+    el.innerHTML+=`<div class="scl-bt"><button type="button" data-a="take" class="pri">클라우드 것 받기</button><button type="button" data-a="give">이 기기 것 올리기</button><button type="button" data-a="later">나중에</button></div><p style="margin:8px 0 0;font-size:11.5px;color:#8a6a2a">고르지 않은 쪽 내용은 덮어써져요. 걱정되면 먼저 홈에서 '전체 백업'을 받아 두세요.</p>`;
+    document.body.appendChild(el);
+    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; el.remove(); asking=false; if(a==='later'){ setStatus('warn','겹친 내용이 있어요'); return; }
+      if(a==='give'&&!confirm('클라우드에 있는 내용을 이 기기 내용으로 덮어쓸까요?')){ ask(meta,first); return; }
+      if(a==='take'&&!confirm('이 기기 내용을 클라우드 내용으로 바꿀까요?')){ ask(meta,first); return; }
+      sync(a); });
+  }
+
+  /* ---------- 화면: 상태 칩 + 계정 창 ---------- */
+  let chip=null, pop=null;
+  function mount(){
+    chip=document.createElement('button'); chip.type='button'; chip.className='scl-chip'; chip.title='계정 연동';
+    let bar=$('.topbar'); if(bar){ chip.classList.add('in-bar'); bar.appendChild(chip); if(!chip.offsetWidth){ chip.classList.remove('in-bar'); bar=null; } }
+    if(!bar) document.body.appendChild(chip);   /* 위쪽 막대가 안 보이는 화면에선 오른쪽 아래에 떠 있어요 */
+    pop=document.createElement('div'); pop.className='scl-pop'+(bar?' top':''); document.body.appendChild(pop);
+    chip.onclick=e=>{ e.stopPropagation(); pop.classList.toggle('on'); if(bar){ const r=chip.getBoundingClientRect(); pop.style.top=(r.bottom+8)+'px'; pop.style.right=Math.max(10,innerWidth-r.right)+'px'; } paintPop(); };
+    document.addEventListener('click',e=>{ if(pop.classList.contains('on')&&!pop.contains(e.target)&&e.target!==chip) pop.classList.remove('on'); });
+    paintChip();
+  }
+  function paintChip(){ if(!chip) return;
+    chip.dataset.s=!USER?'off':status==='busy'?'busy':status==='err'?'err':status==='warn'?'warn':'ok';
+    chip.innerHTML=`<i></i>${!USER?'로그인':status==='busy'?'동기화 중':status==='err'?'동기화 오류':status==='warn'?'확인 필요':'동기화됨'}`; }
+  function paintPop(){ if(!pop||!pop.classList.contains('on')) return;
+    if(!USER){ pop.innerHTML=`<h4>☁ 계정 연동</h4><p>구글로 로그인하면 이 기기의 스튜디오가 계정에 저장되고, 다른 기기에서 같은 계정으로 로그인하면 그대로 이어서 쓸 수 있어요. 고친 내용은 알아서 올라가고 받아와져요.</p><div class="scl-bt"><button type="button" class="pri g" data-a="in"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>구글로 로그인</button></div>`;
+    } else {
+      pop.innerHTML=`<div class="scl-me">${USER.photo?`<img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer">`:'<img alt="">'}<div><b>${esc(USER.name||'내 계정')}</b><small>${esc(USER.email||'')}</small></div></div>
+        <div class="scl-st${status==='err'?' err':''}">${status==='busy'?'동기화하는 중이에요…':status==='err'?'동기화하지 못했어요 · '+esc(errMsg):status==='warn'?'두 기기에서 고친 내용이 겹쳐요. 아래 \'지금 동기화\'를 눌러 골라 주세요.':`마지막 동기화: ${ago(ST.at)}`}<br><small style="color:#8aa0b5">고친 내용은 1~2분 안에, 창을 닫을 때도 올라가요.</small></div>
+        <div class="scl-bt"><button type="button" class="pri" data-a="now">☁ 지금 동기화</button><button type="button" data-a="out">로그아웃</button></div>`;
+    }
+    pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
+      if(a==='in'){ b.disabled=true; try{ await R.signIn(); }catch(e){ toast('로그인하지 못했어요'+(e&&e.code?' · '+e.code:'')); } b.disabled=false; }
+      if(a==='now') sync('manual');
+      if(a==='out'){ if(!confirm('이 기기에서 로그아웃할까요?\n이 기기의 스튜디오 내용은 그대로 남아요.')) return; await R.signOut(); ST={}; saveST(); pop.classList.remove('on'); toast('로그아웃했어요'); }
+    }); }
+
+  /* ---------- 시작 ---------- */
+  async function start(){
+    mount();
+    try{ R=MOCK?MOCK.adapter():await firebaseAdapter(); }catch(e){ console.warn('[cloud] SDK',e); setStatus('err','로그인 도구를 불러오지 못했어요'); return; }
+    R.onUser(u=>{ const was=USER&&USER.uid; USER=u; if(u&&ST.uid&&ST.uid!==u.uid){ ST={}; } if(u){ ST.uid=u.uid; saveST(); } paintChip(); paintPop();
+      if(u&&was!==u.uid) sync('open'); if(!u) setStatus('idle'); });
+    setInterval(()=>sync('tick'),TICK);
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ lastPush=0; sync('hide'); } else sync('show'); });
+    window.__cloudSync=sync;
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+<!--studio-cloud:end-->
 </body>
 
 </html>

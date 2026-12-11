@@ -1046,6 +1046,32 @@
   .t-vault .v-bkwarn b{color:#b45309}
   .t-vault .v-bkwarn button{padding:5px 12px;font-size:12px}
   @media (max-width:600px){ .t-vault .v-bkwarn{flex-wrap:wrap} .t-vault .v-bkwarn span{flex-basis:100%} }
+  /* 캐릭터 모아 보기 */
+  .pview .rel{padding-top:14px;border-top:1px dashed #dbe6f0}
+  .pview .rel-sub{font-size:12px;color:#8aa0b5;font-weight:400}
+  .pview .rel-none{font-size:13px;color:#7d93a8;line-height:1.6}
+  .pview .rel-g{margin:10px 0 14px}
+  .pview .rel-h{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:13px;font-weight:700;color:#3d5973}
+  .pview .rel-h>span{font-weight:600;color:#9ab0c4;font-size:12px}
+  .pview .rel-more{margin-left:auto;padding:2px 10px;font-size:11.5px;border-radius:999px}
+  .pview .rel-pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+  .pview .rel-pair{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid #e1ebf4;border-radius:12px;background:#fbfdff;text-align:left;cursor:pointer;font:inherit}
+  .pview .rel-pair:hover{border-color:#b9d3ea;background:#f3f8fd}
+  .pview .rel-av{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;background:#e4eff9;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7aa3c8}
+  .pview .rel-av img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+  .pview .rel-pt{min-width:0;display:flex;flex-direction:column;line-height:1.35}
+  .pview .rel-pt b{font-size:13px;color:#2c4257;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pview .rel-pt small{font-size:11.5px;color:#7d93a8}
+  .pview .rel-col{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+  .pview .rel-sw{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border:1px solid #e1ebf4;border-radius:999px;background:#fff;cursor:copy;font:600 12px/1 inherit;color:#3f5a70}
+  .pview .rel-sw i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.1)}
+  .pview .rel-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+  .pview .rel-pic{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:#e9f1f9;cursor:zoom-in}
+  .pview .rel-pic span{display:block;width:100%;height:100%}
+  .pview .rel-pic img{width:100%;height:100%;object-fit:cover}
+  .pview .rel-list{display:flex;flex-direction:column;gap:2px}
+  .pview .rel-li{text-align:left;padding:6px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13.5px;color:#2c4257;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pview .rel-li:hover{background:#f0f6fc}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -2752,6 +2778,7 @@ async function viewPersona(p,auId){
         ${outs.length?`<div class="plab">의상 <span>· 눌러서 고르면 '의상 복사'와 '일괄 복사'에 들어가요</span></div>${outs.map((o,i)=>`<div class="outfit pick" data-oi="${i}"><div class="oh"><span class="rd"></span><b>${esc(o.name||'의상')}</b>${o.pos?cb(o.pos,`'${o.name||'의상'}' 프롬프트를`,'복사'):''}</div>${o.desc?`<div class="od">${esc(o.desc)}</div>`:''}${o.pos?`<div class="box mono sm">${esc(o.pos)}</div>`:''}</div>`).join('')}`:''}
       </div>`:''}
       ${v.memo?`<div class="sec"><div class="sh"><b>메모</b></div><div class="box">${esc(v.memo)}</div></div>`:''}
+      <div id="v-pRel"></div>
       <div style="height:10px"></div>
     </div></div>
 `,{cls:'wide pview'});
@@ -2777,6 +2804,41 @@ async function viewPersona(p,auId){
   const im=m.querySelector('.hero img'); if(im) im.onclick=()=>zoom(src);
   $('pAll').onclick=()=>copy(personaText(v),'페르소나 전체를');
   $('pEdit').onclick=()=>editPersona(p,au?au.id:null);
+  paintRel(p);
+}
+/* ---------- 캐릭터 한눈에 모아 보기: 이 캐릭터가 들어간 페어·컬러·사진·프롬프트·OOC ---------- */
+async function paintRel(p){
+  const box=$('pRel'); if(!box) return;
+  const nk=v=>String(v||'').replace(/\s+/g,'').toLowerCase(); const K=nk(p.name); if(!K) return;
+  const names=new Set([K,...(p.aus||[]).map(a=>nk(a.name)).filter(Boolean)]);
+  const hasName=t=>{ const x=nk(t); for(const n of names) if(n&&x.includes(n)) return true; return false; };
+  const tagHit=tags=>(tags||[]).some(t=>names.has(nk(t)));
+  const pairs=(D.pairs||[]).filter(r=>[r.a,r.b].some(x=>x&&((x.pid&&x.pid===p.id)||(!x.pid&&names.has(nk(x.name))))));
+  const cols=(D.colors||[]).filter(c=>c.pid===p.id||names.has(nk(colName(c))));
+  const pics=[...allPics().filter(g=>tagHit(g.tags)||hasName(g.title)),...(D.clips||[]).filter(c=>(c.chars||[]).some(n=>names.has(nk(n))))].filter(x=>x.img);
+  const qs=(D.prompts||[]).filter(q=>tagHit(q.tags)||hasName(q.title));
+  const byId=new Map((D.oocs||[]).map(x=>[x.id,x])); const ocSeen=new Set();
+  const ocs=(D.oocs||[]).filter(o=>tagHit(o.tags)||hasName(o.title)||hasName(o.memo)||hasName(o.text)).map(o=>ocRoot(o,byId)).filter(o=>!ocSeen.has(o.id)&&ocSeen.add(o.id));
+  const n=pairs.length+cols.length+pics.length+qs.length+ocs.length;
+  if(!n){ box.innerHTML=`<div class="sec rel"><div class="sh"><b>🔗 모아 보기</b></div><div class="rel-none">아직 '${esc(p.name)}' 캐릭터가 들어간 페어·컬러·사진·프롬프트·OOC가 없어요. 페어에서 이 캐릭터를 고르거나, 태그에 이름을 넣으면 여기 모여요.</div></div>`; return; }
+  const MAXP=10, MAXL=6;
+  const grp=(icon,title,cnt,body,more)=>`<div class="rel-g"><div class="rel-h">${icon} ${title} <span>${cnt}</span>${more||''}</div>${body}</div>`;
+  const moreBtn=(tab,q)=>`<button type="button" class="rel-more" data-go="${tab}" data-q="${esc(q)}">전체 보기 →</button>`;
+  let h=`<div class="sec rel"><div class="sh"><b>🔗 모아 보기</b><span class="rel-sub">이 캐릭터가 들어간 것들</span></div>`;
+  if(pairs.length) h+=grp('💞','페어',pairs.length,`<div class="rel-pairs">${pairs.map(r=>{ const A=pairSide(r.a), B=pairSide(r.b); const me=(r.a&&r.a.pid===p.id)||(!(r.b&&r.b.pid===p.id)&&names.has(nk(A.name))); const O=me?B:A;
+    return `<button type="button" class="rel-pair" data-r="${r.id}"><span class="rel-av" data-img="${r.img||O.img||''}">${initial(O.name)}</span><span class="rel-pt"><b>${esc(r.name||(A.name+' × '+B.name))}</b><small>with ${esc(O.name||'?')}${r.dday&&ddayText(r.dday)?` · ${ddayText(r.dday)}`:''}</small></span></button>`; }).join('')}</div>`);
+  if(cols.length) h+=grp('🎨','컬러',cols.length,cols.map(c=>`<div class="rel-col">${(c.sw||[]).map(x=>`<button type="button" class="rel-sw" data-h="${x.h}" title="${esc(x.l||'')} ${x.h.replace('#','').toUpperCase()} 복사"><i style="background:${x.h}"></i><span>${esc(x.l||x.h.replace('#','').toUpperCase())}</span></button>`).join('')}</div>`).join(''));
+  if(pics.length) h+=grp('🖼','사진',pics.length,`<div class="rel-pics">${pics.slice(0,MAXP).map(g=>`<button type="button" class="rel-pic" data-pic="${g.img}"><span data-img="${g.img}"></span></button>`).join('')}</div>`,pics.length>MAXP?moreBtn('gallery',p.name):'');
+  if(qs.length) h+=grp('✨','프롬프트',qs.length,`<div class="rel-list">${qs.slice(0,MAXL).map(q=>`<button type="button" class="rel-li" data-q="${q.id}">${esc(q.title||'제목 없음')}</button>`).join('')}</div>`,qs.length>MAXL?moreBtn('prompt',p.name):'');
+  if(ocs.length) h+=grp('💬','OOC',ocs.length,`<div class="rel-list">${ocs.slice(0,MAXL).map(o=>`<button type="button" class="rel-li" data-o="${o.id}">${esc(ocTitle(o))}</button>`).join('')}</div>`,ocs.length>MAXL?moreBtn('ooc',p.name):'');
+  box.innerHTML=h+'</div>';
+  box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const r=D.pairs.find(x=>x.id===b.dataset.r); if(r) viewPair(r); });
+  box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const hx=b.dataset.h.replace('#','').toUpperCase(); copy(hx,`${hx}를`); });
+  box.querySelectorAll('[data-q]:not([data-go])').forEach(b=>b.onclick=()=>{ const q=D.prompts.find(x=>x.id===b.dataset.q); if(q) viewPrompt(q); });
+  box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ const o=D.oocs.find(x=>x.id===b.dataset.o); if(o) viewOOC(o); });
+  box.querySelectorAll('[data-pic]').forEach(b=>b.onclick=async()=>{ const v=await img(b.dataset.pic); if(v) zoom(v); });
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ close(); U.tab=b.dataset.go; U.itags=[]; U.xtags=[]; U.cat[U.tab]='all'; U.q=b.dataset.q; $('q').value=U.q; saveUI(); render(); window.scrollTo(0,0); });
+  box.querySelectorAll('[data-img]').forEach(el=>{ if(!el.dataset.img) return; lazy(el,async()=>{ const v=await thumb(el.dataset.img); if(v) el.innerHTML=`<img src="${v}" alt="">`; }); });
 }
 /* auMode: null = 오리지널 편집, 'new' = 새 AU, id = AU 편집 */
 async function editPersona(p0,auMode){

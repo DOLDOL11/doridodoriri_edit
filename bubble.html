@@ -1292,10 +1292,12 @@ function blockHtml(b){
 /* ---------- 속마음 · 시스템 줄 (프리셋 포인트 색을 따라감) ---------- */
 const ACC={ryusin:'#0e8f97',muyoung:'#e0342d',ikyung:'#3f7c86',orbit:'#4a6fa5',specimen:'#8b86c4',dream:'#9a8fd8',noend:'#c0453c',zine:'#5f9e90',techno:'#d33a2c',atlas:'#3448d6',live:'#e5322d',drift:'#7e9cb3',blade:'#c9a24a',ikyung:'#3f7c86'};
 function acc(){ return ACC[S.preset]||'#8a8f8c'; }
-function thoughtHtml(t,sp,o){ const a=sp?sp.color:acc();
-  const tag=`<span style="font-family:${MONO};font-weight:400;font-size:9.5px;letter-spacing:.12em;opacity:.75;">INNER</span>`;
-  const lb=sp?`<span style="font-weight:700;font-size:12px;">${lbl(sp)}</span> ${tag}`:tag;
-  return `<div style="margin:0 0 ${o.gap}em;padding:1px 0 1px 12px;border-left:2px dotted ${a};"><div style="margin:0 0 1px;font-style:normal;line-height:1.5;color:${a};">${lb}</div><div style="font-style:italic;opacity:.85;">${t}</div></div>`; }
+function thoughtHtml(t,sp,o){
+  /* 이름은 진한 글씨 + 캐릭터 색 형광펜 밑줄 (밝은 색이어도 읽히게) */
+  const a=sp?sp.color:acc(), light=!!lightEdge(a), line=light?'#9aa3ad':a;
+  const tag=`<span style="font-family:${MONO};font-weight:400;font-size:9.5px;letter-spacing:.12em;color:#8a929c;">INNER</span>`;
+  const lb=sp?`<span style="font-weight:800;font-size:12px;color:inherit;padding:0 2px;background:linear-gradient(transparent 55%,${light?a:rgba(a,.6)} 55%);">${lbl(sp)}</span> ${tag}`:tag;
+  return `<div style="margin:0 0 ${o.gap}em;padding:1px 0 1px 12px;border-left:2px dotted ${line};"><div style="margin:0 0 2px;font-style:normal;line-height:1.5;">${lb}</div><div style="font-style:italic;opacity:.85;">${t}</div></div>`; }
 function sysHtml(t,o){ const a=acc(), ln=`<span style="flex:1;min-width:16px;height:1px;background:${a};opacity:.4;"></span>`;
   return `<div style="display:flex;align-items:center;gap:10px;margin:0 0 ${o.gap}em;font-family:${MONO};font-size:11.5px;line-height:1.5;letter-spacing:.1em;color:${a};">${ln}<span style="flex:0 1 auto;text-align:center;">${t}</span>${ln}</div>`; }
 

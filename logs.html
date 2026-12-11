@@ -636,7 +636,7 @@
       ['TOOLS'],['','콜라주 · 스티커','collage.html',0,'collage'],['','EXIF 제거기','exif.html',0,'exif']];
     const side=document.createElement('aside'); side.className='ss-side';
     side.innerHTML='<button type="button" class="ss-x" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><a class="brand" href="./"><span class="sl-bub" aria-hidden="true"></span><span><b>Log Studio</b><small>backup &amp; archive</small></span></a>'+
-      L.map(x=>x.length===1?`<div class="lbl">${x[0]}</div>`:`<a class="it${x[4]===pg?' on':''}" href="${x[2]}"${x[3]?' target="_blank" rel="noopener"':''}>${x[1]}</a>`).join('');
+      L.map(x=>x.length===1?`<div class="lbl" data-g="${x[0].toLowerCase()}">${x[0]}</div>`:`<a class="it${x[4]===pg?' on':''}" href="${x[2]}"${x[3]?' target="_blank" rel="noopener"':''}>${x[1]}</a>`).join('');
     let main=document.body;
     if(drawerOnly){ document.body.appendChild(side); document.body.classList.add('ss-drawer'); }
     else {
@@ -1408,7 +1408,11 @@ $('site').onclick=siteModal;
 })();
 </script>
 <!--studio-cloud:start-->
+<script>/* 에디터(말풍선·상태창·보고서·발췌기)는 잠겨 있어요. 이 기기에서 잠금을 푼 적이 있을 때만 메뉴에 보여요 */
+try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classList.add('studio-owner'); }catch(e){}</script>
 <style>
+  html:not(.studio-owner) a[href="bubble.html"],html:not(.studio-owner) a[href="excerpt.html"],html:not(.studio-owner) a[href="status.html"],html:not(.studio-owner) a[href="report.html"],
+  html:not(.studio-owner) .lbl[data-g=create],html:not(.studio-owner) .sd-grp[data-g=create]{display:none!important}
   /* ☁ 계정 연동 (구글 로그인 + Firebase) */
   .scl-chip{position:fixed;right:14px;bottom:14px;z-index:9000;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:1px solid #d9e6f2;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(40,80,120,.14);font:700 12px/1 'Noto Sans KR',system-ui,sans-serif;color:#3a6a98;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .scl-chip:hover{border-color:#a9c9e6}

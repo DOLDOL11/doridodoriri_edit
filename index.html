@@ -862,6 +862,9 @@
     .win .side .lbl:not(.gtg){display:block!important;padding:14px 4px 4px;font-size:11px;letter-spacing:.14em;color:#93a8bc}
   }
   @media (max-width:860px){ .win-top{flex-wrap:wrap} .win-top .deco-btn{font-size:0!important;width:34px;padding:0!important;justify-content:center;display:inline-flex;align-items:center} .win-top .deco-btn::after{content:"✎";font-size:15px} .win-top .brand b{font-size:16px} .win-top{gap:6px 8px!important} }
+  .sync-banner.bk-warn{background:#fff8ec;border-color:#f3dfb8;color:#8a5a12}
+  .sync-banner.bk-warn b{color:#b45309}
+  @media (max-width:600px){ .sync-banner.bk-warn{flex-wrap:wrap} .sync-banner.bk-warn span{flex-basis:100%} }
 </style>
 </head>
 <body>
@@ -899,6 +902,7 @@
 
   <div class="home-main">
 
+    <div class="sync-banner bk-warn" id="home-bkWarn" style="display:none"><span id="home-bkWarnTx"></span><button type="button" class="pill blue" id="home-bkWarnGo">💾 지금 백업하기</button><button type="button" class="pill" id="home-bkWarnLater" title="3일 동안 이 알림을 띄우지 않아요">3일 뒤에</button></div>
     <div class="sync-banner" id="home-syncBanner" style="display:none"><span id="home-syncBannerTx">다른 기기에서 올린 새 백업이 있어요.</span><button type="button" class="pill blue" id="home-syncBannerGo">☁ 받아오기</button><button type="button" class="x" id="home-syncBannerX" title="닫기">✕</button></div>
     <!-- 배너 -->
     <div class="bhero" id="home-hero">
@@ -1342,7 +1346,7 @@ if($h('save')) $h('save').onclick=async()=>{
     const a=document.createElement('a'); a.href=url; a.download=nm; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
     try{ localStorage.setItem('studio-home-lastBackup',String(Date.now())); }catch(e){}
-    toastH('전체 백업 파일을 저장했어요'); paintLast();
+    toastH('전체 백업 파일을 저장했어요'); paintLast(); paintBkWarn();
   }catch(e){ toastH('파일 저장이 막혔어요. 아래 백업 코드 복사를 써 주세요'); }
 };
 if($h('load')) $h('load').onclick=()=>$h('file').click();
@@ -1461,7 +1465,7 @@ async function syncUp(){
     if(m&&!SY.sha&&!confirm('저장소에 이미 백업이 있어요. 이 기기 내용으로 덮어쓸까요?')) return;
     const txt=await backupText();
     const res=await pushFile(txt,`스튜디오 백업 ${new Date().toLocaleString('ko-KR')} (${/Mobi|Android|iPhone/i.test(navigator.userAgent)?'폰':'PC'})`,(i,n)=>{ btn.textContent=n>1?`올리는 중 ${i}/${n}…`:'올리는 중…'; });
-    SY.sha=res.sha; SY.upAt=Date.now(); saveSY(); paintSync();
+    SY.sha=res.sha; SY.upAt=Date.now(); saveSY(); paintSync(); paintBkWarn();
     try{ localStorage.setItem('studio-home-lastBackup',String(Date.now())); }catch(e){} paintLast();
     toastH(`올렸어요 (${fmtB(txt.length)} → 압축 ${fmtB(res.bytes)})`);
   }catch(e){ const t=errText(e); syncMsg('올리기 실패: '+t); toastH('올리지 못했어요'); }
@@ -1492,6 +1496,18 @@ if($h('syncConn')){
   $h('syncBannerX').onclick=()=>{ $h('syncBanner').style.display='none'; };
   paintSync(); syncCheck();
 }
+
+/* ---------- 백업 알림: 전체 백업 · GitHub 올리기 · 보관함 내보내기 중 가장 최근 것이 7일 넘게 지나면 ---------- */
+function bkLastAt(){ let t=+get('studio-home-lastBackup')||0; try{ const sy=JSON.parse(localStorage.getItem('studio-sync')||'{}'); t=Math.max(t,+sy.upAt||0); }catch(e){} return Math.max(t,+get('studio-bk-vault')||0); }
+function paintBkWarn(){ const el=$h('bkWarn'); if(!el) return;
+  const t=bkLastAt(), now=Date.now(), snooze=+get('studio-bk-snooze')||0; let has=false;
+  try{ const v=JSON.parse(get('vault-summary')||'{}'); has=Object.values(v).some(n=>+n>0); }catch(e){} if(!has) has=studioKeys().length>4;
+  const days=t?Math.floor((now-t)/86400000):-1;
+  const show=has&&now>snooze&&(days<0||days>=7);
+  el.style.display=show?'flex':'none'; if(!show) return;
+  $h('bkWarnTx').innerHTML=days<0?'💾 아직 백업한 적이 없어요. 브라우저 데이터가 지워지면 되돌릴 수 없어요.':`💾 마지막 백업이 <b>${days}일 전</b>이에요. 한 번 백업해 둘까요?`; }
+if($h('bkWarnGo')) $h('bkWarnGo').onclick=()=>{ openSettings(true); setTimeout(()=>{ const r=document.querySelector('.home-backup'); if(r) r.scrollIntoView({block:'start',behavior:'smooth'}); },50); };
+if($h('bkWarnLater')) $h('bkWarnLater').onclick=()=>{ try{ localStorage.setItem('studio-bk-snooze',String(Date.now()+3*86400000)); }catch(e){} paintBkWarn(); };
 
 
 /* ---------- 홈 꾸미기: 배너 · 프로필 · 글 · 사진 (블로그형) ---------- */
@@ -1823,7 +1839,7 @@ function paintLast(){ const el=$h('last'); if(!el) return; const t=+get('studio-
   el.innerHTML=t?`<b>${ago(t)}</b> 마지막 전체 백업`:'아직 전체 백업을 받은 적이 없어요'; }
 function paintMeter(){ const el=$h('meter'); if(!el) return; const b=size(), cap=5*1048576, pct=Math.min(100,b/cap*100);
   el.innerHTML=`<div class="mtx">브라우저 저장 공간 ${fmtB(b)} / 약 5MB${pct>70?' · 거의 찼어요, 백업해 두세요':''}</div><div class="bar"><span class="${pct>70?'warn':''}" style="width:${Math.max(pct,1.5)}%"></span></div>`; }
-function refresh(){ applyOrder(); paintMeter(); paintLast(); loadVault(); }
+function refresh(){ applyOrder(); paintMeter(); paintLast(); paintBkWarn(); loadVault(); }
 refresh();
 window.addEventListener('storage',e=>{ if(!e.key||STUDIO_RE.test(e.key)) refresh(); });
 window.addEventListener('focus',()=>{ if(!editing) refresh(); });

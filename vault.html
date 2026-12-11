@@ -1040,6 +1040,12 @@
     .v-dialog.ocview .v-df button{flex:1 1 auto;padding:9px 10px;font-size:13px}
     .v-dialog.ocview .v-df .primary{flex-basis:100%;order:9;padding:13px;font-size:15px;border-radius:14px}
   }
+  .t-vault .v-bkwarn{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#fff8ec;border:1px solid #f3dfb8;color:#8a5a12;font-size:13px}
+  .t-vault .v-bkwarn[hidden]{display:none}
+  .t-vault .v-bkwarn span{flex:1}
+  .t-vault .v-bkwarn b{color:#b45309}
+  .t-vault .v-bkwarn button{padding:5px 12px;font-size:12px}
+  @media (max-width:600px){ .t-vault .v-bkwarn{flex-wrap:wrap} .t-vault .v-bkwarn span{flex-basis:100%} }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -1466,6 +1472,7 @@
         <button id="v-import" type="button">📂 불러오기</button>
         <input type="file" id="v-importFile" accept=".json,application/json" style="display:none">
       </div>
+      <div class="v-bkwarn" id="v-bkWarn" hidden><span id="v-bkWarnTx"></span><button type="button" class="primary" id="v-bkWarnGo">💾 보관함 내보내기</button><button type="button" id="v-bkWarnLater" title="3일 동안 이 알림을 띄우지 않아요">3일 뒤에</button></div>
       <div class="v-body">
         <aside class="v-side" id="v-side"></aside>
         <div>
@@ -2240,9 +2247,9 @@ function renderColors(){
     return `<div class="pc cl" data-id="${c.id}">${c.pin?'<span class="pin">📌</span>':''}
       <div class="cl-strip">${sw.length?sw.map(x=>`<i style="background:${x.h}"></i>`).join(''):'<i class="none"></i>'}</div>
       <div class="cl-bd"><div class="cl-hd">${p&&p.img?`<span class="cl-av" data-img="${p.img}" data-pos="${esc(p.imgPos||'')}"></span>`:''}<b class="nm">${esc(colName(c))}</b>${sw.length?'<button type="button" class="cl-all" data-all title="이름표와 헥스코드를 전부 복사">⧉ 전체</button>':''}</div>
-      <div class="cl-list">${sw.map((x,i)=>`<button type="button" class="cl-row" data-i="${i}" title="${x.h.toUpperCase()} 복사"><i style="background:${x.h}"></i><span class="l">${esc(x.l||'')}</span><code>${x.h.toUpperCase()}</code></button>`).join('')}</div></div></div>`; }).join('');
+      <div class="cl-list">${sw.map((x,i)=>`<button type="button" class="cl-row" data-i="${i}" title="${x.h.replace('#','').toUpperCase()} 복사"><i style="background:${x.h}"></i><span class="l">${esc(x.l||'')}</span><code>${x.h.toUpperCase()}</code></button>`).join('')}</div></div></div>`; }).join('');
   g.querySelectorAll('.cl').forEach(el=>{ const c=D.colors.find(x=>x.id===el.dataset.id); if(!c) return;
-    el.onclick=e=>{ const r=e.target.closest('.cl-row'); if(r){ e.stopPropagation(); const x=c.sw[+r.dataset.i]; copy(x.h.toUpperCase(),`${x.l?`'${x.l}' `:''}${x.h.toUpperCase()}를`); return; }
+    el.onclick=e=>{ const r=e.target.closest('.cl-row'); if(r){ e.stopPropagation(); const x=c.sw[+r.dataset.i], hx=x.h.replace('#','').toUpperCase(); copy(hx,`${x.l?`'${x.l}' `:''}${hx}를`); return; }
       if(e.target.closest('[data-all]')){ e.stopPropagation(); copy(c.sw.map(x=>`${x.l?x.l+' ':''}${x.h.toUpperCase()}`).join('\n'),`${colName(c)} 컬러를`); return; }
       editColor(c); }; });
   g.querySelectorAll('[data-img]').forEach(el=>lazy(el,async()=>{ const v=await thumb(el.dataset.img); if(v) el.innerHTML=`<img src="${v}" alt=""${el.dataset.pos?` style="object-position:${el.dataset.pos}"`:''}>`; }));
@@ -3271,6 +3278,14 @@ function confirmBox(msg,okLabel,onOk,onCancel){
   $('cok').onclick=onOk;
 }
 
+/* ---------- 백업 알림 (홈과 같은 기준: 전체 백업·GitHub 올리기·보관함 내보내기 중 가장 최근 것이 7일 넘게) ---------- */
+function paintBkWarn(){ const el=$('bkWarn'); if(!el) return; const g=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  let t=Math.max(+g('studio-home-lastBackup')||0,+g('studio-bk-vault')||0); try{ t=Math.max(t,+(JSON.parse(g('studio-sync')||'{}').upAt)||0); }catch(e){}
+  const now=Date.now(), has=['personas','prompts','pairs','oocs','gallery','clips','widgets','colors'].some(k=>(D[k]||[]).length);
+  const days=t?Math.floor((now-t)/86400000):-1; const show=has&&now>(+g('studio-bk-snooze')||0)&&(days<0||days>=7);
+  el.hidden=!show; if(show) $('bkWarnTx').innerHTML=days<0?'💾 아직 백업한 적이 없어요. 브라우저 데이터가 지워지면 되돌릴 수 없어요.':`💾 마지막 백업이 <b>${days}일 전</b>이에요. 한 번 백업해 둘까요?`; }
+$('bkWarnGo').onclick=()=>$('export').click();
+$('bkWarnLater').onclick=()=>{ try{ localStorage.setItem('studio-bk-snooze',String(Date.now()+3*86400000)); }catch(e){} paintBkWarn(); };
 /* ---------- 내보내기 · 불러오기 ---------- */
 async function dump(){ return {app:'studio-vault', v:1, saved:new Date().toISOString(), data:D, images:await imgAll()}; }
 $('export').onclick=async()=>{
@@ -3279,7 +3294,7 @@ $('export').onclick=async()=>{
     const d=new Date(), p=n=>String(n).padStart(2,'0');
     const url=URL.createObjectURL(new Blob([txt],{type:'application/json'}));
     const a=document.createElement('a'); a.href=url; a.download=`보관함백업_${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000); toast('보관함을 파일로 내보냈어요');
+    setTimeout(()=>URL.revokeObjectURL(url),4000); toast('보관함을 파일로 내보냈어요'); try{ localStorage.setItem('studio-bk-vault',String(Date.now())); }catch(e){} paintBkWarn();
   }catch(e){ toast('내보내지 못했어요'); }
 };
 $('import').onclick=()=>$('importFile').click();
@@ -3313,7 +3328,7 @@ $('new').onclick=()=>U.tab==='persona'?editPersona(null):U.tab==='pair'?editPair
     let fixed=0; (D.prompts||[]).forEach(q=>{ if(q.nsfw&&!(q.tags||[]).some(t=>/^nsfw$/i.test(t))){ q.tags=[...(q.tags||[]),'NSFW']; fixed++; } }); if(fixed) await kvSet('data',D).catch(()=>{}); }
   catch(e){ $('grid').innerHTML='<div class="v-empty">이 브라우저에서는 보관함 저장소를 열 수 없어요.<br>시크릿 모드라면 일반 창에서 열어 주세요.</div>'; return; }
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-  try{ localStorage.setItem('vault-summary',JSON.stringify({p:D.personas.length,q:D.prompts.length,r:(D.pairs||[]).length,g:allPics().length,c:(D.clips||[]).length,o:(D.oocs||[]).length,w:(D.widgets||[]).length,l:(D.colors||[]).length})); colorMirror(); }catch(e){}
+  try{ localStorage.setItem('vault-summary',JSON.stringify({p:D.personas.length,q:D.prompts.length,r:(D.pairs||[]).length,g:allPics().length,c:(D.clips||[]).length,o:(D.oocs||[]).length,w:(D.widgets||[]).length,l:(D.colors||[]).length})); colorMirror(); }catch(e){} paintBkWarn();
   const hm=(location.hash||'').match(/^#(p|q|r|tab)=([\w-]+)$/);
   if(hm){ U.tab=hm[1]==='tab'?(TABS[hm[2]]?hm[2]:'persona'):{p:'persona',q:'prompt',r:'pair'}[hm[1]]; saveUI(); }
   render();

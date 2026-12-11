@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko">
 
-<head><meta name="referrer" content="no-referrer">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>상태창 메이커 V3 · 프리셋</title>
@@ -4231,7 +4232,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 
   /* ---------- 동기화 ---------- */
-  let busy=false, lastPush=0, asking=false, status='idle', errMsg='';
+  let busy=false, lastPush=0, asking=false, status='idle', errMsg='', denied=false;
   const lock=()=>{ const v=+(lsGet(LOCK)||0); if(Date.now()-v<90000) return false; lsSet(LOCK,String(Date.now())); return true; };
   const unlock=()=>{ try{ localStorage.removeItem(LOCK); }catch(e){} };
   function setStatus(s,m){ status=s; errMsg=m||''; paintChip(); paintPop(); }
@@ -4295,7 +4296,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(r==='same'&&why==='manual') toast('이미 최신이에요');
       }
       setStatus('ok');
-    }catch(e){ console.warn('[cloud]',e); setStatus('err',(e&&(e.code||e.message))||'연결을 확인해 주세요'); }
+    }catch(e){ console.warn('[cloud]',e);
+      /* 허용되지 않은 계정(규칙에서 막힘): 연동하지 않고 로그아웃 */
+      if(e&&/permission-denied|PERMISSION_DENIED/i.test(String(e.code||e.message))){ denied=true; ST={}; saveST(); try{ await R.signOut(); }catch(_){} setStatus('idle'); toast('이 계정은 연동할 수 없어요'); return; }
+      setStatus('err',(e&&(e.code||e.message))||'연결을 확인해 주세요'); }
     finally{ busy=false; unlock(); }
   }
 
@@ -4323,14 +4327,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     chip.dataset.s=!USER?'off':status==='busy'?'busy':status==='err'?'err':status==='warn'?'warn':'ok';
     chip.innerHTML=`<i></i><span>${!USER?'로그인':status==='busy'?'동기화 중':status==='err'?'동기화 오류':status==='warn'?'확인 필요':'동기화됨'}</span>`; chip.title=chip.textContent+' · 계정 연동'; }
   function paintPop(){ if(!pop) return;
-    if(!USER){ pop.innerHTML=`<h4>☁ 계정 연동</h4><p>구글로 로그인하면 이 기기의 스튜디오가 계정에 저장되고, 다른 기기에서 같은 계정으로 로그인하면 그대로 이어서 쓸 수 있어요. 고친 내용은 알아서 올라가고 받아와져요.</p><div class="scl-bt"><button type="button" class="pri g" data-a="in"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>구글로 로그인</button></div>`;
+    if(!USER){ pop.innerHTML=`<h4>☁ 계정 연동</h4>${denied?'<div class="scl-st err">이 구글 계정은 연동할 수 없어요. 스튜디오 주인 계정으로 로그인해 주세요.</div>':''}<p>구글로 로그인하면 이 기기의 스튜디오가 계정에 저장되고, 다른 기기에서 같은 계정으로 로그인하면 그대로 이어서 쓸 수 있어요. 고친 내용은 알아서 올라가고 받아와져요.</p><div class="scl-bt"><button type="button" class="pri g" data-a="in"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>구글로 로그인</button></div>`;
     } else {
       pop.innerHTML=`<div class="scl-me">${USER.photo?`<img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer">`:'<img alt="">'}<div><b>${esc(USER.name||'내 계정')}</b><small>${esc(USER.email||'')}</small></div></div>
         <div class="scl-st${status==='err'?' err':''}">${status==='busy'?'동기화하는 중이에요…':status==='err'?'동기화하지 못했어요 · '+esc(errMsg):status==='warn'?'두 기기에서 고친 내용이 겹쳐요. 아래 \'지금 동기화\'를 눌러 골라 주세요.':`마지막 동기화: ${ago(ST.at)}`}<br><small style="color:#8aa0b5">고친 내용은 1~2분 안에, 창을 닫을 때도 올라가요.</small></div>
         <div class="scl-bt"><button type="button" class="pri" data-a="now">☁ 지금 동기화</button><button type="button" data-a="out">로그아웃</button></div>`;
     }
     pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
-      if(a==='in'){ b.disabled=true; try{ await R.signIn(); }catch(e){ toast('로그인하지 못했어요'+(e&&e.code?' · '+e.code:'')); } b.disabled=false; }
+      if(a==='in'){ denied=false; b.disabled=true; try{ await R.signIn(); }catch(e){ toast('로그인하지 못했어요'+(e&&e.code?' · '+e.code:'')); } b.disabled=false; }
       if(a==='now') sync('manual');
       if(a==='out'){ if(!confirm('이 기기에서 로그아웃할까요?\n이 기기의 스튜디오 내용은 그대로 남아요.')) return; await R.signOut(); ST={}; saveST(); toast('로그아웃했어요'); }
     }); }

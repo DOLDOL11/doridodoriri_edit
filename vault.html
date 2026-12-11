@@ -1072,6 +1072,15 @@
   .pview .rel-list{display:flex;flex-direction:column;gap:2px}
   .pview .rel-li{text-align:left;padding:6px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13.5px;color:#2c4257;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pview .rel-li:hover{background:#f0f6fc}
+  /* 프롬프트·캐릭터·페어 보기: 휴대폰에서는 아래에 붙는 시트 (OOC 보기와 같은 모양) */
+  @media (max-width:640px){
+    .v-modal:has(> .v-dialog.pview),.v-modal:has(> .v-dialog.qview){align-items:flex-end;padding:0;overflow:hidden}
+    .v-dialog.pview,.v-dialog.qview{max-width:none;max-height:92dvh;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;animation:ocSheet .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+    .v-dialog.pview .pv-tabs{padding-top:20px}
+    .v-dialog.qview .v-dh{position:sticky;top:0;z-index:6;padding-top:20px}
+    .v-dialog.pview .pv-tabs::before,.v-dialog.qview .v-dh::before{content:'';position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:#cfdbe6}
+    .v-dialog.qview .v-df{position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid #e6eef5}
+  }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>

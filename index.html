@@ -878,7 +878,6 @@
     <span class="sp"></span>
     <button type="button" class="deco-btn" id="home-decoBtn" title="배너·사진·글 꾸미기">✎ 꾸미기</button>
       <button type="button" class="rbtn" id="home-editBtn" title="바로가기 순서 바꾸기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></button>
-      <button type="button" class="rbtn" id="home-cloud" title="GitHub 동기화" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 0 9z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg><i class="cdot" id="home-cdot"></i></button>
       <button type="button" class="rbtn" id="home-gear" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <div class="win-strip"><span class="ws-pill" aria-hidden="true"><i></i></span><span class="ws-dot" aria-hidden="true"></span><span class="ws-dot" aria-hidden="true"></span><span class="ed ws-tx" data-k="strip" data-def="오늘도 천천히, 조금씩 기록하기"></span><span class="sp"></span><span class="ws-date" id="home-today"></span></div>
@@ -903,7 +902,6 @@
   <div class="home-main">
 
     <div class="sync-banner bk-warn" id="home-bkWarn" style="display:none"><span id="home-bkWarnTx"></span><button type="button" class="pill blue" id="home-bkWarnGo">💾 지금 백업하기</button><button type="button" class="pill" id="home-bkWarnLater" title="3일 동안 이 알림을 띄우지 않아요">3일 뒤에</button></div>
-    <div class="sync-banner" id="home-syncBanner" style="display:none"><span id="home-syncBannerTx">다른 기기에서 올린 새 백업이 있어요.</span><button type="button" class="pill blue" id="home-syncBannerGo">☁ 받아오기</button><button type="button" class="x" id="home-syncBannerX" title="닫기">✕</button></div>
     <!-- 배너 -->
     <div class="bhero" id="home-hero">
       <div class="bhero-img" id="home-bannerBox"><span class="bhero-def" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div class="img-tools" data-img="banner"></div></div>
@@ -984,27 +982,9 @@
     <div class="wh"><h2>SETTINGS</h2><button type="button" class="x" id="home-setClose" title="닫기">✕</button></div>
     <div class="set-row"><span class="lb">정렬</span><div class="home-seg" id="home-sort"></div></div>
     <div class="set-row" id="home-openRow"><span class="lb">열기</span><div class="home-seg" id="home-open"></div></div>
-    <div class="set-row sync-row" style="display:block" id="home-syncRow">
-      <span class="lb">☁ GitHub 동기화</span>
-      <div class="sync-msg" id="home-syncMsg" style="display:none;margin-top:8px"></div>
-      <div id="home-syncSetup" class="sync-setup">
-        <p class="sync-d">내 GitHub <b>비공개 저장소</b>에 스튜디오 전체를 올리고, 다른 기기에서 받아와요. 열쇠(토큰)는 이 기기에만 저장되고 백업 파일에도 들어가지 않아요.</p>
-        <input type="text" id="home-syncRepo" placeholder="저장소 이름 (예: log-studio-data)" autocomplete="off" spellcheck="false">
-        <input type="password" id="home-syncTok" placeholder="토큰 (github_pat_...)" autocomplete="off">
-        <div class="sync-btns"><button type="button" class="pill blue" id="home-syncConn">연결하기</button><button type="button" class="pill" id="home-syncHelp">토큰 만드는 법</button></div>
-        <ol class="sync-help" id="home-syncHelpBox" style="display:none">
-          <li>GitHub에서 <b>New repository</b> → 이름(예: log-studio-data) → <b>Private</b> 선택 → <b>Add a README</b> 체크 → 만들기</li>
-          <li>오른쪽 위 프로필 → <b>Settings</b> → 맨 아래 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b></li>
-          <li>이름 아무거나, 만료일 원하는 만큼 → <b>Repository access</b>: <b>Only select repositories</b> → 방금 만든 저장소 고르기</li>
-          <li><b>Permissions</b> → Repository permissions → <b>Contents</b>를 <b>Read and write</b>로 → 맨 아래 <b>Generate token</b></li>
-          <li>나온 토큰(github_pat_로 시작)을 복사해서 위 칸에 붙여넣고 <b>연결하기</b>. 폰에서도 같은 저장소·토큰으로 한 번 연결해 주세요.</li>
-        </ol>
-      </div>
-      <div id="home-syncOn" class="sync-on" style="display:none">
-        <div class="sync-st" id="home-syncSt"></div>
-        <div class="sync-btns"><button type="button" class="pill blue" id="home-syncUp">☁ 올리기</button><button type="button" class="pill" id="home-syncDown">☁ 받아오기</button><span class="sp"></span><button type="button" class="pill" id="home-syncOff" title="이 기기에서 연결 끊기">연결 끊기</button></div>
-        <label class="sync-auto"><input type="checkbox" id="home-syncAuto"> 홈을 열 때 다른 기기에서 올린 새 백업이 있는지 확인하기</label>
-      </div>
+    <div class="set-row" style="display:block" id="home-cloudRow">
+      <span class="lb">☁ 계정 연동</span>
+      <div id="scl-panel"></div>
     </div>
     <div class="set-row home-backup" style="display:block">
       <span class="lb">전체 백업</span>
@@ -1363,142 +1343,12 @@ if($h('undo')) $h('undo').onclick=async()=>{
 function paintLast(){ const el=$h('last'); if(!el) return; const t=+get('studio-home-lastBackup'); el.textContent=t?`마지막 전체 백업: ${ago(t)}`:'아직 전체 백업을 받은 적이 없어요'; }
 
 
-/* ---------- GitHub 비공개 저장소 동기화 ---------- */
-const SYNC_KEY='studio-sync';   /* 토큰이 들어 있어서 STUDIO_RE(백업 대상)에 넣지 않는다 */
-const SYNC_PATH='studio-backup.json';
-let SY={}; try{ SY=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}'); }catch(e){}
-const saveSY=()=>{ try{ localStorage.setItem(SYNC_KEY,JSON.stringify(SY)); }catch(e){} };
-const ghUrl=()=>`https://api.github.com/repos/${SY.repo}/contents/${SYNC_PATH}`;
-async function gh(method,url,body,accept){
-  const r=await fetch(url,{method,headers:{'Authorization':'Bearer '+SY.token,'Accept':accept||'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
-  return r;
-}
-function ghErr(r){ return r.status===401?'토큰이 맞지 않거나 만료됐어요':r.status===403?'토큰에 Contents 쓰기 권한이 없어요':r.status===404?'저장소를 찾지 못했어요. 이름과 토큰의 저장소 선택을 확인해 주세요':r.status===409?'저장소가 비어 있어요. README를 하나 만들어 주세요':r.status===422?'GitHub가 요청을 거절했어요':`GitHub 오류 (${r.status})`; }
-function b64utf8(str){ const u=new TextEncoder().encode(str); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
-async function remoteMeta(){ const r=await gh('GET',ghUrl()+'?t='+Date.now(),null,'application/vnd.github.object'); if(r.status===404) return null; if(!r.ok) throw r; const j=await r.json(); return {sha:j.sha,size:j.size}; }
-function paintSync(){
-  const on=!!(SY.repo&&SY.token);
-  if($h('syncSetup')) $h('syncSetup').style.display=on?'none':'';
-  if($h('syncOn')) $h('syncOn').style.display=on?'':'none';
-  if($h('cloud')) $h('cloud').style.display=on?'':'none';
-  if(!on) return;
-  $h('syncAuto').checked=SY.auto!==false;
-  $h('syncSt').innerHTML=`<b>${esc(SY.repo)}</b> 에 연결됨<br>${SY.upAt?`마지막으로 올림: ${ago(SY.upAt)}`:'아직 올린 적 없음'} · ${SY.downAt?`마지막으로 받음: ${ago(SY.downAt)}`:'아직 받은 적 없음'}`;
-}
-function syncMsg(t,ok){ const el=$h('syncMsg'); if(!el) return; el.style.display=t?'':'none'; el.className='sync-msg'+(ok?' ok':''); el.textContent=t||''; }
-async function syncConnect(){ syncMsg('');
-  const repo=$h('syncRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''), token=$h('syncTok').value.trim();
-  if(!token){ toastH('토큰을 붙여넣어 주세요'); return; }
-  if(!repo){ toastH('저장소 이름을 적어 주세요'); return; }
-  SY={repo,token,auto:true};
-  try{
-    /* 저장소 이름만 적었으면 아이디를 알아서 붙인다 */
-    if(!repo.includes('/')){
-      let owner=(location.hostname.match(/^([\w-]+)\.github\.io$/i)||[])[1]||'';
-      try{ const u=await gh('GET','https://api.github.com/user'); if(u.ok){ const j=await u.json(); if(j.login) owner=j.login; } }catch(e){}
-      if(!owner){ SY={}; toastH('저장소를 "아이디/저장소이름" 형식으로 적어 주세요'); return; }
-      SY.repo=`${owner}/${repo}`;
-    }
-    if(!/^[\w.-]+\/[\w.-]+$/.test(SY.repo)){ const bad=SY.repo; SY={}; toastH(`저장소 이름이 이상해요: ${bad}`); return; }
-    const repoName=SY.repo;
-    const r=await gh('GET',`https://api.github.com/repos/${repoName}`); if(!r.ok){ let det=''; try{ det=(await r.clone().json()).message||''; }catch(e){} syncMsg(`[${r.status}] ${repoName} · ${det}`); toastH(r.status===404?`'${repoName}' 저장소를 찾지 못했어요. 이름(대소문자 포함)과 토큰의 저장소 선택을 확인해 주세요`:ghErr(r)); SY={}; return; }
-    const j=await r.json(); if(!j.private&&!confirm('이 저장소는 공개(Public) 저장소예요. 누구나 백업 내용을 볼 수 있어요.\n그래도 연결할까요? (비공개 저장소를 추천해요)')){ SY={}; return; }
-    if(j.permissions&&!j.permissions.push){ toastH('토큰에 쓰기 권한이 없어요. Contents를 Read and write로 해 주세요'); SY={}; return; }
-    saveSY(); $h('syncTok').value=''; paintSync();
-    const m=await remoteMeta().catch(()=>null);
-    toastH(m?'연결됐어요. 저장소에 백업이 있어요. 받아오기를 눌러 보세요':'연결됐어요. 올리기를 눌러 첫 백업을 올려 보세요');
-  }catch(e){ SY={}; syncMsg('네트워크 오류: '+(e&&e.message||e)); toastH('GitHub에 연결하지 못했어요. 인터넷 연결을 확인해 주세요'); }
-}
-/* 큰 백업도 올라가도록 Git 데이터 API로 커밋한다 (blob → tree → commit → ref) */
-async function ghJson(method,path,body){ const r=await gh(method,'https://api.github.com/repos/'+SY.repo+path,body); let j=null; try{ j=await r.json(); }catch(e){} if(!r.ok){ const err=new Error((j&&j.message)||('HTTP '+r.status)); err.status=r.status; throw err; } return j; }
-const PART_DIR='studio-backup.parts';
-const PART_SIZE=2*1024*1024;   /* GitHub가 한 번에 받는 크기 제한을 피해 2MB씩 나눠 올린다 */
-function b64bytes(u){ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
-async function gzipBytes(str){ const u=new TextEncoder().encode(str); if(!window.CompressionStream) return {u,gz:false}; const st=new Blob([u]).stream().pipeThrough(new CompressionStream('gzip')); return {u:new Uint8Array(await new Response(st).arrayBuffer()),gz:true}; }
-async function gunzipText(u,gz){ if(!gz) return new TextDecoder().decode(u); const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(st).text(); }
-async function pushFile(txt,message,prog){
-  const repo=await ghJson('GET',''); const br=repo.default_branch||'main';
-  let head=null, baseTree=null, oldParts=[];
-  try{ const ref=await ghJson('GET','/git/ref/heads/'+encodeURIComponent(br)); head=ref.object.sha; const cm=await ghJson('GET','/git/commits/'+head); baseTree=cm.tree.sha;
-    try{ const t=await ghJson('GET','/git/trees/'+baseTree+'?recursive=1'); oldParts=(t.tree||[]).filter(x=>x.type==='blob'&&x.path.startsWith(PART_DIR+'/')).map(x=>x.path); }catch(e){} }
-  catch(e){ if(e.status!==404&&e.status!==409) throw e; }
-  const {u,gz}=await gzipBytes(txt);
-  const n=Math.max(1,Math.ceil(u.length/PART_SIZE)); const entries=[]; const paths=[];
-  for(let i=0;i<n;i++){
-    prog&&prog(i+1,n);
-    const part=u.subarray(i*PART_SIZE,(i+1)*PART_SIZE);
-    const bl=await ghJson('POST','/git/blobs',{content:b64bytes(part),encoding:'base64'});
-    const path=`${PART_DIR}/${String(i).padStart(3,'0')}.bin`; paths.push(path);
-    entries.push({path,mode:'100644',type:'blob',sha:bl.sha});
-  }
-  oldParts.filter(x=>!paths.includes(x)).forEach(x=>entries.push({path:x,mode:'100644',type:'blob',sha:null}));
-  const manifest=JSON.stringify({app:'log-studio-sync',v:2,gz,parts:paths,bytes:u.length,textLength:txt.length,saved:new Date().toISOString()});
-  const mb=await ghJson('POST','/git/blobs',{content:b64utf8(manifest),encoding:'base64'});
-  entries.push({path:SYNC_PATH,mode:'100644',type:'blob',sha:mb.sha});
-  const tree=await ghJson('POST','/git/trees',{...(baseTree?{base_tree:baseTree}:{}),tree:entries});
-  const commit=await ghJson('POST','/git/commits',{message,tree:tree.sha,parents:head?[head]:[]});
-  if(head) await ghJson('PATCH','/git/refs/heads/'+encodeURIComponent(br),{sha:commit.sha});
-  else await ghJson('POST','/git/refs',{ref:'refs/heads/'+br,sha:commit.sha});
-  return {sha:mb.sha,bytes:u.length};
-}
-async function pullText(prog){
-  const r=await gh('GET',ghUrl()+'?t='+Date.now(),null,'application/vnd.github.raw+json');
-  if(!r.ok){ let d=''; try{ d=(await r.clone().json()).message||''; }catch(e){} const e=new Error(d||('HTTP '+r.status)); e.status=r.status; throw e; }
-  const head=await r.text(); let man=null; try{ man=JSON.parse(head); }catch(e){}
-  if(!man||man.app!=='log-studio-sync') return head;   /* 예전 방식(파일 하나) */
-  const bufs=[]; let tot=0;
-  for(let i=0;i<man.parts.length;i++){
-    prog&&prog(i+1,man.parts.length);
-    const pr=await gh('GET',`https://api.github.com/repos/${SY.repo}/contents/${man.parts[i]}?t=${Date.now()}`,null,'application/vnd.github.raw+json');
-    if(!pr.ok){ const e=new Error('조각 '+(i+1)+'을 받지 못했어요'); e.status=pr.status; throw e; }
-    const u=new Uint8Array(await pr.arrayBuffer()); bufs.push(u); tot+=u.length;
-  }
-  const all=new Uint8Array(tot); let o=0; bufs.forEach(u=>{ all.set(u,o); o+=u.length; });
-  return await gunzipText(all,man.gz);
-}
-function errText(e){ const st=e&&e.status; const base=st?ghErr({status:st}):'인터넷 연결을 확인해 주세요'; return base+(e&&e.message?` · ${e.message}`:''); }
-async function syncUp(){
-  const btn=$h('syncUp'); if(btn.disabled) return; btn.disabled=true; btn.textContent='올리는 중…'; syncMsg('');
-  try{
-    const m=await remoteMeta();
-    if(m&&SY.sha&&m.sha!==SY.sha&&!confirm('다른 기기에서 더 최근에 올린 백업이 있어요.\n지금 기기 내용으로 덮어쓸까요? (먼저 받아오기를 하는 게 안전해요)')) return;
-    if(m&&!SY.sha&&!confirm('저장소에 이미 백업이 있어요. 이 기기 내용으로 덮어쓸까요?')) return;
-    const txt=await backupText();
-    const res=await pushFile(txt,`스튜디오 백업 ${new Date().toLocaleString('ko-KR')} (${/Mobi|Android|iPhone/i.test(navigator.userAgent)?'폰':'PC'})`,(i,n)=>{ btn.textContent=n>1?`올리는 중 ${i}/${n}…`:'올리는 중…'; });
-    SY.sha=res.sha; SY.upAt=Date.now(); saveSY(); paintSync(); paintBkWarn();
-    try{ localStorage.setItem('studio-home-lastBackup',String(Date.now())); }catch(e){} paintLast();
-    toastH(`올렸어요 (${fmtB(txt.length)} → 압축 ${fmtB(res.bytes)})`);
-  }catch(e){ const t=errText(e); syncMsg('올리기 실패: '+t); toastH('올리지 못했어요'); }
-  finally{ btn.disabled=false; btn.textContent='☁ 올리기'; }
-}
-async function syncDown(){
-  const btn=$h('syncDown'); if(btn&&btn.disabled) return; if(btn){ btn.disabled=true; btn.textContent='받는 중…'; }
-  try{
-    const m=await remoteMeta(); if(!m){ toastH('저장소에 아직 올린 백업이 없어요'); return; }
-    const txt=await pullText((i,n)=>{ if(btn) btn.textContent=n>1?`받는 중 ${i}/${n}…`:'받는 중…'; });
-    if(await restore(txt)){ SY.sha=m.sha; SY.downAt=Date.now(); saveSY(); paintSync(); if($h('syncBanner')) $h('syncBanner').style.display='none'; setDot(false); }
-  }catch(e){ syncMsg('받아오기 실패: '+errText(e)); toastH('받아오지 못했어요'); }
-  finally{ if(btn){ btn.disabled=false; btn.textContent='☁ 받아오기'; } }
-}
-function setDot(on){ const d=$h('cdot'); if(d) d.style.display=on?'block':'none'; }
-async function syncCheck(){
-  if(!(SY.repo&&SY.token)||SY.auto===false) return;
-  try{ const m=await remoteMeta(); if(m&&m.sha!==SY.sha){ $h('syncBanner').style.display='flex'; $h('syncBannerTx').textContent=SY.sha?'다른 기기에서 올린 새 백업이 있어요.':'GitHub에 올라간 백업이 있어요. 이 기기로 받아올까요?'; setDot(true); } }catch(e){}
-}
-if($h('syncConn')){
-  $h('syncConn').onclick=syncConnect;
-  $h('syncHelp').onclick=()=>{ const b=$h('syncHelpBox'); b.style.display=b.style.display==='none'?'':'none'; };
-  $h('syncUp').onclick=syncUp; $h('syncDown').onclick=syncDown;
-  $h('syncOff').onclick=()=>{ if(!confirm('이 기기에서 GitHub 연결을 끊을까요?\n(저장소에 올린 백업은 그대로 남아요)')) return; SY={}; try{ localStorage.removeItem(SYNC_KEY); }catch(e){} paintSync(); toastH('연결을 끊었어요'); };
-  $h('syncAuto').onchange=()=>{ SY.auto=$h('syncAuto').checked; saveSY(); };
-  $h('cloud').onclick=()=>{ openSettings(true); setTimeout(()=>{ const r=$h('syncRow'); if(r) r.scrollIntoView({block:'start',behavior:'smooth'}); },50); };
-  $h('syncBannerGo').onclick=syncDown;
-  $h('syncBannerX').onclick=()=>{ $h('syncBanner').style.display='none'; };
-  paintSync(); syncCheck();
-}
+/* ---------- GitHub 동기화는 계정 연동(구글 로그인)으로 바뀌었어요 ----------
+   예전에 이 기기에 저장해 둔 GitHub 토큰은 지워요 (저장소에 올린 백업은 그대로 남아요) */
+try{ localStorage.removeItem('studio-sync'); }catch(e){}
 
-/* ---------- 백업 알림: 전체 백업 · GitHub 올리기 · 보관함 내보내기 중 가장 최근 것이 7일 넘게 지나면 ---------- */
-function bkLastAt(){ let t=+get('studio-home-lastBackup')||0; try{ const sy=JSON.parse(localStorage.getItem('studio-sync')||'{}'); t=Math.max(t,+sy.upAt||0); }catch(e){} try{ t=Math.max(t,+(JSON.parse(localStorage.getItem('studio-cloud')||'{}').at)||0); }catch(e){} return Math.max(t,+get('studio-bk-vault')||0); }
+/* ---------- 백업 알림: 전체 백업 · 계정 연동 · 보관함 내보내기 중 가장 최근 것이 7일 넘게 지나면 ---------- */
+function bkLastAt(){ let t=+get('studio-home-lastBackup')||0; try{ t=Math.max(t,+(JSON.parse(localStorage.getItem('studio-cloud')||'{}').at)||0); }catch(e){} return Math.max(t,+get('studio-bk-vault')||0); }
 function paintBkWarn(){ const el=$h('bkWarn'); if(!el) return;
   const t=bkLastAt(), now=Date.now(), snooze=+get('studio-bk-snooze')||0; let has=false;
   try{ const v=JSON.parse(get('vault-summary')||'{}'); has=Object.values(v).some(n=>+n>0); }catch(e){} if(!has) has=studioKeys().length>4;
@@ -1940,7 +1790,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !editi
   .scl-chip i{width:8px;height:8px;border-radius:50%;background:#9cb6cc;flex:none}
   .scl-chip[data-s=ok] i{background:#3fae7a} .scl-chip[data-s=busy] i{background:#e0a429;animation:sclp 1s infinite alternate} .scl-chip[data-s=err] i{background:#e05a5a} .scl-chip[data-s=warn] i{background:#e0a429}
   @keyframes sclp{to{opacity:.3}}
-  .topbar .scl-chip,.scl-chip.in-bar{position:static;margin-left:auto;box-shadow:none;height:30px}
+  .topbar .scl-chip,.scl-chip.in-bar{position:static;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin-left:auto;box-shadow:none;height:30px;flex:none}
   .scl-pop{position:fixed;right:14px;bottom:56px;z-index:9001;width:min(320px,calc(100vw - 28px));padding:16px;border:1px solid #d9e6f2;border-radius:16px;background:#fff;box-shadow:0 18px 50px rgba(30,60,90,.22);font:13px/1.6 'Noto Sans KR',system-ui,sans-serif;color:#2c3e50;display:none}
   .scl-pop.on{display:block}
   .scl-pop.top{bottom:auto;top:64px}
@@ -1964,9 +1814,15 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !editi
   .scl-ask button.pri{background:#d9902a;border-color:#d9902a;color:#fff}
   .scl-toast{position:fixed;left:50%;bottom:24px;z-index:9003;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(30,45,60,.92);color:#fff;font:600 12.5px/1.4 'Noto Sans KR',system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}
   .scl-toast.on{opacity:1}
-  @media (max-width:640px){ .scl-chip:not(.in-bar){right:10px;bottom:10px;height:32px} .scl-pop{right:10px;bottom:50px} }
+  @media (max-width:640px){ .scl-chip:not(.in-bar){right:10px;bottom:10px;height:32px} .scl-pop{right:10px;bottom:50px}
+    /* 위쪽 막대 안에서는 글자를 빼고 구름+점만: 화면 폭을 넘지 않게 */
+    .scl-chip.in-bar{flex:none;align-self:center;width:34px;height:30px;padding:0;justify-content:center;gap:0;position:relative;top:auto!important;left:auto!important;margin-top:0;margin-bottom:0}
+    .topbar:has(.scl-chip) .sl-title{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .scl-chip.in-bar span{display:none} .scl-chip.in-bar::before{content:'☁';font-size:15px;line-height:1} .scl-chip.in-bar i{position:absolute;right:5px;top:5px;width:7px;height:7px;box-shadow:0 0 0 1.5px #fff} }
   /* 창이 열려 있을 땐 떠 있는 칩을 숨겨서 아래 버튼을 가리지 않게 */
   body:has(.v-modal.on) .scl-chip:not(.in-bar),body:has(.guide-ov.on) .scl-chip:not(.in-bar),body:has(.modal.on) .scl-chip:not(.in-bar){display:none}
+  .scl-pop.inline{position:static;display:block;width:auto;padding:8px 0 2px;border:0;border-radius:0;box-shadow:none;background:transparent}
+  .scl-pop.inline h4{display:none}
   @media print{ .scl-chip,.scl-pop,.scl-ask{display:none!important} }
 </style>
 <script>
@@ -2163,19 +2019,13 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !editi
 
   /* ---------- 화면: 상태 칩 + 계정 창 ---------- */
   let chip=null, pop=null;
-  function mount(){
-    chip=document.createElement('button'); chip.type='button'; chip.className='scl-chip'; chip.title='계정 연동';
-    let bar=$('.topbar'); if(bar){ chip.classList.add('in-bar'); bar.appendChild(chip); if(!chip.offsetWidth){ chip.classList.remove('in-bar'); bar=null; } }
-    if(!bar) document.body.appendChild(chip);   /* 위쪽 막대가 안 보이는 화면에선 오른쪽 아래에 떠 있어요 */
-    pop=document.createElement('div'); pop.className='scl-pop'+(bar?' top':''); document.body.appendChild(pop);
-    chip.onclick=e=>{ e.stopPropagation(); pop.classList.toggle('on'); if(bar){ const r=chip.getBoundingClientRect(); pop.style.top=(r.bottom+8)+'px'; pop.style.right=Math.max(10,innerWidth-r.right)+'px'; } paintPop(); };
-    document.addEventListener('click',e=>{ if(pop.classList.contains('on')&&!pop.contains(e.target)&&e.target!==chip) pop.classList.remove('on'); });
-    paintChip();
-  }
-  function paintChip(){ if(!chip) return;
+  /* 계정 창은 홈 설정의 '☁ 계정 연동' 칸(#scl-panel)에만 보여요. 다른 화면엔 떠 있는 버튼 없이 뒤에서 조용히 동기화해요 */
+  function mount(){ const host=document.getElementById('scl-panel'); if(!host) return; pop=host; pop.classList.add('scl-pop','on','inline'); paintPop(); }
+  let lastErrToast=0;
+  function paintChip(){ if(status==='err'&&!pop&&Date.now()-lastErrToast>600000){ lastErrToast=Date.now(); toast('☁ 동기화하지 못했어요 · 홈 설정의 계정 연동에서 확인해 주세요'); } if(!chip) return;
     chip.dataset.s=!USER?'off':status==='busy'?'busy':status==='err'?'err':status==='warn'?'warn':'ok';
-    chip.innerHTML=`<i></i>${!USER?'로그인':status==='busy'?'동기화 중':status==='err'?'동기화 오류':status==='warn'?'확인 필요':'동기화됨'}`; }
-  function paintPop(){ if(!pop||!pop.classList.contains('on')) return;
+    chip.innerHTML=`<i></i><span>${!USER?'로그인':status==='busy'?'동기화 중':status==='err'?'동기화 오류':status==='warn'?'확인 필요':'동기화됨'}</span>`; chip.title=chip.textContent+' · 계정 연동'; }
+  function paintPop(){ if(!pop) return;
     if(!USER){ pop.innerHTML=`<h4>☁ 계정 연동</h4><p>구글로 로그인하면 이 기기의 스튜디오가 계정에 저장되고, 다른 기기에서 같은 계정으로 로그인하면 그대로 이어서 쓸 수 있어요. 고친 내용은 알아서 올라가고 받아와져요.</p><div class="scl-bt"><button type="button" class="pri g" data-a="in"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>구글로 로그인</button></div>`;
     } else {
       pop.innerHTML=`<div class="scl-me">${USER.photo?`<img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer">`:'<img alt="">'}<div><b>${esc(USER.name||'내 계정')}</b><small>${esc(USER.email||'')}</small></div></div>
@@ -2185,7 +2035,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !editi
     pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
       if(a==='in'){ b.disabled=true; try{ await R.signIn(); }catch(e){ toast('로그인하지 못했어요'+(e&&e.code?' · '+e.code:'')); } b.disabled=false; }
       if(a==='now') sync('manual');
-      if(a==='out'){ if(!confirm('이 기기에서 로그아웃할까요?\n이 기기의 스튜디오 내용은 그대로 남아요.')) return; await R.signOut(); ST={}; saveST(); pop.classList.remove('on'); toast('로그아웃했어요'); }
+      if(a==='out'){ if(!confirm('이 기기에서 로그아웃할까요?\n이 기기의 스튜디오 내용은 그대로 남아요.')) return; await R.signOut(); ST={}; saveST(); toast('로그아웃했어요'); }
     }); }
 
   /* ---------- 시작 ---------- */

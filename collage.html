@@ -1919,13 +1919,13 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
   .scl-pop button.pri{background:#4f8fd0;border-color:#4f8fd0;color:#fff}
   .scl-pop button.g{display:flex;align-items:center;justify-content:center;gap:8px}
   .scl-pop button:disabled{opacity:.5;cursor:default}
-  .scl-ask{position:fixed;left:50%;top:18px;z-index:9002;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));padding:16px 18px;border:1px solid #f0d9a8;border-radius:16px;background:#fffaf0;box-shadow:0 18px 50px rgba(60,40,10,.2);font:13px/1.6 'Noto Sans KR',system-ui,sans-serif;color:#5a4214}
+  .scl-ask{position:fixed;left:50%;top:18px;z-index:2147483000;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));padding:16px 18px;border:1px solid #f0d9a8;border-radius:16px;background:#fffaf0;box-shadow:0 18px 50px rgba(60,40,10,.2);font:13px/1.6 'Noto Sans KR',system-ui,sans-serif;color:#5a4214}
   .scl-ask b{display:block;font-size:14px;margin-bottom:4px;color:#7a4f0c}
   .scl-ask p{margin:0 0 10px;font-size:12.5px}
   .scl-ask .scl-bt{display:flex;flex-wrap:wrap;gap:6px}
   .scl-ask button{flex:1 1 auto;padding:9px 12px;border:1px solid #e9cf9a;border-radius:10px;background:#fff;color:#7a4f0c;font:700 12.5px/1.2 inherit;cursor:pointer}
   .scl-ask button.pri{background:#d9902a;border-color:#d9902a;color:#fff}
-  .scl-toast{position:fixed;left:50%;bottom:24px;z-index:9003;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(30,45,60,.92);color:#fff;font:600 12.5px/1.4 'Noto Sans KR',system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}
+  .scl-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(30,45,60,.92);color:#fff;font:600 12.5px/1.4 'Noto Sans KR',system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}
   .scl-toast.on{opacity:1}
   @media (max-width:640px){ .scl-chip:not(.in-bar){right:10px;bottom:10px;height:32px} .scl-pop{right:10px;bottom:50px}
     /* 위쪽 막대 안에서는 글자를 빼고 구름+점만: 화면 폭을 넘지 않게 */
@@ -1956,7 +1956,7 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
   const STUDIO_RE=/^(logbubble-|log-editor-|report-editor-|maker|studioStatusExport$|studio-home$|studioTouch:|vault-|collage-settings)/;
   const NOFP_RE=/^(vault-(ui|ocview|summary)$|studioTouch:)/;      /* 화면 상태라서 '고쳤다'로 치지 않는 키 */
   const ST_KEY='studio-cloud', IH_KEY='studio-cloud-ih', LOCK='studio-cloud-lock';
-  const PART=900000, MIN_GAP=60000, TICK=45000;
+  const PART=900000, MIN_GAP=20000, TICK=15000, TAB=Math.random().toString(36).slice(2);
   const MOCK=window.__cloudMock||null;
   if(!FB_CONFIG&&!MOCK) return;
 
@@ -2028,7 +2028,7 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
   /* ---------- 원격 저장소 (Firebase 또는 테스트용 가짜) ---------- */
   let R=null, USER=null;
   async function firebaseAdapter(){
-    const [{initializeApp},A,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore-lite.js')]);
+    const [{initializeApp},A,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
     const app=initializeApp(FB_CONFIG), auth=A.getAuth(app), db=F.getFirestore(app);
     const uref=()=>F.doc(db,'users',USER.uid), cref=(c,id)=>F.doc(db,'users',USER.uid,c,id);
     return {
@@ -2042,14 +2042,19 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
           while(i<items.length&&n<450&&(sz+items[i].u.length<8e6||n===0)){ b.set(cref(items[i].c,items[i].id),{b:F.Bytes.fromUint8Array(items[i].u)}); sz+=items[i].u.length; n++; i++; }
           await b.commit(); } },
       del:async items=>{ for(let i=0;i<items.length;i+=450){ const b=F.writeBatch(db); items.slice(i,i+450).forEach(x=>b.delete(cref(x.c,x.id))); await b.commit(); } },
+      /* 다른 기기가 올리면 바로 알 수 있게 내 문서를 지켜봐요 */
+      watch:cb=>F.onSnapshot(uref(),s=>cb(s.exists()?s.data():null),()=>{}),
       commit:async(expect,meta)=>F.runTransaction(db,async tx=>{ const s=await tx.get(uref()); const cur=s.exists()?s.data().rev:null; if((cur||null)!==(expect||null)) return false; tx.set(uref(),meta); return true; })
     };
   }
 
   /* ---------- 동기화 ---------- */
   let busy=false, lastPush=0, asking=false, status='idle', errMsg='', denied=false;
-  const lock=()=>{ const v=+(lsGet(LOCK)||0); if(Date.now()-v<90000) return false; lsSet(LOCK,String(Date.now())); return true; };
-  const unlock=()=>{ try{ localStorage.removeItem(LOCK); }catch(e){} };
+  /* 창 여러 개가 동시에 올리지 않게 잠깐 자리 맡기 (30초 지나면 풀려요 · 같은 창이면 다시 맡아요) */
+  const lockInfo=()=>{ try{ return JSON.parse(lsGet(LOCK)||'null'); }catch(e){ return null; } };
+  const lock=()=>{ const v=lockInfo(); if(v&&v.id!==TAB&&Date.now()-v.t<30000) return false; lsSet(LOCK,JSON.stringify({id:TAB,t:Date.now()})); return true; };
+  const unlock=()=>{ const v=lockInfo(); if(!v||v.id===TAB) try{ localStorage.removeItem(LOCK); }catch(e){} };
+  let hb=null;
   function setStatus(s,m){ status=s; errMsg=m||''; paintChip(); paintPop(); }
 
   async function push(force){
@@ -2092,10 +2097,12 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
     const lf=await lightFp(); ST.rev=meta.rev; ST.fp=lf.fp; ST.at=Date.now(); saveST();
   }
   async function sync(why){
+    if(why==='manual'){ if(busy){ toast('동기화하는 중이에요'); return; } if(asking){ const el=document.querySelector('.scl-ask'); if(el){ el.scrollIntoView({block:'nearest'}); el.animate&&el.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.04)'},{transform:'translateX(-50%) scale(1)'}],{duration:350}); } paintPop(); return; } }
     if(!R||!USER||busy||asking) return;
     const lf=await lightFp();
     if(why==='tick'&&ST.rev&&lf.fp===ST.fp) return;                 /* 안 고쳤으면 아무것도 안 해요 */
-    if(!lock()) return; busy=true; setStatus('busy');
+    if(!lock()){ if(why==='manual') toast('다른 창에서 동기화하는 중이에요. 잠시 후 다시 눌러 주세요'); return; }
+    busy=true; setStatus('busy'); hb=setInterval(()=>lsSet(LOCK,JSON.stringify({id:TAB,t:Date.now()})),8000);
     try{
       const meta=await R.getMeta();
       const localChanged=!ST.rev||lf.fp!==ST.fp;
@@ -2115,22 +2122,26 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
       /* 허용되지 않은 계정(규칙에서 막힘): 연동하지 않고 로그아웃 */
       if(e&&/permission-denied|PERMISSION_DENIED/i.test(String(e.code||e.message))){ denied=true; ST={}; saveST(); try{ await R.signOut(); }catch(_){} setStatus('idle'); toast('이 계정은 연동할 수 없어요'); return; }
       setStatus('err',(e&&(e.code||e.message))||'연결을 확인해 주세요'); }
-    finally{ busy=false; unlock(); }
+    finally{ busy=false; clearInterval(hb); unlock(); }
   }
 
   /* ---------- 겹쳤을 때 묻기 ---------- */
+  let pend=null;
+  function choose(a){ document.querySelectorAll('.scl-ask').forEach(x=>x.remove()); asking=false; const p=pend; pend=null; if(a==='later'){ setStatus('warn','겹친 내용이 있어요'); return; }
+    if(a==='give'&&!confirm('클라우드에 있는 내용을 이 기기 내용으로 덮어쓸까요?')){ if(p) ask(p.meta,p.first); return; }
+    if(a==='take'&&!confirm('이 기기 내용을 클라우드 내용으로 바꿀까요?')){ if(p) ask(p.meta,p.first); return; }
+    sync(a); }
   function ask(meta,first){
-    asking=true; const el=document.createElement('div'); el.className='scl-ask';
+    document.querySelectorAll('.scl-ask').forEach(x=>x.remove());
+    asking=true; pend={meta,first}; const el=document.createElement('div'); el.className='scl-ask';
     const when=meta&&meta.saved?new Date(meta.saved).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
     el.innerHTML=first
       ?`<b>☁ 클라우드에 저장된 스튜디오가 있어요</b><p>${esc(meta.dev||'다른 기기')}에서 ${esc(when)}에 올린 내용이에요. 이 기기에도 데이터가 있어서, 어느 쪽을 남길지 골라 주세요.</p>`
       :`<b>☁ 두 기기에서 따로 고친 내용이 있어요</b><p>${esc(meta.dev||'다른 기기')}에서 ${esc(when)}에 올린 내용과, 이 기기에서 고친 내용이 겹쳐요. 어느 쪽을 남길까요?</p>`;
     el.innerHTML+=`<div class="scl-bt"><button type="button" data-a="take" class="pri">클라우드 것 받기</button><button type="button" data-a="give">이 기기 것 올리기</button><button type="button" data-a="later">나중에</button></div><p style="margin:8px 0 0;font-size:11.5px;color:#8a6a2a">고르지 않은 쪽 내용은 덮어써져요. 걱정되면 먼저 홈에서 '전체 백업'을 받아 두세요.</p>`;
     document.body.appendChild(el);
-    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; el.remove(); asking=false; if(a==='later'){ setStatus('warn','겹친 내용이 있어요'); return; }
-      if(a==='give'&&!confirm('클라우드에 있는 내용을 이 기기 내용으로 덮어쓸까요?')){ ask(meta,first); return; }
-      if(a==='take'&&!confirm('이 기기 내용을 클라우드 내용으로 바꿀까요?')){ ask(meta,first); return; }
-      sync(a); });
+    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>choose(b.dataset.a));
+    paintPop();
   }
 
   /* ---------- 화면: 상태 칩 + 계정 창 ---------- */
@@ -2145,23 +2156,28 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
     if(!USER){ pop.innerHTML=`<h4>☁ 계정 연동</h4>${denied?'<div class="scl-st err">이 구글 계정은 연동할 수 없어요. 스튜디오 주인 계정으로 로그인해 주세요.</div>':''}<p>구글로 로그인하면 이 기기의 스튜디오가 계정에 저장되고, 다른 기기에서 같은 계정으로 로그인하면 그대로 이어서 쓸 수 있어요. 고친 내용은 알아서 올라가고 받아와져요.</p><div class="scl-bt"><button type="button" class="pri g" data-a="in"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>구글로 로그인</button></div>`;
     } else {
       pop.innerHTML=`<div class="scl-me">${USER.photo?`<img src="${esc(USER.photo)}" alt="" referrerpolicy="no-referrer">`:'<img alt="">'}<div><b>${esc(USER.name||'내 계정')}</b><small>${esc(USER.email||'')}</small></div></div>
-        <div class="scl-st${status==='err'?' err':''}">${status==='busy'?'동기화하는 중이에요…':status==='err'?'동기화하지 못했어요 · '+esc(errMsg):status==='warn'?'두 기기에서 고친 내용이 겹쳐요. 아래 \'지금 동기화\'를 눌러 골라 주세요.':`마지막 동기화: ${ago(ST.at)}`}<br><small style="color:#8aa0b5">고친 내용은 1~2분 안에, 창을 닫을 때도 올라가요.</small></div>
-        <div class="scl-bt"><button type="button" class="pri" data-a="now">☁ 지금 동기화</button><button type="button" data-a="out">로그아웃</button></div>`;
+        <div class="scl-st${status==='err'?' err':''}">${status==='busy'?'동기화하는 중이에요…':status==='err'?'동기화하지 못했어요 · '+esc(errMsg):status==='warn'&&!asking?'두 기기에서 고친 내용이 겹쳐요. \'지금 동기화\'를 누르면 다시 골라요.':status==='warn'?'어느 쪽을 남길지 골라 주세요.':`마지막 동기화: ${ago(ST.at)}`}<br><small style="color:#8aa0b5">고친 내용은 15~20초쯤 뒤에 올라가고, 다른 기기에서 올린 건 바로 받아와요.</small></div>
+        ${asking?`<div class="scl-st" style="background:#fff8ec;color:#7a4f0c">${pend&&pend.first?'클라우드에 저장된 스튜디오가 있어요. 이 기기 것과 어느 쪽을 남길까요?':'두 기기에서 따로 고친 내용이 있어요. 어느 쪽을 남길까요?'}</div><div class="scl-bt" style="margin-bottom:6px"><button type="button" class="pri" data-a="take">클라우드 것 받기</button><button type="button" data-a="give">이 기기 것 올리기</button></div>`:''}
+        <div class="scl-bt"><button type="button" class="${asking?'':'pri'}" data-a="now">☁ 지금 동기화</button><button type="button" data-a="out">로그아웃</button></div>`;
     }
     pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
       if(a==='in'){ denied=false; b.disabled=true; try{ await R.signIn(); }catch(e){ toast('로그인하지 못했어요'+(e&&e.code?' · '+e.code:'')); } b.disabled=false; }
       if(a==='now') sync('manual');
+      if(a==='take'||a==='give') choose(a);
       if(a==='out'){ if(!confirm('이 기기에서 로그아웃할까요?\n이 기기의 스튜디오 내용은 그대로 남아요.')) return; await R.signOut(); ST={}; saveST(); toast('로그아웃했어요'); }
     }); }
 
   /* ---------- 시작 ---------- */
+  let unwatch=null;
   async function start(){
     mount();
     try{ R=MOCK?MOCK.adapter():await firebaseAdapter(); }catch(e){ console.warn('[cloud] SDK',e); setStatus('err','로그인 도구를 불러오지 못했어요'); return; }
     R.onUser(u=>{ const was=USER&&USER.uid; USER=u; if(u&&ST.uid&&ST.uid!==u.uid){ ST={}; } if(u){ ST.uid=u.uid; saveST(); } paintChip(); paintPop();
-      if(u&&was!==u.uid) sync('open'); if(!u) setStatus('idle'); });
+      if(u&&was!==u.uid){ sync('open'); if(R.watch){ try{ unwatch&&unwatch(); }catch(e){} unwatch=R.watch(m=>{ if(m&&m.rev&&m.rev!==ST.rev&&!busy&&!asking) setTimeout(()=>sync('remote'),400); }); } }
+      if(!u){ try{ unwatch&&unwatch(); }catch(e){} unwatch=null; setStatus('idle'); } });
     setInterval(()=>sync('tick'),TICK);
     document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ lastPush=0; sync('hide'); } else sync('show'); });
+    addEventListener('pagehide',()=>{ lastPush=0; sync('hide'); });
     window.__cloudSync=sync;
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();

@@ -1083,6 +1083,23 @@
     .v-dialog.pview .pv-tabs::before,.v-dialog.qview .v-dh::before{content:'';position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:#cfdbe6}
     .v-dialog.qview .v-df{position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid #e6eef5}
   }
+  /* 중복 찾기 */
+  .dup-warn{margin:0 18px 10px;padding:10px 12px;border:1px solid #f3dfb8;border-radius:12px;background:#fff8ec;color:#7a4f0c;font-size:12.5px;line-height:1.55}
+  .dup-warn b{display:block;margin-bottom:4px;font-size:13px}
+  .dup-warn .dw-r{display:flex;gap:8px;align-items:center}
+  .dup-warn .dw-r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5a4214}
+  .dup-warn .dw-r em{font-style:normal;font-weight:700;color:#b45309;flex:none}
+  .dup-warn small{display:block;margin-top:4px;color:#9a7330}
+  .dupg{margin:0 0 12px;padding:10px 12px;border:1px solid #e1ebf4;border-radius:14px;background:#fbfdff}
+  .dupg-h{font-size:12px;font-weight:700;color:#6f8ea9;margin-bottom:6px}
+  .dupi{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed #e4ecf3}
+  .dupi:first-of-type{border-top:0}
+  .dupt{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:#eaf3fc;display:flex;align-items:center;justify-content:center;color:#9cc3e6}
+  .dupt img{width:100%;height:100%;object-fit:cover}
+  .dupn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+  .dupn b{font-size:13.5px;color:#2c4257;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dupn small{font-size:11.5px;color:#7d93a8}
+  .dupi button{flex:none;padding:5px 10px;font-size:12px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
 <style>
@@ -1765,7 +1782,7 @@ function renderSide(){
     h+=`<button class="cat${d?' sub':''} ${cur===c.id?'on':''}" data-c="${c.id}" style="padding-left:${10+d*14}px">${hasK?`<span class="tw" data-tw="${c.id}">${closed.has(c.id)?'▸':'▾'}</span>`:`<span class="tw sp0">${d?'└':''}</span>`}${d?'':'📁 '}${esc(c.name)}<span class="n">${cnt(c.id)}</span><span class="ed" data-addsub="${c.id}" title="하위 카테고리 추가">＋</span><span class="ed" data-e="${c.id}" title="편집">✎</span></button>`; });
   const none=cnt('none'); if(cs.length && none) h+=`<button class="cat ${cur==='none'?'on':''}" data-c="none">미분류<span class="n">${none}</span></button>`;
   h+=`<button class="cat add" data-add="1">＋ 카테고리</button>`;
-  if(U.tab==='prompt') h+=`<button class="cat add renum" data-renum="1" title="제목 앞 번호를 지금 차례대로 1부터 다시 매겨요">🔢 번호 다시 매기기</button>`;
+  if(U.tab==='prompt') h+=`<button class="cat add renum" data-renum="1" title="제목 앞 번호를 지금 차례대로 1부터 다시 매겨요">🔢 번호 다시 매기기</button><button class="cat add renum" data-dupf="1" title="내용이 같거나 거의 같은 프롬프트를 찾아요">🧬 중복 찾기</button>`;
   if(U.tab==='persona'||U.tab==='pair'){ const gs=auGroups(); if(gs.length){ h+=`<div class="side-h au-h">AU</div>`; gs.forEach(g=>{ h+=`<button class="cat aucat ${cur==='au:'+g.k?'on':''}" data-c="au:${esc(g.k)}"><span class="dot"></span>${esc(g.label)}<span class="n">${g.n}</span></button>`; }); } else if(String(cur).startsWith('au:')) U.cat[U.tab]='all'; }
   $('side').innerHTML=h;
   if(matchMedia('(hover:hover)').matches) $('side').querySelectorAll('.cat[data-c]').forEach(b=>{ const c=cs.find(x=>x.id===b.dataset.c); if(!c) return;
@@ -1781,6 +1798,7 @@ function renderSide(){
     const as=e.target.closest('[data-addsub]'); if(as){ e.stopPropagation(); catModal(null,as.dataset.addsub); return; }
     const ed=e.target.closest('[data-e]'); if(ed){ e.stopPropagation(); catModal(cs.find(c=>c.id===ed.dataset.e)); return; }
     if(b.dataset.renum){ renumPrompts(); return; }
+    if(b.dataset.dupf){ dupFinder(); return; }
     if(b.dataset.add){ catModal(null); return; }
     U.cat[U.tab]=b.dataset.c; U.itags=[]; U.xtags=[]; saveUI(); render();
   });
@@ -3003,6 +3021,7 @@ async function editArtist(q0){
   $('save').onclick=async()=>{
     const title=$('f-title').value.trim(); if(!title){ toast('작가태그를 적어 주세요'); $('f-title').focus(); return; }
     Object.assign(q,{title, cat:$('f-cat').value||null, memo:$('f-memo').value.trim(), pin:$('f-pin').checked, updated:Date.now()});
+    if(!dupGuard(q)) return; delete q.__dupOk;
     if(isNew) q.created=Date.now();
     try{ const a=await put(id1,st1), b=await put(id2,st2);
       if(st1.changed&&q.orig){ await imgDel(ORIG(id1)).catch(()=>{}); q.orig=null; }
@@ -3013,6 +3032,43 @@ async function editArtist(q0){
   };
   if(!isNew) $('del').onclick=()=>confirmBox(`'${q.title}' 작가태그를 삭제할까요?`,'삭제',async()=>{ D.prompts=D.prompts.filter(x=>x.id!==q.id); for(const id of qImgs(q0)){ await imgDel(id).catch(()=>{}); await imgDel(ORIG(id)).catch(()=>{}); IMG.delete(id); } await save(); close(); render(); toast('삭제했어요'); },()=>editArtist(q0));
   if(isNew) setTimeout(()=>{ if(!modalEl.contains(document.activeElement)) $('f-title').focus(); },50);
+}
+/* ---------- 같은 프롬프트 두 번 저장 막기 · 중복 찾기 ----------
+   프롬프트 칸(+의상 칸)을 쉼표로 나눈 태그 묶음으로 비교해요. 순서·띄어쓰기·대소문자·괄호 강조·(태그:1.2) 가중치는 무시.
+   작가태그 카테고리는 제목(작가태그)끼리 비교해요. 80% 넘게 겹치면 '비슷해요', 100%면 '같아요'. */
+const DUP_MIN=0.8;
+function qToks(q){
+  const src=isArt(q)?(q.title||''):[q.pos||'',...qVers(q).map(v=>v.text||'')].join(',');
+  return new Set(String(src).toLowerCase().split(/[,\n]+/).map(t=>t.replace(/[(){}\[\]]/g,'').replace(/:\s*-?[\d.]+\s*$/,'').replace(/\s+/g,' ').trim()).filter(Boolean)); }
+function qSim(a,b){ if(!a.size||!b.size) return 0; let n=0; a.forEach(t=>{ if(b.has(t)) n++; }); return n/(a.size+b.size-n); }
+function dupOf(q){ const A=qToks(q); if(A.size<2) return []; const art=isArt(q);
+  return (D.prompts||[]).filter(x=>x.id!==q.id&&isArt(x)===art).map(x=>({x,s:qSim(A,qToks(x))})).filter(r=>r.s>=DUP_MIN).sort((a,b)=>b.s-a.s); }
+const simTxt=s=>s>=0.999?'같아요':Math.round(s*100)+'% 비슷';
+/* 저장할 때: 비슷한 게 있으면 창 아래에 알려 주고, 한 번 더 누르면 그래도 저장 */
+function dupGuard(q){
+  if(q.__dupOk) return true; const d=dupOf(q); if(!d.length) return true;
+  const df=modalEl.querySelector('.v-df'); let box=modalEl.querySelector('.dup-warn');
+  if(!box){ box=document.createElement('div'); box.className='dup-warn'; df.parentNode.insertBefore(box,df); }
+  box.innerHTML=`<b>⚠ 비슷한 프롬프트가 이미 있어요</b>${d.slice(0,3).map(r=>`<div class="dw-r"><span>${esc(r.x.title||'제목 없음')}</span><em>${simTxt(r.s)}</em></div>`).join('')}${d.length>3?`<div class="dw-r"><span>… 외 ${d.length-3}개</span></div>`:''}<small>그래도 저장하려면 '저장'을 한 번 더 눌러 주세요.</small>`;
+  box.scrollIntoView({block:'nearest',behavior:'smooth'});
+  const sv=$('save'); if(sv) sv.textContent='그래도 저장';
+  q.__dupOk=true; return false; }
+function dupGroups(){
+  const L=(D.prompts||[]).map(q=>({q,t:qToks(q),a:isArt(q)})).filter(o=>o.t.size>=2);
+  const par=L.map((_,i)=>i), f=i=>par[i]===i?i:(par[i]=f(par[i])); const best=new Map();
+  for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ if(L[i].a!==L[j].a) continue; const sm=qSim(L[i].t,L[j].t); if(sm>=DUP_MIN){ par[f(i)]=f(j); [i,j].forEach(k=>best.set(k,Math.max(best.get(k)||0,sm))); } }
+  const G=new Map(); L.forEach((o,i)=>{ if(!best.has(i)) return; const r=f(i); if(!G.has(r)) G.set(r,[]); G.get(r).push({q:o.q,s:best.get(i)}); });
+  return [...G.values()].map(g=>g.sort((a,b)=>(a.q.created||0)-(b.q.created||0))).sort((a,b)=>b.length-a.length); }
+function dupFinder(){
+  const gs=dupGroups(); const catN=id=>{ const c=(D[TABS.prompt.cats]||[]).find(x=>x.id===id); return c?c.name:'미분류'; };
+  modal(`<div class="v-dh"><b>🧬 중복 찾기</b><button class="x" type="button">×</button></div>
+    <div class="v-db">${gs.length?`<p class="v-note" style="margin:0 0 12px">내용이 같거나 ${Math.round(DUP_MIN*100)}% 넘게 겹치는 프롬프트 묶음 ${gs.length}개를 찾았어요. 오래된 것부터 보여요.</p>`+gs.map((g,gi)=>`<div class="dupg"><div class="dupg-h">묶음 ${gi+1} · ${g.length}개</div>${g.map(r=>`<div class="dupi" data-id="${r.q.id}"><span class="dupt" data-img="${qImgs(r.q)[0]||''}">${qImgs(r.q)[0]?'':'✨'}</span><span class="dupn"><b>${esc(r.q.title||'제목 없음')}</b><small>${esc(catN(r.q.cat))} · ${simTxt(r.s)}${r.q.created>1e12?' · '+new Date(r.q.created).toLocaleDateString('ko-KR'):''}</small></span><button type="button" data-v>보기</button><button type="button" class="danger" data-x>삭제</button></div>`).join('')}</div>`).join('')
+      :'<div class="v-empty" style="padding:28px 10px">겹치는 프롬프트가 없어요 👍</div>'}</div>
+    <div class="v-df"><span class="sp"></span><button type="button" data-close>닫기</button></div>`,{cls:'dupm'});
+  modalEl.querySelectorAll('.dupi').forEach(el=>{ const q=D.prompts.find(x=>x.id===el.dataset.id); if(!q) return;
+    el.querySelector('[data-v]').onclick=()=>viewPrompt(q);
+    el.querySelector('[data-x]').onclick=()=>confirmBox(`'${q.title}' 프롬프트를 삭제할까요?`,'삭제',async()=>{ D.prompts=D.prompts.filter(x=>x.id!==q.id); for(const id of qImgs(q)){ await imgDel(id).catch(()=>{}); await imgDel(ORIG(id)).catch(()=>{}); IMG.delete(id); } await save(); render(); toast('삭제했어요'); dupFinder(); },()=>dupFinder()); });
+  modalEl.querySelectorAll('.dupt[data-img]').forEach(el=>{ if(!el.dataset.img) return; lazy(el,async()=>{ const v=await thumb(el.dataset.img); if(v) el.innerHTML=`<img src="${v}" alt="">`; }); });
 }
 /* 제목 앞 번호 다시 매기기: 카테고리마다 따로, 지금 번호 순서는 그대로 두고 1부터 빈틈없이 */
 const NUM_RE=/^(\s*)(\d+)/;
@@ -3107,6 +3163,7 @@ async function editPrompt(q0){
     delete q.outfit; const vv=vers.map(v=>({label:v.label.trim()||'의상',text:v.text.trim()})).filter(v=>v.text); if(vv.length) q.vers=vv; else delete q.vers; };
   $('save').onclick=async()=>{
     collect(); if(!q.title){ toast('제목을 적어 주세요'); $('f-title').focus(); return; }
+    if(!dupGuard(q)) return; delete q.__dupOk;
     if(isNew) q.created=Date.now();
     try{ await commitImg(q,st); if(st.posChanged) q.imgPos=st.pos||undefined;
       const keep=new Set(more.filter(m=>m.id).map(m=>m.id));
@@ -3701,7 +3758,7 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
   /* 계정 창은 홈 설정의 '☁ 계정 연동' 칸(#scl-panel)에만 보여요. 다른 화면엔 떠 있는 버튼 없이 뒤에서 조용히 동기화해요 */
   function mount(){ const host=document.getElementById('scl-panel'); if(!host) return; pop=host; pop.classList.add('scl-pop','on','inline'); paintPop(); }
   let lastErrToast=0;
-  function paintChip(){ if(status==='err'&&!pop&&Date.now()-lastErrToast>600000){ lastErrToast=Date.now(); toast('☁ 동기화하지 못했어요 · 홈 설정의 계정 연동에서 확인해 주세요'); } if(!chip) return;
+  function paintChip(){ if(status==='err'&&!pop&&ST.uid&&Date.now()-lastErrToast>600000){ lastErrToast=Date.now(); toast('☁ 동기화하지 못했어요 · 홈 설정의 계정 연동에서 확인해 주세요'); } if(!chip) return;
     chip.dataset.s=!USER?'off':status==='busy'?'busy':status==='err'?'err':status==='warn'?'warn':'ok';
     chip.innerHTML=`<i></i><span>${!USER?'로그인':status==='busy'?'동기화 중':status==='err'?'동기화 오류':status==='warn'?'확인 필요':'동기화됨'}</span>`; chip.title=chip.textContent+' · 계정 연동'; }
   function paintPop(){ if(!pop) return;

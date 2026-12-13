@@ -922,6 +922,7 @@
           <a class="sc" data-ed="excerpt" data-grp="create" data-nm="발췌기 정리" href="excerpt.html"><svg viewBox="0 0 24 24"><path d="M17 6H3M21 12H8M21 18H8M3 12v6"/></svg><span>발췌기 정리</span></a>
           <a class="sc" data-ed="status" data-grp="create" data-nm="상태창 메이커" href="status.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9 21V9"/></svg><span>상태창</span></a>
           <a class="sc" data-ed="report" data-grp="create" data-nm="보고서 정리" href="report.html"><svg viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span>보고서</span></a>
+          <a class="sc" data-ed="blog" data-grp="create" data-nm="블로그" href="blog.html"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>블로그</span></a>
           <a class="sc" data-ed="logs" data-grp="archive" data-nm="로그 보관함" href="logs.html"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 12h8M8 16h5"/></svg><span>로그 보관함</span></a>
           <a class="sc" data-ed="vault" data-grp="archive" data-nm="보관함" href="vault.html"><svg viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="5" rx="1.2"/><path d="M4.5 8.5V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5M10 12.5h4"/></svg><span>보관함</span></a>
           <a class="sc" data-ed="collage" data-grp="tools" data-nm="콜라주 · 스티커" href="collage.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>콜라주</span></a>
@@ -1433,7 +1434,7 @@ function startPos(k){
 function paintHeroNav(){
   const nav=$h('heroNav'); if(!nav) return;
   const vh='vault.html';
-  nav.innerHTML=[['홈','#',1],['캐릭터',vh+'#tab=persona'],['페어',vh+'#tab=pair'],['프롬프트',vh+'#tab=prompt'],['OOC',vh+'#tab=ooc'],['위젯',vh+'#tab=widget'],['컬러',vh+'#tab=color'],['로그','logs.html']]
+  nav.innerHTML=[['홈','#',1],['캐릭터',vh+'#tab=persona'],['페어',vh+'#tab=pair'],['프롬프트',vh+'#tab=prompt'],['OOC',vh+'#tab=ooc'],['위젯',vh+'#tab=widget'],['컬러',vh+'#tab=color'],['로그','logs.html'],['블로그','blog.html']]
     .map(([n,h,on])=>`<a href="${h}"${on?' class="on"':' data-link'}>${n}</a>`).join('');
   applyOpen();
   const td=$h('today'); if(td){ const n=new Date(); td.textContent=`${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')} ${'일월화수목금토'[n.getDay()]}요일`; }
@@ -1787,7 +1788,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !editi
 <script>/* 에디터(말풍선·상태창·보고서·발췌기)는 잠겨 있어요. 이 기기에서 잠금을 푼 적이 있을 때만 메뉴에 보여요 */
 try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classList.add('studio-owner'); }catch(e){}</script>
 <style>
-  html:not(.studio-owner) a[href="bubble.html"],html:not(.studio-owner) a[href="excerpt.html"],html:not(.studio-owner) a[href="status.html"],html:not(.studio-owner) a[href="report.html"],
+  html:not(.studio-owner) a[href="bubble.html"],html:not(.studio-owner) a[href="excerpt.html"],html:not(.studio-owner) a[href="status.html"],html:not(.studio-owner) a[href="report.html"],html:not(.studio-owner) a[href="blog.html"],
   html:not(.studio-owner) .lbl[data-g=create],html:not(.studio-owner) .sd-grp[data-g=create]{display:none!important}
   /* ☁ 계정 연동 (구글 로그인 + Firebase) */
   .scl-chip{position:fixed;right:14px;bottom:14px;z-index:9000;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:1px solid #d9e6f2;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(40,80,120,.14);font:700 12px/1 'Noto Sans KR',system-ui,sans-serif;color:#3a6a98;cursor:pointer;-webkit-tap-highlight-color:transparent}

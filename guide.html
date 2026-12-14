@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MY LOG 사용 가이드</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%B5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{--bg:#e6eef6;--panel:#fff;--fg:#1c3152;--sub:#7d8a99;--line:#d7e0ea;--pt:#344a63;--pt2:#a9bcd1;--card:#f2f6fa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Pretendard',system-ui,sans-serif;font-size:15px;line-height:1.85;word-break:keep-all}
+a{color:var(--pt)}
+.wrap{max-width:920px;margin:0 auto;padding:28px 16px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.top a{font-size:12.5px;letter-spacing:.18em;text-decoration:none;color:var(--pt);padding-bottom:4px;border-bottom:1px solid var(--pt2)}
+.card{background:var(--panel);border-radius:14px;padding:clamp(20px,5%,52px)}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.02em}
+.lead{margin:10px 0 0;color:var(--sub)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 6px;padding:0;list-style:none}
+.toc a{display:inline-block;padding:6px 13px;border:1px solid var(--line);border-radius:999px;font-size:13px;text-decoration:none;color:var(--fg);background:var(--card)}
+.toc a:hover{border-color:var(--pt);color:var(--pt)}
+section{padding-top:38px;margin-top:38px;border-top:1px solid var(--line)}
+h2{margin:0 0 14px;font-size:19px;font-weight:700;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--pt2)}
+h3{margin:22px 0 6px;font-size:15.5px;font-weight:700}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:2px 0}
+b{font-weight:700}
+.k{display:inline-block;padding:0 7px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px;line-height:1.6;white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;letter-spacing:.06em;color:var(--sub);font-weight:600;background:var(--card)}
+td:first-child{white-space:nowrap;font-weight:600}
+figure{margin:14px 0 20px}
+figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;cursor:zoom-in;background:var(--card)}
+figure.sm img{max-width:320px}
+figure.md img{max-width:560px}
+figcaption{margin-top:6px;font-size:12.5px;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.row figure{margin:6px 0 14px}
+.tip{margin:12px 0 16px;padding:12px 16px;border-left:3px solid var(--pt2);background:var(--card);border-radius:0 10px 10px 0;font-size:14px}
+.lbx{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(16,24,36,.85);cursor:zoom-out;padding:20px}
+.lbx img{max-width:96vw;max-height:94vh;border-radius:8px}
+#totop{position:fixed;right:22px;bottom:22px;border:0;background:var(--panel);color:var(--pt);font-size:12px;letter-spacing:.25em;padding:9px 12px 9px 15px;border-radius:999px;box-shadow:0 4px 14px rgba(30,50,80,.15);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+#totop.on{opacity:1;pointer-events:auto}
+@media (max-width:640px){ td:first-child{white-space:normal} figure.sm img,figure.md img{max-width:100%} }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="blog.html">‹ BLOG</a><a href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">MY LOG GUIDE</a></div>
+  <div class="card" id="top">
+    <h1>MY LOG 사용 가이드</h1>
+    <p class="lead">블로그 안의 기능을 화면과 함께 정리했어요. 사진은 예시 화면이라 색과 글은 내 블로그와 달라요. 사진을 누르면 크게 보여요.</p>
+    <ul class="toc">
+      <li><a href="#start">시작하기</a></li><li><a href="#cat">카테고리</a></li><li><a href="#write">글쓰기</a></li><li><a href="#memo">메모</a></li>
+      <li><a href="#gallery">갤러리 · 폴더 · 디데이</a></li><li><a href="#read">글 읽기</a></li><li><a href="#home">홈 꾸미기</a></li><li><a href="#design">꾸미기</a></li>
+      <li><a href="#music">플레이리스트</a></li><li><a href="#backup">백업 · 계정</a></li><li><a href="#tips">알아 두면 좋은 것</a></li>
+    </ul>
+
+    <section id="start"><h2>시작하기 <small>START</small></h2>
+      <p>처음 열면 잠금 키와 구글 로그인을 한 번씩 거쳐요. 로그인한 계정에만 글과 설정이 저장돼서, 어느 기기에서든 같은 계정으로 보면 돼요.</p>
+      <p>화면은 위에서부터 머리(로고 · 블로그 이름 · 카테고리 메뉴), 가운데 본문, 오른쪽 아래 버튼들로 되어 있어요.</p>
+      <figure><img src="guide/g01-home.jpg" alt="홈 화면" loading="lazy"><figcaption>홈 화면. 오른쪽 아래에 ≡ 메뉴, 음악 버튼이 있어요.</figcaption></figure>
+      <table><tr><th>버튼</th><th>하는 일</th></tr>
+        <tr><td>≡ 메뉴</td><td>누르면 DESIGN(꾸미기)과 WRITE(글쓰기)가 펼쳐져요. 카테고리 안에서는 ORDER(순서 바꾸기)와 SELECT(여러 개 고르기)도 함께 나와요.</td></tr>
+        <tr><td>음악</td><td>플레이리스트를 켜 두면 ≡ 바로 위에 생겨요. 누르면 플레이어가 왼쪽으로 열려요.</td></tr>
+        <tr><td>↑ TOP</td><td>화면을 조금 내리면 맨 위에 나타나고, 누르면 맨 위로 올라가요.</td></tr>
+        <tr><td>돋보기 · 태그</td><td>맨 위 줄 오른쪽. 글 검색과 태그 모아 보기예요.</td></tr>
+        <tr><td>♡</td><td>카테고리 메뉴 맨 앞. 홈으로 가요.</td></tr></table>
+      <div class="row">
+        <figure class="sm"><img src="guide/g02-fab.jpg" alt="메뉴 펼친 모습" loading="lazy"><figcaption>홈에서 ≡를 펼친 모습</figcaption></figure>
+        <figure class="sm"><img src="guide/g04-fab-cat.jpg" alt="카테고리에서 메뉴" loading="lazy"><figcaption>카테고리 안에서는 ORDER · SELECT도 나와요</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="cat"><h2>카테고리 <small>CATEGORY</small></h2>
+      <p>카테고리는 <span class="k">꾸미기 › 카테고리</span> 탭에서 만들고, 이름 · 게시판 모양 · 순서를 자유롭게 정해요. ⋮⋮를 끌거나 ↑↓로 메뉴 순서를 바꾸고, 다른 카테고리 아래로 넣으면 하위 카테고리가 돼요.</p>
+      <figure class="md"><img src="guide/g03-category.jpg" alt="카테고리 화면" loading="lazy"><figcaption>목록형 카테고리. 이름과 글 수, 그 아래 태그 탭이 있어요.</figcaption></figure>
+      <table><tr><th>게시판 모양</th><th>이렇게 보여요</th><th>어울리는 글</th></tr>
+        <tr><td>갤러리 1 · 2 · 3</td><td>사진 카드가 한 줄에 여러 칸</td><td>사진, 폴더</td></tr>
+        <tr><td>목록 1</td><td>제목과 날짜만 있는 줄 목록</td><td>긴 글, 연재</td></tr>
+        <tr><td>목록 2</td><td>작은 사진이 붙은 줄 목록</td><td>사진이 있는 글</td></tr>
+        <tr><td>메모형</td><td>본문이 보이는 카드 (한 줄에 3칸)</td><td>짧은 메모</td></tr>
+        <tr><td>요약형</td><td>제목과 앞부분 요약</td><td>일기, 기록</td></tr>
+        <tr><td>디데이</td><td>사진 카드에 D+ / D- 표시</td><td>기념일</td></tr></table>
+      <h3>카테고리 옵션</h3>
+      <p>카테고리 줄의 <span class="k">옵션</span>을 열면 이런 걸 정할 수 있어요.</p>
+      <ul>
+        <li><b>모양:</b> 한 줄에 몇 칸, 사진 비율(정사각 · 세로 · 가로 · 원래대로), 사진 틀, 한 쪽에 글 몇 개</li>
+        <li><b>순서:</b> 최신 글 먼저 · 오래된 글 먼저 · 직접 정한 순서. 카테고리마다 따로 저장돼요.</li>
+        <li><b>올리기 (갤러리형만):</b> 이미지 낱장 또는 폴더</li>
+        <li><b>태그:</b> 자주 쓰는 태그를 넣으면 카테고리 위에 <span class="k">전체 #태그</span> 탭이 생겨요</li>
+        <li><b>상위:</b> 다른 카테고리 아래로 넣기</li>
+        <li><b>탭 숨기기:</b> 메뉴에서만 숨기고 글은 그대로 두기</li>
+        <li><b>버튼:</b> 메뉴 이름 대신 이미지 쓰기</li>
+        <li><b>공지:</b> 카테고리 위에 기본형 또는 접는(아코디언) 공지 띄우기</li>
+      </ul>
+      <figure class="sm"><img src="guide/g05-cat-options.jpg" alt="카테고리 옵션" loading="lazy"><figcaption>꾸미기 › 카테고리에서 옵션을 연 모습</figcaption></figure>
+      <div class="tip">직접 순서를 정하려면 카테고리에 들어가서 ≡ › <b>ORDER</b>를 눌러요. 글을 끌어서 옮기고 순서 저장을 누르면 그 카테고리는 '직접 정한 순서'로 바뀌어요. ≡ › <b>SELECT</b>로는 여러 글을 골라 한꺼번에 지우거나 다른 카테고리로 옮겨요.</div>
+    </section>
+
+    <section id="write"><h2>글쓰기 <small>WRITE</small></h2>
+      <p>≡ › WRITE나 카테고리 안의 글쓰기 버튼을 누르면 글쓰기 화면이 열려요. 고른 카테고리가 글형이면 편집기, 메모형이면 메모 창, 갤러리형이면 사진 올리기 창이 떠요. 쓰는 그대로 서식이 바로 보여요. 엔터는 새 문단, Shift+엔터는 줄 바꿈이에요.</p>
+      <figure><img src="guide/g06-writer.jpg" alt="글쓰기 화면" loading="lazy"><figcaption>글쓰기 화면. 제목, 부제목, 발행 설정, 툴바, 본문, 아래 저장 바.</figcaption></figure>
+      <table><tr><th>툴바</th><th>하는 일</th></tr>
+        <tr><td>마크다운으로 보기</td><td>서식 대신 마크다운 글자로 보고 고치기. 다시 누르면 돌아와요.</td></tr>
+        <tr><td>B · I · U · S</td><td>굵게, 기울임, 밑줄, 가운데 줄</td></tr>
+        <tr><td>A↕ · A · 형광</td><td>글자 크기, 글자 색, 형광펜 색</td></tr>
+        <tr><td>H · 강조선 · 목록</td><td>소제목, 왼쪽 세로줄 인용, 점 목록. 강조선은 같은 줄에서 한 번 더 누르면 꺼져요.</td></tr>
+        <tr><td>사진 · 링크 · 대화 · 접기</td><td>사진 넣기, 링크, 대화 말풍선, 접은 글</td></tr>
+        <tr><td>⋯ (더 보기)</td><td>표, 구분선, 정렬, 장식, 영상, HTML 넣기, 폰 폭으로 보기, 서식 정리, 찾기</td></tr></table>
+      <figure class="md"><img src="guide/g07-img-size.jpg" alt="사진 크기 메뉴" loading="lazy"><figcaption>본문 사진을 누르면 크기(25~100%)와 자리(기본 · 왼쪽 · 가운데 · 오른쪽)를 고르는 메뉴가 떠요.</figcaption></figure>
+      <p>제목 아래 줄의 <b>발행 설정</b>에서 카테고리, 날짜, 태그를 정해요. 쓰는 동안 자동으로 임시 저장되고, 아래 바에서 마지막 저장 시각을 볼 수 있어요. HTML로 만든 글은 HTML 버튼으로 통째로 넣으면 그 모양 그대로 보여요.</p>
+    </section>
+
+    <section id="memo"><h2>메모 <small>MEMO</small></h2>
+      <p>메모형 카테고리에서는 카테고리 이름 줄 오른쪽 끝의 작은 <b>✎ WRITE</b>를 눌러 메모를 남겨요.</p>
+      <figure class="md"><img src="guide/g08-memo-cards.jpg" alt="메모 카드" loading="lazy"><figcaption>메모 카드. 길면 아래로 흐려지고, 날짜와 '전체 보기'가 있어요.</figcaption></figure>
+      <figure><img src="guide/g09-memo-new.jpg" alt="메모 추가 창" loading="lazy"><figcaption>메모 추가 창</figcaption></figure>
+      <ul>
+        <li><b>맨 위:</b> 닫기, 메모 추가, 메모형 카테고리 고르기, 오른쪽 끝 추가 버튼</li>
+        <li><b>제목:</b> 비우면 본문 첫 줄이 제목처럼 쓰여요</li>
+        <li><b>내용:</b> 일반 글쓰기와 같은 툴바라 강조선이나 사진 크기 조절도 돼요</li>
+        <li><b>맨 아래:</b> 사진, 날짜, 태그</li>
+      </ul>
+      <figure class="md"><img src="guide/g10-memo-read.jpg" alt="메모 읽기" loading="lazy"><figcaption>메모 읽기 화면</figcaption></figure>
+      <table><tr><th>버튼</th><th>하는 일</th></tr>
+        <tr><td>COPY</td><td>메모 글자만 복사</td></tr>
+        <tr><td>♡</td><td>공감. 누르면 ♥가 되고 그 메모가 목록 맨 앞에 고정돼요.</td></tr>
+        <tr><td>MD</td><td>마크다운으로 복사</td></tr>
+        <tr><td>수정 · 삭제</td><td>고치기, 지우기</td></tr></table>
+    </section>
+
+    <section id="gallery"><h2>갤러리 · 폴더 · 디데이 <small>GALLERY</small></h2>
+      <p>갤러리형 카테고리는 <span class="k">옵션 › 올리기</span>에서 정한 방식에 따라 올리는 창이 달라요. 기본은 이미지 낱장이에요.</p>
+      <h3>이미지 낱장</h3>
+      <p>점선 칸에 사진을 끌어다 놓거나, 눌러서 고르거나, Ctrl+V로 붙여넣어요. 여러 장을 고르면 <b>한 장씩 따로 글</b>이 되고, 제목과 태그는 모두 같게 붙어요.</p>
+      <figure><img src="guide/g11-gallery-up.jpg" alt="갤러리 올리기" loading="lazy"><figcaption>갤러리에 이미지 추가. 업로드 버튼은 화면 아래에 붙어 있어요.</figcaption></figure>
+      <h3>썸네일 위치</h3>
+      <p>한 장만 올릴 때 <b>↕ 썸네일 위치</b>를 누르면, 목록 칸 모양 그대로 미리 보면서 사진을 끌거나 가로 · 세로 슬라이더로 보일 부분을 정해요. 원본 사진은 그대로예요.</p>
+      <figure class="md"><img src="guide/g14-thumb-pos.jpg" alt="썸네일 위치" loading="lazy"></figure>
+      <h3>폴더</h3>
+      <p>여러 장을 하나로 묶어 올려요. 폴더 제목, 태그, 보기 방식, 날짜를 정하고 사진을 넣어요. 첫 장이 대표 사진이고, 사진 위에 마우스를 올리면 ‹ ✕ › 로 순서를 바꾸거나 뺄 수 있어요.</p>
+      <figure><img src="guide/g12-folder.jpg" alt="폴더 수정" loading="lazy"><figcaption>새 폴더 / 폴더 수정 창</figcaption></figure>
+      <table><tr><th>보기 방식</th><th>이렇게 보여요</th></tr>
+        <tr><td>세로로 쭉 (웹툰식)</td><td>틈 없이 위에서 아래로 이어서</td></tr>
+        <tr><td>정사각형 그리드</td><td>한 줄에 3칸, 누르면 크게</td></tr>
+        <tr><td>타일 (2열)</td><td>원래 비율대로 2열로 쌓아서, 누르면 크게</td></tr>
+        <tr><td>슬라이드 (한 장씩)</td><td>‹ › 로 넘기고 폰에서는 옆으로 밀어서, 아래에 1 / 6</td></tr></table>
+      <figure class="md"><img src="guide/g13-folder-slide.jpg" alt="슬라이드 보기" loading="lazy"><figcaption>슬라이드로 본 폴더</figcaption></figure>
+      <h3>디데이</h3>
+      <p>디데이 카테고리는 전용 창이 떠요. 사진, 디데이 이름, 날짜, 태그를 넣고 세는 방식을 골라요.</p>
+      <ul><li><b>1일부터 세기:</b> 그날을 1일로 세서 D+로 보여요</li><li><b>돌아오는 기념일:</b> 해마다 그 날짜까지 남은 날을 D-로, 당일은 D-DAY로 보여요</li></ul>
+      <div class="row">
+        <figure class="md"><img src="guide/g16-dday-new.jpg" alt="디데이 창" loading="lazy"><figcaption>디데이 창</figcaption></figure>
+        <figure class="md"><img src="guide/g15-dday-list.jpg" alt="디데이 목록" loading="lazy"><figcaption>디데이 카테고리 목록</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="read"><h2>글 읽기 <small>READ</small></h2>
+      <p>글을 열면 맨 위에 '카테고리 · 날짜', 그 아래 제목과 선 한 줄이 있고, 오른쪽 위에 Aa와 ⋯ 버튼이 있어요.</p>
+      <figure><img src="guide/g17-post.jpg" alt="글 보기" loading="lazy"></figure>
+      <div class="row">
+        <figure class="sm"><img src="guide/g18-post-menu.jpg" alt="더 보기 메뉴" loading="lazy"><figcaption>⋯ 메뉴</figcaption></figure>
+        <figure class="sm"><img src="guide/g19-post-aa.jpg" alt="글자 크기" loading="lazy"><figcaption>Aa 글자 크기</figcaption></figure>
+      </div>
+      <ul>
+        <li><b>Aa:</b> 본문 글자 크기를 작게 · 보통 · 크게 · 더 크게 · 아주 크게 중에서 골라요. 한 번 고르면 다른 글에도 그대로예요.</li>
+        <li><b>⋯ 메뉴:</b> 링크 복사, 공감, MD 복사, 수정, 삭제, 이전 글 · 다음 글로 가기</li>
+        <li><b>공감:</b> 누르면 ♥가 되고 그 글이 카테고리 목록 맨 앞에 고정돼요. 한 번 더 누르면 풀려요.</li>
+      </ul>
+      <p>본문 아래에는 태그가 #태그 모양으로 붙어요. 태그를 누르면 같은 태그의 글을 모아 봐요. 맨 아래에는 '‹ 이전 — 제목 / 다음 — 제목 ›'과 '목록으로 · 맨 위로'가 있어요.</p>
+      <figure><img src="guide/g20-post-bottom.jpg" alt="글 아래" loading="lazy"></figure>
+    </section>
+
+    <section id="home"><h2>홈 꾸미기 <small>HOME</small></h2>
+      <p>홈 화면은 블럭을 쌓아서 만들어요. <span class="k">꾸미기 › 꾸미기</span> 탭의 홈 칸에서 블럭을 더하고, 순서를 바꾸고, 빼요. 고치는 대로 뒤에 바로 보여요.</p>
+      <table><tr><th>블럭</th><th>들어가는 것</th></tr>
+        <tr><td>사진</td><td>사진 한 장 (배너처럼)</td></tr>
+        <tr><td>여러 사진</td><td>사진 여러 장을 한 줄에, 비율 · 칸 수 조절</td></tr>
+        <tr><td>글 (공지)</td><td>기본형 또는 접는 줄(아코디언). 사진을 넣고 사진 크기를 20~100%로 줄일 수 있어요. 내용에 HTML도 돼요.</td></tr>
+        <tr><td>최근 글</td><td>전체 또는 고른 카테고리의 최근 글 몇 개</td></tr>
+        <tr><td>디데이</td><td>기념일 이름과 날짜를 넣으면 D+ / D- 로</td></tr>
+        <tr><td>카테고리</td><td>카테고리 바로가기 모음</td></tr></table>
+      <p>접는 줄 블럭은 줄 이름과 '처음에 펼치기 / 접기'를 정할 수 있어요. 블럭 사이 간격은 꾸미기의 '홈 블럭 사이 간격'으로 조절해요.</p>
+    </section>
+
+    <section id="design"><h2>꾸미기 <small>DESIGN</small></h2>
+      <p>≡ › DESIGN을 누르면 오른쪽에 꾸미기 창이 열려요. 탭은 <b>꾸미기 · 카테고리 · 음악 · 백업·계정</b> 네 개예요. 바꾸는 대로 뒤 화면에 바로 보이고, <b>저장</b>을 눌러야 남아요. 저장하지 않고 닫으면 원래대로 돌아가요.</p>
+      <figure><img src="guide/g21-design.jpg" alt="꾸미기 창" loading="lazy"></figure>
+      <table><tr><th>묶음</th><th>바꿀 수 있는 것</th></tr>
+        <tr><td>블로그 이름</td><td>이름, 탭 아이콘(이모지 또는 사진), 아이콘, 머리 모양(배너형 / 카드형), 로고 사진, 맨 위 장식 글씨와 색</td></tr>
+        <tr><td>색</td><td>색 묶음, 배경 · 칸 · 글자 · 포인트 · 스크롤 · 글자 선택 색 하나하나</td></tr>
+        <tr><td>글자</td><td>본문 글꼴, 메뉴 · 제목 글꼴, 메뉴 영문 대문자, 글자 크기, 줄 간격, 글 본문 최대 너비</td></tr>
+        <tr><td>카테고리 메뉴</td><td>글 수 보이기, 메뉴 글자 크기와 간격</td></tr>
+        <tr><td>배치</td><td>본문 칸 모양, 모서리 둥글기, 전체 너비, 칸 안쪽 여백, 홈 블럭 사이 간격, 날짜 모양, 한 쪽에 글 수</td></tr>
+        <tr><td>그 밖</td><td>배경 사진, CSS 직접 쓰기</td></tr></table>
+      <p>머리 모양에 따라 보이는 설정이 달라요. 카드형일 때는 로고 사진과 장식 글씨가, 배너형일 때는 이름 자리, 메뉴 자리(위 / 옆), 홈 이름이 나와요. 탭 아이콘은 브라우저 탭 제목 앞의 작은 그림이에요. 비워 두면 🩵가 나와요.</p>
+    </section>
+
+    <section id="music"><h2>플레이리스트 <small>MUSIC</small></h2>
+      <p><span class="k">꾸미기 › 음악</span> 탭에서 플레이리스트를 켜면 ≡ 버튼 바로 위에 음악 버튼이 생겨요. 다른 글로 옮겨 다녀도 끊기지 않고, 새로고침해도 듣던 곡과 위치를 기억해요.</p>
+      <figure><img src="guide/g22-music.jpg" alt="음악 탭" loading="lazy"></figure>
+      <ul>
+        <li><b>테마 6가지:</b> 심플, 미니멀, 픽셀도트, 카세트, 미니 웹페이지, 다크 (PpLE STATION 사이드 위젯 모양)</li>
+        <li><b>색:</b> 포인트 색. 비우면 블로그 포인트 색을 따라가요. 픽셀도트는 동물(고양이 · 강아지 · 토끼 · 곰 · 여우 · 햄스터 · 병아리)과 몸 · 눈 색, 미니 웹페이지는 창 위 점 3개 색을 고를 수 있어요.</li>
+        <li><b>재생:</b> 자동 재생, 섞어 듣기. 볼륨은 플레이어 안의 볼륨 바로 조절해요.</li>
+        <li><b>곡 넣기:</b> 제목, 아티스트, 곡, 커버를 넣어요. 곡은 mp3로 바로 열리는 https 주소, 유튜브 링크(youtube.com · youtu.be · 쇼츠), 파일 올리기(한 곡 20MB까지) 중 하나예요. 유튜브는 소리만 나오고, 커버를 비우면 유튜브 썸네일이 들어가요.</li>
+      </ul>
+      <p>↑↓로 순서를 바꾸고 ✕로 빼요. 목록 끝까지 가면 처음부터 다시 나와요.</p>
+    </section>
+
+    <section id="backup"><h2>백업 · 계정 <small>BACKUP</small></h2>
+      <figure class="sm"><img src="guide/g23-backup.jpg" alt="백업 탭" loading="lazy"></figure>
+      <ul>
+        <li><b>계정:</b> 지금 로그인한 계정과 로그아웃</li>
+        <li><b>전체 백업 받기 / 백업 불러오기:</b> 글, 카테고리, 꾸미기 설정이 들어간 파일 하나예요. 플레이리스트에 올린 곡 파일은 들어가지 않아요.</li>
+        <li><b>luvlog에서 옮겨 오기:</b> luvlog에서 내보낸 JSON 파일을 고르면 글 · 카테고리 · 태그 · 날짜를 옮겨 와요. 두 번 불러와도 겹치지 않아요.</li>
+        <li><b>썸네일 다시 만들기:</b> 예전에 올린 사진의 목록 썸네일을 선명하게 다시 만들어요. 원본은 그대로예요.</li>
+      </ul>
+      <p>로그 백업 스튜디오의 말풍선 에디터와 상태창 에디터에는 <b>📝 블로그에 저장</b> 버튼이 있어요. 누르면 만든 내용이 담긴 채로 블로그 글쓰기 화면이 열려요. 카테고리와 제목만 정하고 발행하면 돼요.</p>
+    </section>
+
+    <section id="tips"><h2>알아 두면 좋은 것 <small>TIPS</small></h2>
+      <ul>
+        <li><b>사진 크기:</b> 올리는 사진은 긴 쪽 1800px(본문에 넣는 사진은 1400px)로 줄여 저장돼요. 목록 썸네일은 따로 1000px로 만들어요.</li>
+        <li><b>자동 재생:</b> 브라우저가 소리 자동 재생을 막아서, 블로그를 처음 한 번 눌러야 음악이 시작돼요.</li>
+        <li><b>유튜브 곡:</b> 업로더가 다른 사이트에서 재생하는 걸 막아 둔 영상은 재생이 안 돼요.</li>
+        <li><b>바뀐 게 안 보일 때:</b> 사이트를 고친 뒤에는 1~2분 뒤에 새로고침해요. 그래도 예전 모습이면 Ctrl+Shift+R로 강력 새로고침해요.</li>
+        <li><b>저장 안 한 꾸미기:</b> 꾸미기 창을 저장 없이 닫으면 바꾼 게 사라져요. '저장 안 됨'이 보이면 아직 남지 않은 거예요.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+<button id="totop" type="button">↑ TOP</button>
+<script>
+document.addEventListener('click',e=>{ const im=e.target.closest('figure img'); if(!im) return; const m=document.createElement('div'); m.className='lbx'; m.innerHTML='<img alt="">'; m.firstChild.src=im.src; m.onclick=()=>m.remove(); document.body.appendChild(m); });
+const tb=document.getElementById('totop'); tb.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+addEventListener('scroll',()=>tb.classList.toggle('on',scrollY>400),{passive:true});
+</script>
+</body></html>

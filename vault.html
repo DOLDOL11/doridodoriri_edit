@@ -1622,7 +1622,11 @@ let U={tab:'persona', cat:{persona:'all',prompt:'all',pair:'all'}, q:'', tag:nul
 try{ Object.assign(U, JSON.parse(localStorage.getItem('vault-ui')||'{}')); }catch(e){}
 if(!U.cat||typeof U.cat!=='object') U.cat={persona:'all',prompt:'all',pair:'all'};
 if(!['persona','prompt','pair','gallery','clip','ooc','widget','color'].includes(U.tab)) U.tab='persona';
-const saveUI=()=>{ try{ localStorage.setItem('vault-ui',JSON.stringify({tab:U.tab,cat:U.cat,sort:U.sort,catClosed:U.catClosed||[],nsfw:U.nsfw||'all',favOnly:!!U.favOnly,size:U.size||'m',sizes:U.sizes||{}})); }catch(e){} };
+/* 정렬은 탭·카테고리마다 따로 기억해요. 예전에 고른 정렬은 아직 안 정한 곳의 기본값으로 써요 */
+{ const def=typeof U.sort==='string'?U.sort:'old'; delete U.sort; U.sortDef=U.sortDef||def; U.sorts=U.sorts&&typeof U.sorts==='object'?U.sorts:{};
+  const skey=()=>U.tab+'|'+((U.cat&&U.cat[U.tab])||'all');
+  Object.defineProperty(U,'sort',{get(){ return U.sorts[skey()]||U.sortDef; },set(v){ U.sorts[skey()]=v; },enumerable:false,configurable:true}); }
+const saveUI=()=>{ try{ localStorage.setItem('vault-ui',JSON.stringify({tab:U.tab,cat:U.cat,sorts:U.sorts,sortDef:U.sortDef,catClosed:U.catClosed||[],nsfw:U.nsfw||'all',favOnly:!!U.favOnly,size:U.size||'m',sizes:U.sizes||{}})); }catch(e){} };
 /* NSFW: 19 체크(블러 해제)는 이 창을 닫으면 다시 잠겨요 */
 try{ U.adult=sessionStorage.getItem('vault-adult')==='1'; }catch(e){ U.adult=false; }
 if(!['all','only','hide'].includes(U.nsfw)) U.nsfw='all';

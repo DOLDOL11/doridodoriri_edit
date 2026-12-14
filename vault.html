@@ -3009,8 +3009,11 @@ async function editArtist(q0){
       <label class="chk"><input type="checkbox" id="v-f-pin" ${q.pin?'checked':''}> 📌 맨 앞에 고정</label>
     </div></div>
     <div class="v-df">${isNew?'':'<button type="button" class="danger" id="v-del">삭제</button>'}<span class="sp"></span><button type="button" data-close>${isNew?'취소':'닫기'}</button><button type="button" class="primary" id="v-save">저장</button></div>`,{dirty:()=>!!(dirtyFn&&dirtyFn())});
-  const st2=imgPicker($('adrop2'),s2,false,{});
-  const st1=imgPicker($('adrop1'),s1,false,{}); /* 붙여넣기(Ctrl+V)는 첫 칸으로 */
+  const st2=imgPicker($('adrop2'),s2,false,{}); const paste2=onPaste;
+  const st1=imgPicker($('adrop1'),s1,false,{}); const paste1=onPaste;
+  /* 붙여넣기(Ctrl+V): 마우스를 올린 칸 → 없으면 빈 칸 차례로 → 둘 다 차 있으면 두 번째 칸을 바꿔요 */
+  let hov=0; [[$('adrop1'),1],[$('adrop2'),2]].forEach(([d,n])=>{ d.addEventListener('mouseenter',()=>hov=n); d.addEventListener('mouseleave',()=>{ if(hov===n) hov=0; }); });
+  const pend={1:0,2:0}; onPaste=f=>{ const e1=!st1.data&&!pend[1], e2=!st2.data&&!pend[2]; const n=hov||(e1?1:e2?2:2); if(!hov&&!e1&&!e2) toast('두 칸이 다 차 있어서 두 번째 사진을 바꿨어요'); pend[n]=1; setTimeout(()=>pend[n]=0,1500); (n===1?paste1:paste2)(f); };
   const memoBox=modalEl.querySelector('[data-opt=memo]');
   $('addMemo').onclick=()=>{ memoBox.hidden=false; $('optadd').hidden=true; $('f-memo').focus(); };
   memoBox.querySelector('.v-optx').onclick=()=>{ $('f-memo').value=''; memoBox.hidden=true; $('optadd').hidden=false; };

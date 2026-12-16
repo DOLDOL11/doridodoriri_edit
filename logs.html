@@ -632,9 +632,9 @@
     if(!pg||document.querySelector('.ss-shell,.ss-side')) return;
     const drawerOnly=pg==='logs';
     const V='vault.html#tab=';
-    const L=[['','홈','./'],['CREATE'],['','말풍선 만들기','bubble.html'],['','발췌기 정리','excerpt.html'],['','상태창 메이커','status.html'],['','보고서 정리','report.html'],['','블로그','blog.html'],
+    const L=[['','홈','./'],['CREATE'],['','말풍선 만들기','bubble.html'],['','발췌기 정리','excerpt.html'],['','상태창 메이커','status.html'],['','보고서 정리','report.html'],['','블로그','blog.html'],['','콜라주 · 스티커','collage.html',0,'collage'],
       ['ARCHIVE'],['','캐릭터',V+'persona'],['','페어',V+'pair'],['','프롬프트',V+'prompt'],['','OOC',V+'ooc'],['','위젯',V+'widget'],['','컬러',V+'color'],['','발췌 모음',V+'clip'],['','갤러리',V+'gallery'],['','로그','logs.html',pg==='logs'?0:'_blank','logs'],
-      ['TOOLS'],['','콜라주 · 스티커','collage.html',0,'collage'],['','EXIF 제거기','exif.html',0,'exif']];
+      ['TOOLS'],['','EXIF 제거기','exif.html',0,'exif']];
     const side=document.createElement('aside'); side.className='ss-side';
     side.innerHTML='<button type="button" class="ss-x" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><a class="brand" href="./"><span class="sl-bub" aria-hidden="true"></span><span><b>Log Studio</b><small>backup &amp; archive</small></span></a>'+
       L.map(x=>x.length===1?`<div class="lbl" data-g="${x[0].toLowerCase()}">${x[0]}</div>`:`<a class="it${x[4]===pg?' on':''}" href="${x[2]}"${x[3]?' target="_blank" rel="noopener"':''}>${x[1]}</a>`).join('');

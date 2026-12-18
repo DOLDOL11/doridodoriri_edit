@@ -1437,7 +1437,7 @@ function startPos(k){
 function paintHeroNav(){
   const nav=$h('heroNav'); if(!nav) return;
   const vh='vault.html';
-  nav.innerHTML=[['홈','#',1],['캐릭터',vh+'#tab=persona'],['페어',vh+'#tab=pair'],['프롬프트',vh+'#tab=prompt'],['OOC',vh+'#tab=ooc'],['위젯',vh+'#tab=widget'],['컬러',vh+'#tab=color'],['로그','logs.html'],['블로그','blog.html'],['콜라주','collage.html']]
+  nav.innerHTML=[['홈','#',1],['캐릭터',vh+'#tab=persona'],['페어',vh+'#tab=pair'],['프롬프트',vh+'#tab=prompt'],['OOC',vh+'#tab=ooc'],['위젯',vh+'#tab=widget'],['컬러',vh+'#tab=color'],['로그','logs.html'],['콜라주','collage.html'],['레트로','retro.html']]
     .map(([n,h,on])=>`<a href="${h}"${on?' class="on"':' data-link'}>${n}</a>`).join('');
   applyOpen();
   const td=$h('today'); if(td){ const n=new Date(); td.textContent=`${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')} ${'일월화수목금토'[n.getDay()]}요일`; }

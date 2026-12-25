@@ -2406,7 +2406,7 @@ async function openToolCopy(t){
   let html=null; try{ html=await imgGet('tool:'+t.id); }catch(e){}
   if(!html){ w.close(); toast('저장본을 찾지 못했어요'); return; }
   const LK='vault-tool-ls:'+t.id; let saved='{}'; try{ saved=localStorage.getItem(LK)||'{}'; }catch(e){}
-  const shim=`<script>(function(){var D=${saved.replace(/</g,'\\u003c')};function mk(p){var m=new Map(Object.entries(p?D:{}));var o={getItem:function(k){k=String(k);return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v));p&&parent.postMessage({__vt:1,d:Object.fromEntries(m)},'*')},removeItem:function(k){m.delete(String(k));p&&parent.postMessage({__vt:1,d:Object.fromEntries(m)},'*')},clear:function(){m.clear();p&&parent.postMessage({__vt:1,d:{}},'*')},key:function(i){return Array.from(m.keys())[i]||null}};Object.defineProperty(o,'length',{get:function(){return m.size}});return o}var ok=true;try{window.localStorage.getItem('x')}catch(e){ok=false}if(!ok){try{Object.defineProperty(window,'localStorage',{value:mk(true),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mk(false),configurable:true})}catch(e){}}})();<\/script>`;
+  const shim=`<script>window.__FB=${JSON.stringify(t.assets||'').replace(/</g,'\\u003c')}||undefined;(function(){var D=${saved.replace(/</g,'\\u003c')};function mk(p){var m=new Map(Object.entries(p?D:{}));var o={getItem:function(k){k=String(k);return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v));p&&parent.postMessage({__vt:1,d:Object.fromEntries(m)},'*')},removeItem:function(k){m.delete(String(k));p&&parent.postMessage({__vt:1,d:Object.fromEntries(m)},'*')},clear:function(){m.clear();p&&parent.postMessage({__vt:1,d:{}},'*')},key:function(i){return Array.from(m.keys())[i]||null}};Object.defineProperty(o,'length',{get:function(){return m.size}});return o}var ok=true;try{window.localStorage.getItem('x')}catch(e){ok=false}if(!ok){try{Object.defineProperty(window,'localStorage',{value:mk(true),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mk(false),configurable:true})}catch(e){}}})();<\/script>`;
   const doc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+shim):shim+html;
   const title=String(t.name||'편집기').replace(/[<&]/g,'');
   w.document.open();
@@ -2416,22 +2416,26 @@ async function openToolCopy(t){
 }
 /* 기본으로 들어 있는 편집기 (스튜디오 열쇠로 잠가서 올려둔 저장본 · 열쇠 없는 사람은 못 열어요) */
 const BUILTIN_TOOLS=[
-  {id:'bt-everflow',name:'EVERFLOW',url:'https://a3sth3tic5.github.io/EVERFLOW/',memo:'페어틀 편집기 · 한국어/일본어',tags:['페어'],src:'editors/everflow.bin',fileInfo:{n:'everflow.html',sz:662552,at:1798220015000}},
+  {id:'bt-everflow',v:2,name:'EVERFLOW',url:'https://a3sth3tic5.github.io/EVERFLOW/',memo:'페어틀 편집기 · 한국어/일본어',tags:['페어'],src:'editors/everflow.bin',assets:'editors/fonts/',fileInfo:{n:'EVERFLOW 원본 (2026.12.24)',sz:45327,at:1798044924000}},
 ];
 async function unlockBin(txt){ const k=localStorage.getItem('studio-lock-k'); if(!k) throw new Error('nokey');
   const b=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)); const raw=b(txt);
   const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);
   const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12));
   return await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
-async function seedTools(){ if(!OWNER()||!db) return; let done=[]; try{ done=JSON.parse(localStorage.getItem('vault-tool-seed')||'[]'); }catch(e){}
-  const todo=BUILTIN_TOOLS.filter(b=>!done.includes(b.id)&&!(D.tools||[]).some(x=>x.id===b.id)); if(!todo.length) return;
-  let added=0;
-  for(const b of todo){ try{ const r=await fetch(b.src,{cache:'no-store'}); if(!r.ok) continue; const html=await unlockBin(await r.text());
-      await imgSet('tool:'+b.id,html); if(!D.tools) D.tools=[];
-      D.tools.push({id:b.id,name:b.name,url:b.url,memo:b.memo,tags:[...b.tags],cat:null,file:true,fileInfo:{...b.fileInfo},created:Date.now(),updated:Date.now()});
-      done.push(b.id); added++; }catch(e){} }
-  try{ localStorage.setItem('vault-tool-seed',JSON.stringify(done)); }catch(e){}
-  if(added){ await save(); if(U.tab==='tool') render(); } }
+async function seedTools(){ if(!OWNER()||!db) return;
+  let done=[], ver={}; try{ done=JSON.parse(localStorage.getItem('vault-tool-seed')||'[]'); ver=JSON.parse(localStorage.getItem('vault-tool-seedv')||'{}'); }catch(e){}
+  let changed=0;
+  for(const b of BUILTIN_TOOLS){ const have=(D.tools||[]).find(x=>x.id===b.id);
+    const fresh=!done.includes(b.id)&&!have, upgrade=have&&(ver[b.id]||1)<b.v;
+    if(!fresh&&!upgrade) continue;
+    try{ const r=await fetch(b.src,{cache:'no-store'}); if(!r.ok) continue; const html=await unlockBin(await r.text());
+      await imgSet('tool:'+b.id,html); const assets=b.assets?new URL(b.assets,location.href).href:undefined;
+      if(fresh){ if(!D.tools) D.tools=[]; D.tools.push({id:b.id,name:b.name,url:b.url,memo:b.memo,tags:[...b.tags],cat:null,file:true,fileInfo:{...b.fileInfo},assets,created:Date.now(),updated:Date.now()}); done.push(b.id); }
+      else Object.assign(have,{file:true,fileInfo:{...b.fileInfo},assets,updated:Date.now()});
+      ver[b.id]=b.v; changed++; }catch(e){} }
+  try{ localStorage.setItem('vault-tool-seed',JSON.stringify(done)); localStorage.setItem('vault-tool-seedv',JSON.stringify(ver)); }catch(e){}
+  if(changed){ await save(); if(U.tab==='tool') render(); } }
 const toolInfo=html=>{ const s=String(html||'').slice(0,4000); const u=(s.match(/url:\s*(https?:\/\/\S+)/)||[])[1]||''; const ti=((s.match(/<title[^>]*>([^<]*)<\/title>/i)||[])[1]||'').trim(); return {u,ti}; };
 function editTool(t0){
   const isNew=!t0; const t=JSON.parse(JSON.stringify(t0||{id:uid(),name:'',url:'',memo:'',tags:[],cat:curCat()}));
@@ -2473,7 +2477,7 @@ function editTool(t0){
   const fs=()=>JSON.stringify([$('t-url').value,$('t-name').value,$('t-cat').value,$('t-memo').value,$('t-pin').checked,th,(t.tags||[]).length,hasFile,fileInfo&&fileInfo.at]); const s0=fs(); dirtyFn=()=>fs()!==s0;
   $('save').onclick=async()=>{
     const url=toolUrl($('t-url').value); if(!url&&!hasFile){ toast('편집기 파일을 넣거나 주소를 적어 주세요'); return; }
-    if(html){ try{ await imgSet('tool:'+t.id,html); }catch(e){ toast('파일을 저장하지 못했어요. 저장 공간을 확인해 주세요'); return; } }
+    if(html){ delete t.assets; try{ await imgSet('tool:'+t.id,html); }catch(e){ toast('파일을 저장하지 못했어요. 저장 공간을 확인해 주세요'); return; } }
     if(!hasFile&&t.file){ try{ await imgDel('tool:'+t.id); }catch(e){} }
     Object.assign(t,{url,file:hasFile||undefined,fileInfo:hasFile?fileInfo:undefined,name:$('t-name').value.trim()||(url?toolGuess(url):'편집기'),cat:$('t-cat').value||null,memo:$('t-memo').value.trim(),tags:getTags(),pin:$('t-pin').checked,th:th||undefined,updated:Date.now()});
     if(isNew) t.created=Date.now();

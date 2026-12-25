@@ -1065,7 +1065,7 @@ function paintSide(){
     if(!its.length) return '';
     if(g==='archive'){ const vh='vault.html';
       const n=x=>x?`<span class="n">${x}</span>`:'';
-      return grp(g,l,8,[['persona','캐릭터',V.personas.length],['pair','페어',V.pairs.length],['prompt','프롬프트',V.prompts.length],['ooc','OOC',(json('vault-summary')||{}).o||0],['widget','위젯',(json('vault-summary')||{}).w||0],['color','컬러',(json('vault-summary')||{}).l||0],['clip','발췌 모음',(json('vault-summary')||{}).c||0],['gallery','갤러리',(json('vault-summary')||{}).g||0]]
+      return grp(g,l,8,[['persona','캐릭터',V.personas.length],['pair','페어',V.pairs.length],['prompt','프롬프트',V.prompts.length],['ooc','OOC',(json('vault-summary')||{}).o||0],['widget','위젯',(json('vault-summary')||{}).w||0],['color','컬러',(json('vault-summary')||{}).l||0],['clip','발췌 모음',(json('vault-summary')||{}).c||0],['gallery','갤러리',(json('vault-summary')||{}).g||0],['tool','편집기 모음',(json('vault-summary')||{}).t||0]]
         .map(([t,nm,c])=>`<a class="it" data-ed="vault" href="${vh}#tab=${t}">${nm}${n(c)}</a>`).join('')+`<a class="it" data-ed="logs" href="logs.html">로그${n((json('logs-summary')||{}).c||0)}</a>`); }
     return grp(g,l,its.length,its.map(a=>{
       const n=a.dataset.ed==='vault'&&V.personas.length?`<span class="n">${V.personas.length}</span>`:'';
@@ -1791,7 +1791,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !editi
 <script>/* 에디터(말풍선·상태창·보고서·발췌기)는 잠겨 있어요. 이 기기에서 잠금을 푼 적이 있을 때만 메뉴에 보여요 */
 try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classList.add('studio-owner'); }catch(e){}</script>
 <style>
-  html:not(.studio-owner) a[href="bubble.html"],html:not(.studio-owner) a[href="excerpt.html"],html:not(.studio-owner) a[href="status.html"],html:not(.studio-owner) a[href="report.html"],html:not(.studio-owner) a[href="blog.html"],html:not(.studio-owner) a[href="collage.html"],html:not(.studio-owner) a[href="retro.html"],
+  html:not(.studio-owner) a[href="bubble.html"],html:not(.studio-owner) a[href="excerpt.html"],html:not(.studio-owner) a[href="status.html"],html:not(.studio-owner) a[href="report.html"],html:not(.studio-owner) a[href="blog.html"],html:not(.studio-owner) a[href$="tab=tool"],html:not(.studio-owner) a[href="collage.html"],html:not(.studio-owner) a[href="retro.html"],
   html:not(.studio-owner) .lbl[data-g=create],html:not(.studio-owner) .sd-grp[data-g=create]{display:none!important}
   /* ☁ 계정 연동 (구글 로그인 + Firebase) */
   .scl-chip{position:fixed;right:14px;bottom:14px;z-index:9000;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:1px solid #d9e6f2;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(40,80,120,.14);font:700 12px/1 'Noto Sans KR',system-ui,sans-serif;color:#3a6a98;cursor:pointer;-webkit-tap-highlight-color:transparent}

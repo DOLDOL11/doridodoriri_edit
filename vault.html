@@ -931,8 +931,8 @@
   .oc-ep.done .oc-cp{background:#5a9fd8;color:#fff;border-color:#5a9fd8}
   .oc-eb{background:#f5f9fd;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.85;color:#2f3c49;white-space:pre-wrap;word-break:break-word}
   .oc-eb .w{color:#a3b4c4}
-  .oc-vtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .oc-vtags span{font-size:12px;color:#7f9ab3}
+  .oc-vtags{display:flex;flex-wrap:wrap;gap:6px;margin:0;min-width:0}
+  .oc-vtags span{font-size:12px;color:#5c7690;background:#eef4fa;padding:2px 9px;border-radius:999px}
   .v-selable .oc-b{display:none!important}
 
   /* 카테고리 순서 바꾸기 */
@@ -2302,9 +2302,8 @@ function viewOOC(r){
         else if(a==='del') confirmBox(`${S.indexOf(o)+1}편을 지울까요?${(OC_KIDS.get(o.id)||[]).length?'\n뒤에 이어진 편은 앞 편에 그대로 이어져요.':''}`,'삭제',async()=>{ const nid=o.id===r.id?((OC_KIDS.get(o.id)||[])[0]||{}).id:r.id; ocDel(o); await save(); render(); toast('지웠어요'); const rr=D.oocs.find(x=>x.id===nid); rr?viewOOC(rr):close(); },()=>viewOOC(r)); }); }); };
   modal(`<div class="v-dh"><b>💬 ${esc(ocTitle(r))}</b><button class="x" type="button">×</button></div>
     <div class="v-db">${r.memo?`<div class="oc-cm big"><b>코멘트</b>${esc(r.memo)}</div>`:''}
-      <div class="oc-vbar">${n>1?`<span class="oc-ser">☰ 연작 ${n}편</span>`:''}<span class="sp"></span><button type="button" class="oc-swap" id="v-oc-swap" title="PC ⇄ NPC, {{char}} ⇄ {{user}}를 바꿔서 보고 복사해요">⇄ <span>PC·NPC 바꿔 보기</span></button></div>
-      <div class="oc-eps" id="v-oc-eps"></div>
-      ${(r.tags||[]).length?`<div class="oc-vtags">${r.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}</div>
+      <div class="oc-vbar">${n>1?`<span class="oc-ser">☰ 연작 ${n}편</span>`:''}${(r.tags||[]).length?`<div class="oc-vtags">${r.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}<span class="sp"></span><button type="button" class="oc-swap" id="v-oc-swap" title="PC ⇄ NPC, {{char}} ⇄ {{user}}를 바꿔서 보고 복사해요">⇄ <span>PC·NPC 바꿔 보기</span></button></div>
+      <div class="oc-eps" id="v-oc-eps"></div></div>
     <div class="v-df"><button type="button" class="danger" id="v-ocdel">${n>1?'연작 전체 삭제':'삭제'}</button><button type="button" id="v-ocpin">${r.pin?'📌 고정 해제':'📌 고정'}</button><span class="sp"></span><button type="button" id="v-ocnext">＋ ${n+1}편 이어 쓰기</button><button type="button" class="${n>1?'primary':''}" id="v-ocedit">✎ 제목·코멘트·태그</button>${n>1?'':'<button type="button" class="primary oc-fcp" id="v-occp">복사</button>'}</div>`,{cls:'ocview'});
   if($('occp')) $('occp').onclick=()=>{ const b=$('oc-eps').querySelector('[data-e=cp]'); if(b) b.click(); setTimeout(()=>{ const x=$('occp'); if(x) x.textContent='✓ 복사함'; },30); };
   $('oc-swap').onclick=()=>{ OC_SWAP=!OC_SWAP; paint(); };

@@ -183,6 +183,7 @@
   .st-code summary{background:#f3f3f6;color:#6b7280}
   .st-jsx{margin:12px 0;line-height:0}
   .st-jsx iframe{display:block;width:100%;height:120px;border:0;background:transparent}
+  .st-jsx .jx-ph{display:flex;align-items:center;justify-content:center;height:120px;border:1px dashed #dfe8f3;border-radius:12px;background:#f6f9fd;color:#9aabbd;font:12px/1.4 ui-monospace,monospace;line-height:1.4}
   .st-roll summary{background:#fbf6ec;color:#9a7426}
   .st-roll .roll-b{padding:4px 14px 10px;background:#fff;line-height:1.75}
   .st-code pre{margin:0;padding:12px 14px;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto;color:#4a5563}
@@ -863,20 +864,37 @@ function stCard(text){ text=joinSeams(text); const ls=String(text).split('\n').m
 const JSXDEF_RE=/\[\[JSXDEF ([A-Za-z_$][\w$]*) b64\]\]([\s\S]*?)\[\[\/JSXDEF\]\]\s*/g;
 let JSXDEFS={};
 function collectDefs(c){ const d={}; (c&&c.turns||[]).forEach(t=>{ String(t.raw||'').replace(JSXDEF_RE,(m,n,b)=>{ try{ d[n]=decodeURIComponent(escape(atob(b.trim()))); }catch(e){} return ''; }); }); JSXDEFS=d; }
-function jsxDoc(use,id){
-  const defs={}; const used=new Set([...String(use).matchAll(/<([A-Z][\w$]*)/g)].map(m=>m[1]));
-  /* 정의 안에서 다른 컴포넌트를 부르는 경우까지 같이 넣기 */
-  let grow=true; while(grow){ grow=false; for(const n of [...used]) if(JSXDEFS[n]) for(const m of JSXDEFS[n].matchAll(/<([A-Z][\w$]*)/g)) if(JSXDEFS[m[1]]&&!used.has(m[1])){ used.add(m[1]); grow=true; } }
-  used.forEach(n=>{ if(JSXDEFS[n]) defs[n]=JSXDEFS[n]; });
-  const J=v=>JSON.stringify(v).replace(/</g,'\\u003c');
+/* JSX 상태창: 화면 가까이 왔을 때만 그리고, 변환(Babel)은 이 페이지에서 한 번만 불러서 재사용 */
+const JSXQ=new Map(); let jsxN=0, BABEL=null; const JSXC=new Map();
+function loadBabel(){ if(BABEL) return BABEL; BABEL=new Promise((ok,no)=>{ if(window.Babel) return ok(window.Babel); const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js'; sc.onload=()=>ok(window.Babel); sc.onerror=()=>{ BABEL=null; no(new Error('변환기를 불러오지 못했어요 (인터넷 연결 확인)')); }; document.head.appendChild(sc); }); return BABEL; }
+const jsxNames=use=>{ const used=new Set([...String(use).matchAll(/<([A-Z][\w$]*)/g)].map(m=>m[1])); let grow=true;
+  while(grow){ grow=false; for(const n of [...used]) if(JSXDEFS[n]) for(const m of JSXDEFS[n].matchAll(/<([A-Z][\w$]*)/g)) if(JSXDEFS[m[1]]&&!used.has(m[1])){ used.add(m[1]); grow=true; } }
+  return [...used].filter(n=>JSXDEFS[n]).sort(); };
+function jsxCompile(B,code){ if(JSXC.has(code)) return JSXC.get(code); const out=B.transform(code,{presets:['react']}).code; if(JSXC.size>300) JSXC.clear(); JSXC.set(code,out); return out; }
+async function jsxDoc(use,id){
+  const B=await loadBabel(); const names=jsxNames(use);
+  const defs=jsxCompile(B,names.map(n=>JSXDEFS[n]).join('\n'));
+  const el=jsxCompile(B,'(<React.Fragment>'+use+'</React.Fragment>)').replace(/;\s*$/,'');
+  const safe=t=>String(t).replace(/<\/script/gi,'<\\/script');
   const CDN='https://cdn.jsdelivr.net/npm/';
   return frameDoc(`<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}body{display:flow-root}#lkx-e{margin:0;padding:10px 12px;border:1px dashed #e3b4b4;border-radius:10px;color:#a04848;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap}</style>
-<script src="${CDN}react@18.3.1/umd/react.production.min.js"><\/script><script src="${CDN}react-dom@18.3.1/umd/react-dom.production.min.js"><\/script><script src="${CDN}@babel/standalone@7.26.4/babel.min.js"><\/script></head><body><div id="lkx-r"></div>
-<script>(function(){var D=${J(defs)},U=${J(String(use))};function bad(m){document.body.innerHTML='<pre id="lkx-e"></pre>';document.getElementById('lkx-e').textContent='상태창을 그리지 못했어요 · '+m;}
-try{if(!window.React||!window.ReactDOM||!window.Babel)return bad('인터넷 연결을 확인해 주세요');
-var src='var {useState,useEffect,useRef,useMemo,useCallback,useId,useReducer,useLayoutEffect,useContext,createContext,Fragment,memo,forwardRef}=React;\\n(function(){\\n'+Object.keys(D).map(function(k){return D[k]}).join('\\n')+'\\nReactDOM.createRoot(document.getElementById("lkx-r")).render(<React.Fragment>'+U+'</React.Fragment>);\\n})();';
-(0,eval)(Babel.transform(src,{presets:['react']}).code);}catch(e){bad(e.message)}})();<\/script></body></html>`,id);
+<script src="${CDN}react@18.3.1/umd/react.production.min.js"><\/script><script src="${CDN}react-dom@18.3.1/umd/react-dom.production.min.js"><\/script></head><body><div id="lkx-r"></div>
+<script>(function(){function bad(m){document.body.innerHTML='<pre id="lkx-e"></pre>';document.getElementById('lkx-e').textContent='상태창을 그리지 못했어요 · '+m;}
+if(!window.React||!window.ReactDOM)return bad('인터넷 연결을 확인해 주세요');
+try{var {useState,useEffect,useRef,useMemo,useCallback,useId,useReducer,useLayoutEffect,useContext,createContext,Fragment,memo,forwardRef}=React;
+(function(){
+${safe(defs)}
+ReactDOM.createRoot(document.getElementById("lkx-r")).render(${safe(el)});
+})();}catch(e){bad(e.message)}})();<\/script></body></html>`,id);
 }
+const jsxIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ jsxIO.unobserve(e.target); mountJsx(e.target); } }),{rootMargin:'800px 0px'}):null;
+async function mountJsx(box){ if(box.dataset.on) return; box.dataset.on='1'; const q=JSXQ.get(box.dataset.jsx); if(!q) return;
+  const id='f'+(++frameN);
+  try{ const doc=await jsxDoc(q.use,id); if(!box.isConnected) return;
+    box.innerHTML=`<iframe sandbox="allow-scripts" scrolling="no" data-fid="${id}" title="${esc(q.name)} 상태창"></iframe>`; box.querySelector('iframe').srcdoc=doc; }
+  catch(e){ box.innerHTML=`<details class="st st-code"><summary>JSX 상태창 · ${esc(q.name)} (${esc(e.message||'그리지 못했어요')})</summary><pre>${esc(q.use)}</pre></details>`; } }
+function watchJsx(root){ (root||document).querySelectorAll('.st-jsx[data-jsx]:not([data-on]):not([data-w])').forEach(b=>{ b.dataset.w='1'; if(jsxIO) jsxIO.observe(b); else mountJsx(b); }); }
+new MutationObserver(ms=>{ if(ms.some(m=>m.addedNodes.length)) watchJsx(); }).observe(document.documentElement,{childList:true,subtree:true});
 function parseTurn(raw){
   const blocks=[]; let text=String(raw||'').replace(/\r\n/g,'\n').replace(JSXDEF_RE,'');
   /* 리롤한 다른 답 [[ROLL 2/3]] … [[/ROLL]] 은 접힌 상자로 */
@@ -985,7 +1003,7 @@ function renderBlock(b,inTail){
     if(b.k==='stext') return inTail?stCard(b.text):`<div class="st-tail">${stCard(b.text)}</div>`;
     if(b.k==='fence') return `<div class="st-fence${/^(js|jsx|javascript|css|json|py|python|ts)$/.test(b.lang)?' mono':''}"><pre>${esc(b.src)}</pre></div>`;
     if(b.k==='jsx'){ const nm=(b.src.match(/^<\s*([A-Z][\w$]*)/)||[])[1];
-      if(nm&&JSXDEFS[nm]){ const id='f'+(++frameN); return `<div class="st-jsx"><iframe sandbox="allow-scripts" scrolling="no" data-fid="${id}" loading="lazy" title="${esc(nm)} 상태창" srcdoc="${esc(jsxDoc(b.src,id))}"></iframe></div>`; }
+      if(nm&&JSXDEFS[nm]){ const k='j'+(++jsxN); if(JSXQ.size>2000) JSXQ.clear(); JSXQ.set(k,{use:b.src,name:nm}); return `<div class="st-jsx" data-jsx="${k}"><div class="jx-ph">${esc(nm)} 상태창</div></div>`; }
       return `<details class="st st-code"><summary>JSX 상태창${nm?' · '+esc(nm):''} (정의가 없어서 코드로 보여요)</summary><pre>${esc(b.src)}</pre></details>`; }
     if(b.k==='roll') return `<details class="st st-roll"><summary>🎲 리롤한 다른 답 ${esc(b.label)}</summary><div class="roll-b">${renderBlocks(b.inner)}</div></details>`;
     if(b.k==='code') return `<details class="st st-code"><summary>${esc(b.title)}</summary><pre>${esc(b.src)}</pre></details>`;

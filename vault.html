@@ -3802,12 +3802,20 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
     let has=Object.keys(ls).some(k=>!NOFP_RE.test(k))||(keys.length>0)||(vdata&&Object.values(vdata).some(v=>Array.isArray(v)&&v.length));
     if(!has&&!ST.rev) has=!!(await readLogs());
     return {fp:fpOf(ls,vdata,null,keys),has}; }
+  /* 사진은 한 번 지문을 만들면 기억해 두고, 새로 생긴 사진(과 바뀔 수 있는 편집기 저장본)만 읽어요.
+     예전엔 올릴 때마다 사진 전부(수백 MB)를 읽어서 화면이 몇 초씩 멈췄어요 */
+  const MUT_IMG=/^tool/;
+  async function readImgs(ids){ if(!ids.length) return {}; const d=await idb('studio-vault',['kv','img']); if(!d) return {};
+    return new Promise(res=>{ const o={}; const t=d.transaction('img','readonly'), s=t.objectStore('img'); ids.forEach(id=>{ const g=s.get(id); g.onsuccess=()=>{ if(g.result!==undefined) o[id]=g.result; }; });
+      t.oncomplete=()=>{ d.close(); res(o); }; t.onerror=()=>{ d.close(); res(o); }; }); }
+  async function localImgHashes(){ const keys=await imgKeys(); const need=keys.filter(id=>MUT_IMG.test(id)||!IH[id]); const h={};
+    for(let i=0;i<need.length;i+=40){ const got=await readImgs(need.slice(i,i+40)); Object.keys(got).forEach(id=>{ h[id]=imgHash(id,got[id]); }); }
+    keys.forEach(id=>{ if(!(id in h)&&IH[id]) h[id]=IH[id][1]; }); return {keys:keys.filter(id=>id in h),h}; }
   async function snapshot(){
-    const ls=lsDump(), vault=await readVault(), logs=await readLogs();   /* 올릴 때만 사진 내용까지 읽어요 */
-    const ims={}; Object.keys(vault.images).forEach(id=>{ ims[id]=imgHash(id,vault.images[id]); });
+    const ls=lsDump(), vdata=await readVData(), logs=await readLogs(); const {keys,h:ims}=await localImgHashes();
     Object.keys(IH).forEach(id=>{ if(!(id in ims)) delete IH[id]; }); saveIH();
-    const fp=fpOf(ls,vault.data,null,Object.keys(vault.images).map(String).sort());
-    return {ls,vdata:vault.data,images:vault.images,ims,logs,fp};
+    const fp=fpOf(ls,vdata,null,keys);
+    return {ls,vdata,ims,logs,fp};
   }
   async function applyLocal(state,imgPut,imgDel){
     const keep=state.ls||{};
@@ -3865,10 +3873,10 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
     if(!force&&((meta&&meta.rev)||null)!==expect) return 'conflict';
     const rev=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const old=(meta&&meta.imgs)||{}, imgs={}, puts=[], dels=[];
-    for(const id of Object.keys(snap.images)){
+    for(const id of Object.keys(snap.ims)){
       const h=snap.ims[id]; const o=old[id];
       if(o&&o.h===h){ imgs[id]=o; continue; }
-      const s=snap.images[id]; const u=enc.encode(typeof s==='string'?s:JSON.stringify(s)); const L=split(u);
+      const s=(await readImgs([id]))[id]; if(s===undefined) continue; const u=enc.encode(typeof s==='string'?s:JSON.stringify(s)); const L=split(u);
       L.forEach((p,k)=>puts.push({c:'i',id:id+'_'+k,u:p})); imgs[id]={h,n:L.length,j:typeof s==='string'?0:1};
       if(o) for(let k=L.length;k<o.n;k++) dels.push({c:'i',id:id+'_'+k});
     }
@@ -3886,13 +3894,13 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
   async function pull(meta){
     const parts=[]; for(let i=0;i<meta.n;i++) parts.push(await R.get('s',meta.rev+'_'+i));
     const state=JSON.parse(dec.decode(await ungz(join(parts),meta.z)));
-    const local=await readVault(); const put={}, del=[];
+    const lh=await localImgHashes(); const put={}, del=[];
     for(const id of Object.keys(meta.imgs||{})){
-      const m=meta.imgs[id]; if(id in local.images&&imgHash(id,local.images[id])===m.h) continue;
+      const m=meta.imgs[id]; if(id in lh.h&&lh.h[id]===m.h) continue;
       const L=[]; for(let k=0;k<m.n;k++) L.push(await R.get('i',id+'_'+k));
       const s=dec.decode(join(L)); put[id]=m.j?JSON.parse(s):s; IH[id]=[s.length,m.h];
     }
-    Object.keys(local.images).forEach(id=>{ if(!(id in (meta.imgs||{}))) del.push(id); });
+    lh.keys.forEach(id=>{ if(!(id in (meta.imgs||{}))) del.push(id); });
     await applyLocal(state,put,del); saveIH();
     const lf=await lightFp(); ST.rev=meta.rev; ST.fp=lf.fp; ST.at=Date.now(); saveST();
   }

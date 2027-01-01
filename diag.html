@@ -15,19 +15,20 @@
   button.sub{background:#fff;color:#3f80ba;border:1px solid #bcd6ee}
   button:disabled{opacity:.5;cursor:default}
   pre{margin:0;padding:14px;border:1px solid #d6e3ef;border-radius:12px;background:#fff;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;min-height:120px}
-  #fr{position:fixed;left:-10000px;top:0;width:1280px;height:820px;border:0}
+  #fr{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:50;display:none}
+  #badge{position:fixed;right:14px;bottom:14px;z-index:60;padding:8px 14px;border-radius:999px;background:#25313c;color:#fff;font-size:13px;font-weight:700;display:none}
   #st{font-weight:700;color:#3f80ba}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>🩺 스튜디오 속도 진단</h1>
-  <p>홈과 보관함을 이 화면 뒤에서 열어 보고, 느려지는 곳을 재요. 데이터는 읽기만 하고 아무것도 바꾸지 않아요. 끝나면 <b>결과 복사</b>를 눌러 Claude에게 붙여넣어 주세요. 사진이나 글 내용은 결과에 들어가지 않아요.</p>
-  <div class="row"><button id="go">진단 시작 (30초쯤)</button><button class="sub" id="cp" disabled>결과 복사</button></div>
+  <p>홈과 보관함을 차례로 화면 가득 열어서 스크롤해 보고, 느려지는 곳을 재요. 데이터는 읽기만 하고 아무것도 바꾸지 않아요. 끝나면 <b>결과 복사</b>를 눌러 Claude에게 붙여넣어 주세요. 사진이나 글 내용은 결과에 들어가지 않아요.</p>
+  <div class="row"><button id="go">진단 시작 (1분쯤)</button><button class="sub" id="cp" disabled>결과 복사</button></div>
   <div id="st"></div>
   <pre id="out">아직 시작 전이에요.</pre>
 </div>
-<iframe id="fr" title="진단용"></iframe>
+<iframe id="fr" title="진단용"></iframe><div id="badge"></div>
 <script>
 (function(){
 const $=id=>document.getElementById(id), out=$('out'), lines=[];
@@ -56,36 +57,49 @@ async function storage(){
     if(o) log('[보관함 항목 수] '+Object.entries(o).filter(([k,v])=>Array.isArray(v)).map(([k,v])=>k+' '+v.length+(v.length?'('+kb(sz(v))+')':'')).join(' · '));
   }catch(e){}
 }
-async function measure(url,label){
-  const fr=$('fr'); $('st').textContent=label+' 여는 중…';
-  await new Promise(r=>{ fr.onload=r; fr.src='about:blank'; setTimeout(r,3000); });
-  const t0=performance.now();
-  await new Promise(r=>{ fr.onload=r; fr.src=url; setTimeout(r,20000); });
-  const w=fr.contentWindow, doc=fr.contentDocument; let lt=0, ln=0, lmax=0;
-  try{ new w.PerformanceObserver(l=>l.getEntries().forEach(e=>{ lt+=e.duration; ln++; lmax=Math.max(lmax,e.duration); })).observe({entryTypes:['longtask']}); }catch(e){}
-  const loadMs=Math.round(performance.now()-t0);
-  await wait(4000);
-  const afterLoad=[Math.round(lt),ln,Math.round(lmax)]; lt=0; ln=0; lmax=0;
-  /* 스크롤 */
-  $('st').textContent=label+' 스크롤해 보는 중…';
+/* 부모 창에서 긴 작업(멈춤)을 계속 모아요 · 같은 사이트 iframe 것도 들어와요 */
+let LT=[]; try{ new PerformanceObserver(l=>l.getEntries().forEach(e=>LT.push(e.duration))).observe({entryTypes:['longtask']}); }catch(e){}
+const sum=a=>Math.round(a.reduce((x,y)=>x+y,0)), mx=a=>Math.round(a.length?Math.max(...a):0);
+async function scrollTest(w,doc){
   const sc=[...doc.querySelectorAll('*')].filter(e=>{ const s=w.getComputedStyle(e); return /(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+200; }).sort((a,b)=>b.scrollHeight-a.scrollHeight)[0]||doc.scrollingElement;
-  let frames=0, worst=0, last=performance.now(); let run=true;
-  const tick=()=>{ const n=performance.now(); worst=Math.max(worst,n-last); last=n; frames++; if(run) w.requestAnimationFrame(tick); }; w.requestAnimationFrame(tick);
-  const ts=performance.now();
-  for(let i=0;i<30;i++){ sc.scrollTop+=400; await wait(100); }
-  for(let i=0;i<15;i++){ sc.scrollTop-=800; await wait(100); }
-  run=false; const dur=(performance.now()-ts)/1000;
-  const imgs=[...doc.images]; let px=0, big=0; imgs.forEach(im=>{ const p=(im.naturalWidth||0)*(im.naturalHeight||0); px+=p; if(p>2e6) big++; });
+  sc.scrollTop=0; await wait(600); LT=[];
+  const gaps=[]; let last=performance.now(), run=true; const tick=()=>{ const n=performance.now(); gaps.push(n-last); last=n; if(run) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  const t0=performance.now();
+  for(let i=0;i<60;i++){ sc.scrollTop+=120; await new Promise(r=>requestAnimationFrame(r)); }
+  for(let i=0;i<30;i++){ sc.scrollTop-=240; await new Promise(r=>requestAnimationFrame(r)); }
+  run=false; const dur=(performance.now()-t0)/1000; const slow=gaps.filter(g=>g>50).length;
+  return {fps:Math.round(gaps.length/dur), worst:Math.round(Math.max(...gaps)), slow, lt:sum(LT), ln:LT.length, lmax:mx(LT), sc};
+}
+async function measure(url,label){
+  const fr=$('fr'), bd=$('badge'); fr.style.display='block'; bd.style.display='block'; bd.textContent='🩺 '+label+' 여는 중… (건드리지 말고 잠깐 기다려 주세요)';
+  await new Promise(r=>{ fr.onload=r; fr.src='about:blank'; setTimeout(r,3000); });
+  LT=[]; const t0=performance.now();
+  await new Promise(r=>{ fr.onload=r; fr.src=url; setTimeout(r,20000); });
+  const loadMs=Math.round(performance.now()-t0);
+  await wait(4000); const L1=[sum(LT),LT.length,mx(LT)];
+  const w=fr.contentWindow, doc=fr.contentDocument;
+  bd.textContent='🩺 '+label+' 스크롤해 보는 중…';
+  const a=await scrollTest(w,doc);
+  /* 흐림 효과·고정 배경을 잠깐 끄고 한 번 더 (원인 가려내기용 · 실제 화면은 안 바뀌어요) */
+  const st=doc.createElement('style'); st.textContent='*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-attachment:scroll!important}'; doc.head.appendChild(st);
+  bd.textContent='🩺 '+label+' 흐림 효과 끄고 다시 스크롤…';
+  const b=await scrollTest(w,doc); st.remove();
+  const imgs=[...doc.images]; let px=0, big=0, vis=0; imgs.forEach(im=>{ const p=(im.naturalWidth||0)*(im.naturalHeight||0); px+=p; if(p>2e6) big++; });
+  const bgs=[...doc.querySelectorAll('*')].filter(e=>{ const v=w.getComputedStyle(e).backgroundImage; return v&&v.indexOf('url(')>=0; }).length;
   const css=[...doc.querySelectorAll('*')]; let blur=0, fixedBg=0; css.forEach(e=>{ const s=w.getComputedStyle(e); if((s.backdropFilter&&s.backdropFilter!=='none')||(s.webkitBackdropFilter&&s.webkitBackdropFilter!=='none')) blur++; if(s.backgroundAttachment==='fixed') fixedBg++; });
-  log(`\n[${label}] 여는 시간 ${loadMs}ms · 연 뒤 4초 동안 멈춤 ${afterLoad[0]}ms(${afterLoad[1]}번, 제일 긴 ${afterLoad[2]}ms)`);
-  log(`  스크롤: 초당 ${Math.round(frames/dur)}프레임 · 제일 긴 끊김 ${Math.round(worst)}ms · 멈춤 ${Math.round(lt)}ms(${ln}번, 제일 긴 ${Math.round(lmax)}ms) · 스크롤 칸 ${sc.tagName.toLowerCase()}${sc.id?'#'+sc.id:''} 높이 ${sc.scrollHeight}`);
-  log(`  화면 요소 ${css.length}개 · 그림 ${imgs.length}장(큰 그림 ${big}장, 총 ${(px/1e6).toFixed(0)}백만 화소) · 흐림 효과 ${blur}곳 · 고정 배경 ${fixedBg}곳 · iframe ${doc.querySelectorAll('iframe').length}개`);
+  log(`\n[${label}] 여는 시간 ${loadMs}ms · 연 뒤 4초 멈춤 ${L1[0]}ms(${L1[1]}번, 제일 긴 ${L1[2]}ms)`);
+  log(`  스크롤: 초당 ${a.fps}프레임 · 끊긴 프레임 ${a.slow}번 · 제일 긴 끊김 ${a.worst}ms · 멈춤 ${a.lt}ms(${a.ln}번, 제일 긴 ${a.lmax}ms)`);
+  log(`  흐림 끄고: 초당 ${b.fps}프레임 · 끊긴 프레임 ${b.slow}번 · 제일 긴 끊김 ${b.worst}ms · 멈춤 ${b.lt}ms`);
+  log(`  화면 요소 ${css.length}개 · 그림 ${imgs.length}장(큰 그림 ${big}장, 총 ${(px/1e6).toFixed(0)}백만 화소) · 배경 그림 ${bgs}곳 · 흐림 효과 ${blur}곳 · 고정 배경 ${fixedBg}곳 · 스크롤 칸 ${a.sc.tagName.toLowerCase()}${a.sc.id?'#'+a.sc.id:''} 높이 ${a.sc.scrollHeight}`);
+  fr.style.display='none'; bd.style.display='none';
 }
 $('go').onclick=async()=>{
   $('go').disabled=true; lines.length=0; log('🩺 스튜디오 속도 진단 · '+new Date().toLocaleString('ko-KR'));
   try{ await storage(); }catch(e){ log('저장 공간 읽기 오류 '+e.message); }
   try{ await measure('index.html','홈'); }catch(e){ log('홈 측정 오류 '+e.message); }
   try{ await measure('vault.html#tab=persona','보관함 · 캐릭터'); }catch(e){ log('보관함 측정 오류 '+e.message); }
+  try{ await measure('vault.html#tab=prompt','보관함 · 프롬프트'); }catch(e){ log('프롬프트 측정 오류 '+e.message); }
+  try{ await measure('vault.html#tab=widget','보관함 · 위젯'); }catch(e){ log('위젯 측정 오류 '+e.message); }
   try{ await measure('vault.html#tab=gallery','보관함 · 갤러리'); }catch(e){ log('갤러리 측정 오류 '+e.message); }
   try{ await measure('logs.html','로그 보관함 (비교용)'); }catch(e){}
   $('fr').src='about:blank'; $('st').textContent='끝났어요. 결과 복사를 눌러 주세요.'; $('cp').disabled=false; $('go').disabled=false;

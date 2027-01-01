@@ -1895,15 +1895,21 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
   async function readVData(){ const d=await idb('studio-vault',['kv','img']); if(!d) return null;
     return new Promise(res=>{ const t=d.transaction('kv','readonly'); const g=t.objectStore('kv').get('data'); let v=null; g.onsuccess=()=>{ v=g.result||null; }; t.oncomplete=()=>{ d.close(); res(v); }; t.onerror=()=>{ d.close(); res(null); }; }); }
   /* 가벼운 '고쳤나?' 지문: 사진은 내용 대신 목록만 봐요 (사진을 바꾸면 보관함 데이터의 수정 시각도 같이 바뀌어서 충분해요) */
-  function fpOf(ls,vdata,logs,keys){ const o={}; Object.keys(ls).sort().forEach(k=>{ if(!NOFP_RE.test(k)) o[k]=ls[k]; }); return fnv(JSON.stringify([o,vdata,logs,keys])); }
-  async function lightFp(){ const [vdata,logs,keys]=await Promise.all([readVData(),readLogs(),imgKeys()]); const ls=lsDump();
-    const has=Object.keys(ls).some(k=>!NOFP_RE.test(k))||!!logs||(keys.length>0)||(vdata&&Object.values(vdata).some(v=>Array.isArray(v)&&v.length));
-    return {fp:fpOf(ls,vdata,logs,keys),has}; }
+  /* 로그는 내용 전체 대신 채팅마다 '언제 고쳤나 · 턴 수 · 글자 수'만 봐요 (로그가 커도 가볍게) */
+  function logsFp(l){ if(!l||typeof l!=='object') return l; const o={}; Object.keys(l).forEach(k=>{ if(k!=='chats') o[k]=l[k]; });
+    o.chats=(Array.isArray(l.chats)?l.chats:[]).map(c=>{ let n=0; const ts=c&&c.turns||[]; for(const t of ts) n+=String(t&&t.raw||'').length+(t&&t.bm?1:0); const m={}; Object.keys(c||{}).forEach(k=>{ if(k!=='turns') m[k]=c[k]; }); return [m,ts.length,n]; });
+    return o; }
+  function fpOf(ls,vdata,logs,keys){ const o={}; Object.keys(ls).sort().forEach(k=>{ if(!NOFP_RE.test(k)) o[k]=ls[k]; }); return fnv(JSON.stringify([o,vdata,logsFp(logs),keys])); }
+  /* 로그는 매번 통째로 읽지 않고, 로그 보관함이 저장할 때 남기는 'log-editor-mtime' 으로 고쳤는지 알아요 */
+  async function lightFp(){ const [vdata,keys]=await Promise.all([readVData(),imgKeys()]); const ls=lsDump();
+    let has=Object.keys(ls).some(k=>!NOFP_RE.test(k))||(keys.length>0)||(vdata&&Object.values(vdata).some(v=>Array.isArray(v)&&v.length));
+    if(!has&&!ST.rev) has=!!(await readLogs());
+    return {fp:fpOf(ls,vdata,null,keys),has}; }
   async function snapshot(){
     const ls=lsDump(), vault=await readVault(), logs=await readLogs();   /* 올릴 때만 사진 내용까지 읽어요 */
     const ims={}; Object.keys(vault.images).forEach(id=>{ ims[id]=imgHash(id,vault.images[id]); });
     Object.keys(IH).forEach(id=>{ if(!(id in ims)) delete IH[id]; }); saveIH();
-    const fp=fpOf(ls,vault.data,logs,Object.keys(vault.images).map(String).sort());
+    const fp=fpOf(ls,vault.data,null,Object.keys(vault.images).map(String).sort());
     return {ls,vdata:vault.data,images:vault.images,ims,logs,fp};
   }
   async function applyLocal(state,imgPut,imgDel){
@@ -2072,7 +2078,7 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
     R.onUser(u=>{ const was=USER&&USER.uid; USER=u; if(u&&ST.uid&&ST.uid!==u.uid){ ST={}; } if(u){ ST.uid=u.uid; saveST(); } paintChip(); paintPop();
       if(u&&was!==u.uid){ sync('open'); if(R.watch){ try{ unwatch&&unwatch(); }catch(e){} unwatch=R.watch(m=>{ if(m&&m.rev&&m.rev!==ST.rev&&!busy&&!asking) setTimeout(()=>sync('remote'),400); }); } }
       if(!u){ try{ unwatch&&unwatch(); }catch(e){} unwatch=null; setStatus('idle'); } });
-    setInterval(()=>sync('tick'),TICK);
+    setInterval(()=>{ if(!document.hidden) sync('tick'); },TICK);
     document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ lastPush=0; sync('hide'); } else sync('show'); });
     addEventListener('pagehide',()=>{ lastPush=0; sync('hide'); });
     window.__cloudSync=sync;

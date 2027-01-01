@@ -2405,12 +2405,15 @@ async function openToolCopy(t){
   const w=window.open('','_blank'); if(!w){ toast('팝업이 막혀 있어요. 이 사이트의 팝업을 허용해 주세요'); return; }
   let html=null; try{ html=await imgGet('tool:'+t.id); }catch(e){}
   if(!html){ w.close(); toast('저장본을 찾지 못했어요'); return; }
-  const LK='vault-tool-ls:'+t.id; let saved='{}'; try{ saved=localStorage.getItem(LK)||'{}'; }catch(e){}
+  /* 편집기가 기억하는 값은 보관함 저장소(IndexedDB)에 따로 둬요 · 예전처럼 localStorage에 있던 건 옮겨 와요 */
+  const LK='vault-tool-ls:'+t.id, SK='toolls:'+t.id; let saved=null; try{ saved=await imgGet(SK); }catch(e){}
+  if(!saved){ try{ saved=localStorage.getItem(LK); if(saved){ await imgSet(SK,saved); localStorage.removeItem(LK); } }catch(e){} }
+  if(!saved||saved[0]!=='{') saved='{}';
   const shim=`<script>window.__FB=${JSON.stringify(t.assets||'').replace(/</g,'\\u003c')}||undefined;(function(){var D=${saved.replace(/</g,'\\u003c')};function mk(p){var m=new Map(Object.entries(p?D:{}));var o={getItem:function(k){k=String(k);return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v));p&&parent.postMessage({__vt:1,d:Object.fromEntries(m)},'*')},removeItem:function(k){m.delete(String(k));p&&parent.postMessage({__vt:1,d:Object.fromEntries(m)},'*')},clear:function(){m.clear();p&&parent.postMessage({__vt:1,d:{}},'*')},key:function(i){return Array.from(m.keys())[i]||null}};Object.defineProperty(o,'length',{get:function(){return m.size}});return o}var ok=true;try{window.localStorage.getItem('x')}catch(e){ok=false}if(!ok){try{Object.defineProperty(window,'localStorage',{value:mk(true),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mk(false),configurable:true})}catch(e){}}})();<\/script>`;
   const doc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+shim):shim+html;
   const title=String(t.name||'편집기').replace(/[<&]/g,'');
   w.document.open();
-  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>html,body{margin:0;height:100%;background:#fff}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe id="f" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="clipboard-write; clipboard-read; fullscreen"></iframe><script>window.addEventListener('message',function(e){var f=document.getElementById('f');if(e.source===f.contentWindow&&e.data&&e.data.__vt){try{localStorage.setItem(${JSON.stringify(LK)},JSON.stringify(e.data.d))}catch(x){}}});<\/script></body></html>`);
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>html,body{margin:0;height:100%;background:#fff}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe id="f" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="clipboard-write; clipboard-read; fullscreen"></iframe><script>(function(){var K=${JSON.stringify(SK)},T=0,V=null;function put(){var r=indexedDB.open('studio-vault',1);r.onsuccess=function(){try{var d=r.result,tx=d.transaction('img','readwrite');tx.objectStore('img').put(V,K);tx.oncomplete=tx.onerror=function(){d.close()}}catch(x){}}}window.addEventListener('message',function(e){var f=document.getElementById('f');if(e.source===f.contentWindow&&e.data&&e.data.__vt){V=JSON.stringify(e.data.d);clearTimeout(T);T=setTimeout(put,700)}});window.addEventListener('pagehide',function(){if(V){clearTimeout(T);put()}})})();<\/script></body></html>`);
   w.document.close();
   w.document.getElementById('f').srcdoc=doc;
 }
@@ -2484,7 +2487,7 @@ function editTool(t0){
     if(!D.tools) D.tools=[]; const i=D.tools.findIndex(x=>x.id===t.id); if(i<0) D.tools.push(t); else D.tools[i]=t;
     await save(); close(); render(); toast(isNew?'편집기를 모아뒀어요':'수정했어요');
   };
-  if(!isNew) $('del').onclick=()=>confirmBox(`'${t0.name||toolDom(t0.url)}' 편집기를 목록에서 뺄까요?`,'삭제',async()=>{ D.tools=D.tools.filter(x=>x.id!==t.id); try{ await imgDel('tool:'+t.id); }catch(e){} try{ localStorage.removeItem('vault-tool-ls:'+t.id); }catch(e){} await save(); close(); render(); toast('삭제했어요'); },()=>editTool(t0));
+  if(!isNew) $('del').onclick=()=>confirmBox(`'${t0.name||toolDom(t0.url)}' 편집기를 목록에서 뺄까요?`,'삭제',async()=>{ D.tools=D.tools.filter(x=>x.id!==t.id); try{ await imgDel('tool:'+t.id); }catch(e){} try{ localStorage.removeItem('vault-tool-ls:'+t.id); await imgDel('toolls:'+t.id); }catch(e){} await save(); close(); render(); toast('삭제했어요'); },()=>editTool(t0));
 }
 const COL_QUICK=['머리','눈','피부','포인트','옷','테마'];
 function editColor(c0){
@@ -3789,15 +3792,21 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
   async function readVData(){ const d=await idb('studio-vault',['kv','img']); if(!d) return null;
     return new Promise(res=>{ const t=d.transaction('kv','readonly'); const g=t.objectStore('kv').get('data'); let v=null; g.onsuccess=()=>{ v=g.result||null; }; t.oncomplete=()=>{ d.close(); res(v); }; t.onerror=()=>{ d.close(); res(null); }; }); }
   /* 가벼운 '고쳤나?' 지문: 사진은 내용 대신 목록만 봐요 (사진을 바꾸면 보관함 데이터의 수정 시각도 같이 바뀌어서 충분해요) */
-  function fpOf(ls,vdata,logs,keys){ const o={}; Object.keys(ls).sort().forEach(k=>{ if(!NOFP_RE.test(k)) o[k]=ls[k]; }); return fnv(JSON.stringify([o,vdata,logs,keys])); }
-  async function lightFp(){ const [vdata,logs,keys]=await Promise.all([readVData(),readLogs(),imgKeys()]); const ls=lsDump();
-    const has=Object.keys(ls).some(k=>!NOFP_RE.test(k))||!!logs||(keys.length>0)||(vdata&&Object.values(vdata).some(v=>Array.isArray(v)&&v.length));
-    return {fp:fpOf(ls,vdata,logs,keys),has}; }
+  /* 로그는 내용 전체 대신 채팅마다 '언제 고쳤나 · 턴 수 · 글자 수'만 봐요 (로그가 커도 가볍게) */
+  function logsFp(l){ if(!l||typeof l!=='object') return l; const o={}; Object.keys(l).forEach(k=>{ if(k!=='chats') o[k]=l[k]; });
+    o.chats=(Array.isArray(l.chats)?l.chats:[]).map(c=>{ let n=0; const ts=c&&c.turns||[]; for(const t of ts) n+=String(t&&t.raw||'').length+(t&&t.bm?1:0); const m={}; Object.keys(c||{}).forEach(k=>{ if(k!=='turns') m[k]=c[k]; }); return [m,ts.length,n]; });
+    return o; }
+  function fpOf(ls,vdata,logs,keys){ const o={}; Object.keys(ls).sort().forEach(k=>{ if(!NOFP_RE.test(k)) o[k]=ls[k]; }); return fnv(JSON.stringify([o,vdata,logsFp(logs),keys])); }
+  /* 로그는 매번 통째로 읽지 않고, 로그 보관함이 저장할 때 남기는 'log-editor-mtime' 으로 고쳤는지 알아요 */
+  async function lightFp(){ const [vdata,keys]=await Promise.all([readVData(),imgKeys()]); const ls=lsDump();
+    let has=Object.keys(ls).some(k=>!NOFP_RE.test(k))||(keys.length>0)||(vdata&&Object.values(vdata).some(v=>Array.isArray(v)&&v.length));
+    if(!has&&!ST.rev) has=!!(await readLogs());
+    return {fp:fpOf(ls,vdata,null,keys),has}; }
   async function snapshot(){
     const ls=lsDump(), vault=await readVault(), logs=await readLogs();   /* 올릴 때만 사진 내용까지 읽어요 */
     const ims={}; Object.keys(vault.images).forEach(id=>{ ims[id]=imgHash(id,vault.images[id]); });
     Object.keys(IH).forEach(id=>{ if(!(id in ims)) delete IH[id]; }); saveIH();
-    const fp=fpOf(ls,vault.data,logs,Object.keys(vault.images).map(String).sort());
+    const fp=fpOf(ls,vault.data,null,Object.keys(vault.images).map(String).sort());
     return {ls,vdata:vault.data,images:vault.images,ims,logs,fp};
   }
   async function applyLocal(state,imgPut,imgDel){
@@ -3966,7 +3975,7 @@ try{ if(localStorage.getItem('studio-lock-k')) document.documentElement.classLis
     R.onUser(u=>{ const was=USER&&USER.uid; USER=u; if(u&&ST.uid&&ST.uid!==u.uid){ ST={}; } if(u){ ST.uid=u.uid; saveST(); } paintChip(); paintPop();
       if(u&&was!==u.uid){ sync('open'); if(R.watch){ try{ unwatch&&unwatch(); }catch(e){} unwatch=R.watch(m=>{ if(m&&m.rev&&m.rev!==ST.rev&&!busy&&!asking) setTimeout(()=>sync('remote'),400); }); } }
       if(!u){ try{ unwatch&&unwatch(); }catch(e){} unwatch=null; setStatus('idle'); } });
-    setInterval(()=>sync('tick'),TICK);
+    setInterval(()=>{ if(!document.hidden) sync('tick'); },TICK);
     document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ lastPush=0; sync('hide'); } else sync('show'); });
     addEventListener('pagehide',()=>{ lastPush=0; sync('hide'); });
     window.__cloudSync=sync;

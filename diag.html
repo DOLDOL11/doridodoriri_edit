@@ -24,7 +24,7 @@
 <div class="wrap">
   <h1>🩺 스튜디오 속도 진단</h1>
   <p>홈과 보관함을 차례로 화면 가득 열어서 스크롤해 보고, 느려지는 곳을 재요. 데이터는 읽기만 하고 아무것도 바꾸지 않아요. 끝나면 <b>결과 복사</b>를 눌러 Claude에게 붙여넣어 주세요. 사진이나 글 내용은 결과에 들어가지 않아요.</p>
-  <div class="row"><button id="go">진단 시작 (1분쯤)</button><button class="sub" id="cp" disabled>결과 복사</button></div>
+  <div class="row"><button id="go">진단 시작 (2분쯤)</button><button class="sub" id="cp" disabled>결과 복사</button></div>
   <div id="st"></div>
   <pre id="out">아직 시작 전이에요.</pre>
 </div>
@@ -48,6 +48,7 @@ async function storage(){
   try{ const e=await navigator.storage.estimate(); log('[저장 공간] 사용 '+kb(e.usage||0)+' / 한도 '+kb(e.quota||0)); }catch(e){}
   let tot=0; const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i), v=localStorage.getItem(k)||''; tot+=(k.length+v.length)*2; ks.push([k.replace(/[^\w:.-]/g,'').slice(0,40),(k.length+v.length)*2]); }
   ks.sort((a,b)=>b[1]-a[1]);
+  try{ const c=JSON.parse(localStorage.getItem('studio-cloud')||'{}'); log('[동기화] '+(c.rev?'연결됨 · 마지막 '+(c.at?Math.round((Date.now()-c.at)/60000)+'분 전':'?'):'안 씀')+' · 사진 지문 기억 '+Object.keys(JSON.parse(localStorage.getItem('studio-cloud-ih')||'{}')).length+'개'); }catch(e){}
   log('[localStorage] '+localStorage.length+'개 · '+kb(tot)+' · 큰 것: '+ks.slice(0,6).map(x=>x[0]+' '+kb(x[1])).join(', '));
   for(const db of ['studio-vault','studio-vault-thumbs','studio-logs']){
     const o=await idbDump(db); if(!o){ log('['+db+'] 없음'); continue; }
@@ -70,7 +71,7 @@ async function scrollTest(w,doc){
   run=false; const dur=(performance.now()-t0)/1000; const slow=gaps.filter(g=>g>50).length;
   return {fps:Math.round(gaps.length/dur), worst:Math.round(Math.max(...gaps)), slow, lt:sum(LT), ln:LT.length, lmax:mx(LT), sc};
 }
-async function measure(url,label){
+async function measure(url,label,opt){
   const fr=$('fr'), bd=$('badge'); fr.style.display='block'; bd.style.display='block'; bd.textContent='🩺 '+label+' 여는 중… (건드리지 말고 잠깐 기다려 주세요)';
   await new Promise(r=>{ fr.onload=r; fr.src='about:blank'; setTimeout(r,3000); });
   LT=[]; const t0=performance.now();
@@ -91,13 +92,16 @@ async function measure(url,label){
   log(`  스크롤: 초당 ${a.fps}프레임 · 끊긴 프레임 ${a.slow}번 · 제일 긴 끊김 ${a.worst}ms · 멈춤 ${a.lt}ms(${a.ln}번, 제일 긴 ${a.lmax}ms)`);
   log(`  흐림 끄고: 초당 ${b.fps}프레임 · 끊긴 프레임 ${b.slow}번 · 제일 긴 끊김 ${b.worst}ms · 멈춤 ${b.lt}ms`);
   log(`  화면 요소 ${css.length}개 · 그림 ${imgs.length}장(큰 그림 ${big}장, 총 ${(px/1e6).toFixed(0)}백만 화소) · 배경 그림 ${bgs}곳 · 흐림 효과 ${blur}곳 · 고정 배경 ${fixedBg}곳 · 스크롤 칸 ${a.sc.tagName.toLowerCase()}${a.sc.id?'#'+a.sc.id:''} 높이 ${a.sc.scrollHeight}`);
+  if(opt&&opt.idle){ bd.textContent='🩺 '+label+' 가만히 두고 20초 지켜보는 중…'; LT=[]; const gaps=[]; let last=performance.now(), run=true; const tk=()=>{ const n=performance.now(); gaps.push(n-last); last=n; if(run) requestAnimationFrame(tk); }; requestAnimationFrame(tk);
+    await wait(20000); run=false; const big=gaps.filter(g=>g>100);
+    log(`  가만히 20초: 멈춤 ${sum(LT)}ms(${LT.length}번, 제일 긴 ${mx(LT)}ms) · 0.1초 넘게 끊긴 순간 ${big.length}번(제일 긴 ${Math.round(Math.max(0,...gaps))}ms)`); }
   fr.style.display='none'; bd.style.display='none';
 }
 $('go').onclick=async()=>{
-  $('go').disabled=true; lines.length=0; log('🩺 스튜디오 속도 진단 · '+new Date().toLocaleString('ko-KR'));
+  $('go').disabled=true; lines.length=0; log('🩺 스튜디오 속도 진단 v3 · '+new Date().toLocaleString('ko-KR'));
   try{ await storage(); }catch(e){ log('저장 공간 읽기 오류 '+e.message); }
-  try{ await measure('index.html','홈'); }catch(e){ log('홈 측정 오류 '+e.message); }
-  try{ await measure('vault.html#tab=persona','보관함 · 캐릭터'); }catch(e){ log('보관함 측정 오류 '+e.message); }
+  try{ await measure('index.html','홈',{idle:true}); }catch(e){ log('홈 측정 오류 '+e.message); }
+  try{ await measure('vault.html#tab=persona','보관함 · 캐릭터',{idle:true}); }catch(e){ log('보관함 측정 오류 '+e.message); }
   try{ await measure('vault.html#tab=prompt','보관함 · 프롬프트'); }catch(e){ log('프롬프트 측정 오류 '+e.message); }
   try{ await measure('vault.html#tab=widget','보관함 · 위젯'); }catch(e){ log('위젯 측정 오류 '+e.message); }
   try{ await measure('vault.html#tab=gallery','보관함 · 갤러리'); }catch(e){ log('갤러리 측정 오류 '+e.message); }

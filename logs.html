@@ -753,6 +753,8 @@
 </script>
 <!--studio-cpick:end-->
 <!--studio-unify:end-->
+<style id="perf-noblur">/* 큰 상자에 걸린 흐림 효과는 스크롤할 때마다 다시 그려져서 매우 느려요 (배경이 부드러운 그라데이션이라 흐림을 빼도 모양은 거의 같아요) */
+.win,.main>.view.solo,.view.solo,.t-vault,.t-vault .v-bar,.t-vault .v-tabs,.tk-sw,.tk-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 </head>
 <body class="t-logs-app">
 <div class="topbar"><a class="sl-home" href="./"><span class="sl-bub" aria-hidden="true"></span>Log Studio</a><span class="sl-sep"></span><b class="sl-title">로그 보관함</b></div>
